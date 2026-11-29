@@ -3969,10 +3969,25 @@
     "dailyHours": 9,
     "nextService": 1700,
     "interval": 350,
-    "currentHours": 1605,
-    "currentHoursDate": "2026-11-20",
-    "notes": "Serviced 23/10/2026 @1350h by Roland & Adil - oil + oil/fuel filters; AIR FILTER pending. Meter now 1605h on 20/11 (controller) = ~9 h/day; 95h left to next (1700h) -> ~30/11. 250 kVA Kirloskar, Hydro Power, Al Falah.",
+    "notes": "Serviced 23/10/2026 @1350h by Roland & Adil - oil + oil/fuel filters; air filter pending. 250 kVA Kirloskar, Hydro Power, Al Falah. [Superseded by 29/11 service.]",
     "nextServiceDate": "2026-11-30"
+  },
+  {
+    "dg": "DG-479",
+    "hours": 1690,
+    "date": "2026-11-29",
+    "technician": "ADIL & JAIRAM",
+    "oil": true,
+    "oilFilter": true,
+    "fuelFilter": true,
+    "airFilter": false,
+    "dailyHours": 9.4,
+    "nextService": 2140,
+    "interval": 450,
+    "currentHours": 1690,
+    "currentHoursDate": "2026-11-29",
+    "notes": "Serviced 29/11/2026 @1690h by Adil & Jairam - oil, oil filter, fuel filter done; AIR FILTER NOT done (X on card) - STILL PENDING (2nd time, also pending from 23/10). *** FIT AIR FILTER NEXT VISIT. *** Controller 1690h 32m. Ran ~85h since 20/11 (~9.4 h/day). Next 2140h (+450) -> ~16/01/2027. 250 kVA Kirloskar, Hydro Power, Al Falah.",
+    "nextServiceDate": "2027-01-16"
   },
   {
     "dg": "DG-501",
