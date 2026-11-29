@@ -4976,9 +4976,24 @@
     "nextServiceDate": "2026-12-01",
     "interval": 350,
     "dailyHours": 13.7,
-    "currentHours": 2597,
-    "currentHoursDate": "2026-11-25",
-    "notes": "Periodic service done 06/11/2026 @ 2336h by Miya Khan - oil, oil filter, fuel filter & air filter ALL done. [25/11/2026: controller 2597h - RAN 261h since 06/11 (19 days) = ~13.7 h/day. NO LONGER STANDBY - now running HEAVY (Dreams Cricket Academy, Zayed City). Only 89h to next service (2686h) -> DUE ~01/12/2026 on hours. Plan the service this week.] 45 kVA Kubota."
+    "notes": "Periodic service 06/11/2026 @ 2336h by Miya Khan - all filters done. 45 kVA Kubota, Dreams Cricket Academy. [Superseded by 29/11 service.]"
+  },
+  {
+    "dg": "DG-833",
+    "hours": 2619,
+    "date": "2026-11-29",
+    "technician": "ADIL & IMRAN",
+    "oil": true,
+    "oilFilter": true,
+    "fuelFilter": true,
+    "airFilter": true,
+    "nextService": 2969,
+    "nextServiceDate": "2026-12-28",
+    "interval": 350,
+    "dailyHours": 12,
+    "currentHours": 2619,
+    "currentHoursDate": "2026-11-29",
+    "notes": "Serviced 29/11/2026 @2619h by Adil & Imran - oil, oil filter, fuel filter & air filter ALL done. Done 67h before the 2686 target (this week's maintenance round). Ran 283h since 06/11 (~12 h/day). Next 2969h (+350) -> ~28/12/2026. [CONFIRM EqpNo: card photo shows a blue-engine genset with a DD815 diesel tank, which does not match the recorded 45 kVA Kubota at Dreams Cricket Academy - numbers (2619->2969) match DG-833 but verify the unit.] 45 kVA Kubota."
   },
   {
     "dg": "DG-849",
