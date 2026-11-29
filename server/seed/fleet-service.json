@@ -5042,9 +5042,24 @@
     "nextServiceDate": "2026-12-01",
     "interval": 350,
     "dailyHours": 15.3,
-    "currentHours": 851,
-    "currentHoursDate": "2026-11-08",
-    "notes": "350h service done 08/11/2026 @ 851h by Rol & Adil - oil, oil filter, fuel filter & air filter ALL done. Ran 337h since 17/10 (514h) over 22 days = ~15.3 h/day. Next 1201h (+350) -> due ~01/12/2026. 125 kVA Kirloskar, Malik Al Ghabah Weddings & Events, Madinat Zayed Shopping Centre."
+    "notes": "350h service 08/11/2026 @ 851h by Rol & Adil - oil + all filters done. 125 kVA Kirloskar, Malik Al Ghabah Weddings, Madinat Zayed. [Superseded by 29/11 service.]"
+  },
+  {
+    "dg": "DG-867",
+    "hours": 1173,
+    "date": "2026-11-29",
+    "technician": "ADIL & JAIRAM",
+    "oil": true,
+    "oilFilter": true,
+    "fuelFilter": true,
+    "airFilter": true,
+    "nextService": 1523,
+    "nextServiceDate": "2026-12-22",
+    "interval": 350,
+    "dailyHours": 15.3,
+    "currentHours": 1173,
+    "currentHoursDate": "2026-11-29",
+    "notes": "Serviced 29/11/2026 @1173h by Adil & Jairam - oil, oil filter, fuel filter & air filter ALL done. Controller 1173h 30m. Ran 322h since 08/11 (~15.3 h/day, heavy event use). Next 1523h (+350) -> ~22/12/2026. 125 kVA Kirloskar, Malik Al Ghabah Weddings & Events, Madinat Zayed Shopping Centre."
   },
   {
     "dg": "DG-35",
