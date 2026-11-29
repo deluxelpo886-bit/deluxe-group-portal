@@ -4118,10 +4118,25 @@
     "dailyHours": 14,
     "nextService": 2240,
     "interval": 450,
-    "currentHours": 2140,
-    "currentHoursDate": "2026-11-19",
-    "notes": "Serviced 25/10/2026 @1790h by Jayraj & Imran - oil + oil/fuel/air filters all done. Meter now 2140h on 19/11 (controller photo) = ~14 h/day; 100h left to next (2240h) -> due ~26/11. 725 kVA Caterpillar, EMDAD, KIZAD.",
+    "notes": "Serviced 25/10/2026 @1790h by Jayraj & Imran - oil + oil/fuel/air filters all done. 725 kVA Caterpillar, EMDAD, KIZAD. [Superseded by 29/11 service.]",
     "nextServiceDate": "2026-11-26"
+  },
+  {
+    "dg": "DG-826",
+    "hours": 2280,
+    "date": "2026-11-29",
+    "technician": "SONU & HUSSAIN",
+    "oil": true,
+    "oilFilter": true,
+    "fuelFilter": true,
+    "airFilter": true,
+    "dailyHours": 14,
+    "nextService": 2730,
+    "interval": 450,
+    "currentHours": 2280,
+    "currentHoursDate": "2026-11-29",
+    "notes": "Serviced 29/11/2026 @2280h by Sonu & Hussain - oil, oil filter, fuel filter AND air filter ALL done. Controller 2280h. 40h past the 2240 target (slightly late). Ran 140h since 19/11 (~14 h/day, heavy). Next 2730h (+450) -> ~31/12/2026. 725 kVA Caterpillar, EMDAD, KIZAD.",
+    "nextServiceDate": "2026-12-31"
   },
   {
     "dg": "DG-448",
