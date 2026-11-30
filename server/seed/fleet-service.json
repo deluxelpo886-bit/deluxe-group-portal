@@ -5191,9 +5191,24 @@
     "nextServiceDate": "2026-12-04",
     "interval": 350,
     "dailyHours": 15.1,
-    "currentHours": 12914,
-    "currentHoursDate": "2026-11-11",
-    "notes": "350h service done 11/11/2026 @ 12914h by Sonu & Hussain - oil, oil filter & fuel filter done; AIR FILTER NOT done (X on card) - pending. Running (gauge ~1500 RPM, load on genset). Ran 529h since 07/10 (12385h) over 35 days = ~15.1 h/day. Next 13264h (+350) -> ~04/12/2026. 200 kVA Kirloskar, Trojan, Al Bahyah."
+    "notes": "350h service 11/11/2026 @ 12914h by Sonu & Hussain - oil + oil/fuel filters; air filter pending. 200 kVA Kirloskar, Trojan, Al Bahyah. [Superseded by 30/11 service - air filter now fitted.]"
+  },
+  {
+    "dg": "DG-520",
+    "hours": 13206,
+    "date": "2026-11-30",
+    "technician": "SONU & HUSSAIN",
+    "oil": true,
+    "oilFilter": true,
+    "fuelFilter": true,
+    "airFilter": true,
+    "nextService": 13556,
+    "nextServiceDate": "2026-12-23",
+    "interval": 350,
+    "dailyHours": 15.3,
+    "currentHours": 13206,
+    "currentHoursDate": "2026-11-30",
+    "notes": "Serviced 30/11/2026 @13206h by Sonu & Hussain - oil, oil filter, fuel filter AND AIR FILTER all done (air filter was pending from 11/11 - now fitted). Done 58h before the 13264 target. Ran 292h since 11/11 (~15.3 h/day, heavy). Next 13556h (+350) -> ~23/12/2026. 200 kVA Kirloskar, Trojan, Al Bahyah."
   },
   {
     "dg": "DG-555",
