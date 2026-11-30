@@ -3636,9 +3636,24 @@
     "nextServiceDate": "2026-12-04",
     "interval": 450,
     "dailyHours": 10,
-    "currentHours": 33924,
-    "currentHoursDate": "2026-11-24",
-    "notes": "450h service done 19/10/2026 at 33572h (controller 33572h 15m, 7162 starts) - oil, oil filter & fuel filter done; AIR FILTER NOT done (card X) - pending, fit at next service. 250 kVA Kirloskar, Trojan, Al Bahyah. GASKET LEAK was outstanding - VERIFY the head gasket was fitted; ARRANGE for next schedule: head gasket + broken bolt. [24/11/2026: controller 33924h (7418 starts, Imran) - 352h since service = ~9.8 h/day. 98h to next service (34022h) -> due ~04/12/2026. NB: the service card was labelled 'DG-500' but the hours/next match DG-508 - logged to DG-508.]"
+    "notes": "450h service 19/10/2026 @ 33572h - oil + oil/fuel filters; air filter pending. 250 kVA Kirloskar, Trojan, Al Bahyah. [Superseded by 30/11 service - air filter now fitted.]"
+  },
+  {
+    "dg": "DG-508",
+    "hours": 34034,
+    "date": "2026-11-30",
+    "technician": "SONU & HUSSAIN",
+    "oil": true,
+    "oilFilter": true,
+    "fuelFilter": true,
+    "airFilter": true,
+    "nextService": 34434,
+    "nextServiceDate": "2027-01-02",
+    "interval": 400,
+    "dailyHours": 12,
+    "currentHours": 34034,
+    "currentHoursDate": "2026-11-30",
+    "notes": "Serviced 30/11/2026 @34034h by Sonu & Hussain (controller 34034h 19m, 7458 starts) - oil, oil filter, fuel filter AND AIR FILTER all done (air filter was pending from 19/10 - now fitted). Ran 462h since 19/10 (~11 h/day avg, recent burst ~18/day). Next 34434h (+400) -> ~02/01/2027. *** STILL ARRANGE: HEAD GASKET + BROKEN BOLT (verify head gasket fitted) - was outstanding, confirm status. *** 250 kVA Kirloskar, Trojan, Al Bahyah."
   },
   {
     "dg": "DG-501",
