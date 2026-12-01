@@ -1686,6 +1686,7 @@ app.get('/api/fleet/backup', fleetProtect, (req, res) => {
     reminders: safe(() => reminders.getAll(), []),
     breakdowns: safe(() => breakdowns.getAll(), []),
     hire: safe(() => hire.getAll(), []),
+    recovery: safe(() => recovery.dump(), []),
   };
   const stamp = new Date().toISOString().slice(0, 10);
   res.set('Cache-Control', 'no-store');
