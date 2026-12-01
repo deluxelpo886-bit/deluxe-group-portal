@@ -4903,14 +4903,14 @@
     "oil": true,
     "oilFilter": true,
     "fuelFilter": true,
-    "airFilter": false,
+    "airFilter": true,
     "nextService": 14773,
-    "nextServiceDate": "2027-01-22",
+    "nextServiceDate": "2026-12-26",
     "interval": 350,
-    "dailyHours": 4.5,
+    "dailyHours": 2.0,
     "currentHours": 14423,
-    "currentHoursDate": "2026-11-05",
-    "notes": "Serviced 05/11/2026 @ 14423h by Adeel & Rol - oil, oil filter, fuel filter done; AIR FILTER NOT done (card X) - pending. Light-use standby (~4.5 h/day; was 14332h on 16/10). Next 14773h (+350) -> due ~22/01/2027 on hours (time-based review earlier if needed). 100 kVA Kirloskar, Ramah - SHIFTED to Al Ain (Airport St) 24/11/2026."
+    "currentHoursDate": "2026-12-01",
+    "notes": "Serviced 05/11/2026 @14423h by Adeel & Rol (oil, oil filter, fuel filter). [01/12/2026: controller 14423h 47m, 3681 starts - AIR FILTER now fitted (card tick, clears the pending). Meter STATIC - ran ~0h in 26 days (true standby unit). Per site: SKIP next service 25 days -> recheck ~26/12/2026. Hours target 14773h still far off at near-zero usage.] 100 kVA Kirloskar, Ramah, Al Ain (Airport St)."
   },
   {
     "dg": "DG-453",
