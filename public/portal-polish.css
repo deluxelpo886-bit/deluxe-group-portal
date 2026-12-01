@@ -39,3 +39,33 @@
     a, button, input, select, textarea, [role="button"], .btn, .card, .tile, .kpi { transition: none !important; }
   }
 }
+
+/* ============================================================
+   PREMIUM LAYER v2 — unified feel across every page.
+   Additive and print-safe: adds depth, hover and polish only;
+   never changes any page's layout, colours or print output.
+   ============================================================ */
+@media screen {
+  html { text-rendering: optimizeLegibility; }
+  body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+  /* Buttons: gentle lift + press feedback */
+  .btn:hover { transform: translateY(-1px); filter: brightness(1.05); box-shadow: 0 10px 22px -12px rgba(0,0,0,.55); }
+  .btn:active { transform: translateY(0) scale(.98); }
+
+  /* Cards / tiles / KPIs: consistent hover depth everywhere */
+  .card:hover, .tile:hover, .kpi:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -18px rgba(0,0,0,.6); }
+
+  /* Inputs: friendlier hover state (focus ring already defined above) */
+  input:hover:not(:focus), select:hover:not(:focus), textarea:hover:not(:focus) { border-color: rgba(244,168,58,.38); }
+
+  /* Tables: subtle row hover for readability across the whole portal */
+  table tbody tr { transition: background-color .12s ease; }
+  table tbody tr:hover > td, table tbody tr:hover > th { background: rgba(255,255,255,.035); }
+
+  /* Links: smoother colour transitions */
+  a { transition: color .14s ease, opacity .14s ease, filter .14s ease; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn:hover, .card:hover, .tile:hover, .kpi:hover { transform: none !important; }
+}
