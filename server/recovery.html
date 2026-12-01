@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Deluxe — Recovery / Transport Handover</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d3b66">
+<link rel="manifest" href="/manifest-recovery.json">
+<link rel="icon" href="/icon-192.png?v=6">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=6">
+<style>
+  :root{--bg:#0a0e13;--panel:#141b24;--panel2:#1a222c;--line:#2a333d;--text:#eef3f7;--mut:#93a1b0;--faint:#5f6b78;
+    --amber:#e8a13a;--green:#41c98a;--red:#f0655a;--blue:#5aa2e6;--sans:'Inter','Segoe UI','Noto Sans',-apple-system,sans-serif;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);padding:14px 12px 48px;line-height:1.5;}
+  .wrap{max-width:640px;margin:0 auto;}
+  .navback{display:inline-block;margin-bottom:10px;color:var(--amber);text-decoration:none;font-size:13px;font-weight:700;}
+  .sheet{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;}
+  .head{background:linear-gradient(120deg,#0d3b66,#134a80);padding:14px 16px;}
+  .head .co{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:#bcd4ea;}
+  .head h1{font-size:18px;color:#fff;margin:3px 0 1px;}
+  .head .hi{font-size:12px;color:#bcd4ea;}
+  .tabs{display:flex;border-bottom:1px solid var(--line);}
+  .tabs button{flex:1;background:none;border:none;color:var(--mut);padding:12px;font-size:13.5px;font-weight:800;cursor:pointer;border-bottom:2px solid transparent;font-family:var(--sans);}
+  .tabs button.on{color:var(--amber);border-bottom-color:var(--amber);}
+  .body{padding:14px 15px;}
+  label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--faint);margin:12px 0 4px;}
+  label .hn{color:var(--mut);text-transform:none;letter-spacing:0;font-size:11px;}
+  input,select,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:var(--text);padding:11px 12px;font-size:15px;font-family:var(--sans);}
+  textarea{min-height:60px;}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .seg{display:flex;gap:8px;margin-top:2px;}
+  .seg button{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--mut);border-radius:9px;padding:11px;font-weight:800;font-size:14px;cursor:pointer;font-family:var(--sans);}
+  .seg button.on{background:var(--amber);color:#1a1200;border-color:var(--amber);}
+  .seg button.on.pick{background:var(--blue);border-color:var(--blue);color:#021321;}
+  .cap{display:flex;align-items:center;gap:10px;margin-top:4px;}
+  .capbtn{flex:1;background:var(--panel2);border:1px dashed var(--faint);color:var(--text);border-radius:10px;padding:14px;font-weight:700;font-size:14px;cursor:pointer;text-align:center;}
+  .capbtn.done{border-style:solid;border-color:var(--green);color:var(--green);}
+  .thumb{width:62px;height:62px;border-radius:9px;object-fit:cover;border:1px solid var(--line);flex:0 0 auto;background:var(--panel2);}
+  .gps{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:4px;}
+  .gps .big{background:var(--green);color:#04210f;border:none;border-radius:9px;padding:12px;width:100%;font-weight:800;font-size:15px;cursor:pointer;font-family:var(--sans);}
+  .gps .coords{font-size:13px;color:var(--text);margin-top:10px;display:none;}
+  .gps .coords b{color:var(--green);} .gps .coords a{color:var(--blue);}
+  .gps .acc{font-size:11.5px;color:var(--mut);}
+  .eidbox{border:1px solid rgba(232,161,58,.35);background:rgba(232,161,58,.05);border-radius:11px;padding:12px;margin-top:14px;}
+  .eidbox h3{font-size:12px;color:var(--amber);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px;}
+  .eidbox .note{font-size:11px;color:var(--mut);margin-bottom:6px;}
+  .submit{background:var(--amber);color:#1a1200;border:none;border-radius:11px;padding:15px;width:100%;font-weight:900;font-size:16px;cursor:pointer;margin-top:18px;font-family:var(--sans);}
+  .submit:disabled{opacity:.6;}
+  .msg{font-size:13px;margin-top:10px;text-align:center;min-height:18px;}
+  .msg.ok{color:var(--green);} .msg.err{color:var(--red);}
+  .hidden{display:none;}
+  /* recent list */
+  .card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;}
+  .card .top{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;}
+  .card .dg{font-weight:900;font-size:15px;}
+  .badge{font-size:10px;font-weight:800;padding:3px 8px;border-radius:20px;text-transform:uppercase;}
+  .badge.delivery{background:rgba(232,161,58,.18);color:var(--amber);}
+  .badge.pickup{background:rgba(90,162,230,.18);color:var(--blue);}
+  .card .meta{font-size:12.5px;color:var(--mut);}
+  .card .meta b{color:var(--text);}
+  .card .thumbs{display:flex;gap:8px;margin-top:8px;}
+  .card .thumbs img{width:70px;height:70px;border-radius:8px;object-fit:cover;border:1px solid var(--line);cursor:pointer;background:var(--panel);}
+  .card .acts{display:flex;gap:8px;margin-top:9px;}
+  .card .acts a,.card .acts button{font-size:12px;font-weight:700;padding:7px 11px;border-radius:8px;text-decoration:none;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;font-family:var(--sans);}
+  .card .acts .map{color:var(--blue);}
+  .card .acts .del{color:var(--red);margin-left:auto;}
+  .empty{color:var(--mut);text-align:center;padding:28px 10px;font-size:14px;}
+  /* overlay login */
+  #overlay{position:fixed;inset:0;background:rgba(6,10,14,.94);display:none;align-items:center;justify-content:center;padding:20px;z-index:100;}
+  #overlay .card2{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;max-width:360px;width:100%;}
+  #overlay h2{font-size:18px;margin-bottom:4px;}
+  #overlay .sub{color:var(--mut);font-size:13px;margin-bottom:14px;}
+  #overlay .err{color:var(--red);font-size:12.5px;min-height:16px;margin:6px 0;}
+  #overlay button{background:var(--amber);color:#1a1200;border:none;border-radius:9px;padding:12px;width:100%;font-weight:800;font-size:15px;cursor:pointer;}
+  #lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:120;padding:14px;}
+  #lightbox img{max-width:100%;max-height:100%;border-radius:10px;}
+</style>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/portal-sw.js').catch(function(){});});}</script>
+</head>
+<body>
+<div class="wrap">
+  <a class="navback" href="/menu">☰ Menu</a>
+  <div class="sheet">
+    <div class="head">
+      <div class="co">Deluxe Heavy Equipment Rental L.L.C · Deluxe Energy Solutions L.L.C</div>
+      <h1>Recovery / Transport Handover</h1>
+      <div class="hi">डिलीवरी / रिकवरी — फोटो + लोकेशन + Emirates ID लें</div>
+    </div>
+    <div class="tabs">
+      <button id="tabNew" class="on" onclick="showTab('new')">＋ New Handover</button>
+      <button id="tabList" onclick="showTab('list')">🕑 Recent</button>
+    </div>
+
+    <!-- NEW HANDOVER -->
+    <div class="body" id="paneNew">
+      <label>Direction / दिशा</label>
+      <div class="seg">
+        <button id="dirDel" class="on" onclick="setDir('delivery')">📦 Delivery (देना)</button>
+        <button id="dirPick" class="pick" onclick="setDir('pickup')">↩️ Pickup (वापस)</button>
+      </div>
+
+      <div class="row">
+        <div><label>Generator (DG) / जनरेटर</label><input id="dg" list="dglist" placeholder="DG-843" autocomplete="off"><datalist id="dglist"></datalist></div>
+        <div><label>Company</label>
+          <div class="seg">
+            <button id="coH" class="on" onclick="setCo('Heavy')" style="font-size:12px">Heavy</button>
+            <button id="coE" onclick="setCo('Energy')" style="font-size:12px">Energy</button>
+          </div>
+        </div>
+      </div>
+
+      <label>Customer / कस्टमर</label>
+      <input id="customer" placeholder="Customer name">
+      <label>Driver / ड्राइवर</label>
+      <input id="driver" placeholder="Your name">
+      <label>Meter hours (optional) / मीटर घंटे</label>
+      <input id="meter" type="number" inputmode="numeric" placeholder="e.g. 25517">
+
+      <label>Generator photo on site / जनरेटर की फोटो <span class="hn">— take 1–2 photos</span></label>
+      <div class="cap">
+        <label class="capbtn" id="g1lbl" for="g1" style="margin:0;">📷 Photo 1</label>
+        <input id="g1" type="file" accept="image/*" capture="environment" class="hidden">
+        <img id="g1thumb" class="thumb hidden">
+        <label class="capbtn" id="g2lbl" for="g2" style="margin:0;">📷 Photo 2</label>
+        <input id="g2" type="file" accept="image/*" capture="environment" class="hidden">
+        <img id="g2thumb" class="thumb hidden">
+      </div>
+
+      <label>Location / लोकेशन <span class="hn">— stand next to the generator, then tap</span></label>
+      <div class="gps">
+        <button class="big" id="gpsBtn" onclick="getGps()">📍 Capture GPS location / लोकेशन लें</button>
+        <div class="coords" id="gpsOut"></div>
+      </div>
+
+      <div class="eidbox" id="eidbox">
+        <h3>Customer Emirates ID / एमिरेट्स आईडी</h3>
+        <div class="note">Only for deliveries. Photo both sides if you can. / डिलीवरी के लिए — फोटो लें।</div>
+        <div class="cap" style="margin-bottom:8px;">
+          <label class="capbtn" id="eidlbl" for="eid" style="margin:0;">🪪 Emirates ID photo</label>
+          <input id="eid" type="file" accept="image/*" capture="environment" class="hidden">
+          <img id="eidthumb" class="thumb hidden">
+        </div>
+        <label>ID number / आईडी नंबर</label>
+        <input id="eidnum" inputmode="numeric" placeholder="784-____-_______-_">
+        <div class="row">
+          <div><label>Name on ID</label><input id="eidname" placeholder="Full name"></div>
+          <div><label>Expiry</label><input id="eidexp" placeholder="DD/MM/YYYY"></div>
+        </div>
+      </div>
+
+      <label>Notes / नोट्स</label>
+      <textarea id="notes" placeholder="Gate pass, condition, who received, etc."></textarea>
+
+      <button class="submit" id="save" onclick="submitHandover()">✓ Save handover</button>
+      <div class="msg" id="msg"></div>
+    </div>
+
+    <!-- RECENT -->
+    <div class="body hidden" id="paneList">
+      <div id="list"><div class="empty">Loading…</div></div>
+    </div>
+  </div>
+</div>
+
+<div id="overlay">
+  <div class="card2">
+    <h2>Recovery — Sign in</h2>
+    <div class="sub">Sign in with your Deluxe fleet login.</div>
+    <label>Email</label><input id="loginEmail" placeholder="deluxeoperationhead" autocomplete="username">
+    <label>Password</label><input id="loginPass" type="password" placeholder="Password" autocomplete="current-password">
+    <div class="err" id="loginErr"></div>
+    <button id="loginBtn">Sign in</button>
+  </div>
+</div>
+<div id="lightbox" onclick="this.style.display='none'"><img id="lbimg"></div>
+
+<script>
+(function(){
+  var LS='deluxeFleetToken';
+  var TOKEN=localStorage.getItem(LS)||'';
+  var $=function(id){return document.getElementById(id);};
+  function authHeaders(){ return {'Authorization':'Bearer '+TOKEN}; }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+
+  var state={ dir:'delivery', company:'Heavy', g1:null, g2:null, eid:null, lat:null, lng:null, acc:null };
+
+  // ---- auth ----
+  function showLogin(msg){ $('overlay').style.display='flex'; if(msg)$('loginErr').textContent=msg; }
+  function hideLogin(){ $('overlay').style.display='none'; boot(); }
+  async function doLogin(){
+    var email=$('loginEmail').value.trim(), password=$('loginPass').value;
+    $('loginErr').textContent=''; $('loginBtn').textContent='Signing in…'; $('loginBtn').disabled=true;
+    try{
+      var r=await fetch('/api/fleet/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,password:password})});
+      var d=await r.json().catch(function(){return{};});
+      if(!r.ok||!d.token) throw new Error(d.error||'Login failed');
+      TOKEN=d.token; localStorage.setItem(LS,TOKEN); hideLogin();
+    }catch(e){ $('loginErr').textContent=e.message||'Login failed'; }
+    finally{ $('loginBtn').textContent='Sign in'; $('loginBtn').disabled=false; }
+  }
+  $('loginBtn').addEventListener('click',doLogin);
+  $('loginPass').addEventListener('keydown',function(e){ if(e.key==='Enter') doLogin(); });
+
+  // ---- tabs / toggles ----
+  window.showTab=function(t){
+    $('tabNew').classList.toggle('on',t==='new'); $('tabList').classList.toggle('on',t==='list');
+    $('paneNew').classList.toggle('hidden',t!=='new'); $('paneList').classList.toggle('hidden',t!=='list');
+    if(t==='list') loadList();
+  };
+  window.setDir=function(d){ state.dir=d; $('dirDel').classList.toggle('on',d==='delivery'); $('dirPick').classList.toggle('on',d==='pickup'); $('eidbox').classList.toggle('hidden',d!=='delivery'); };
+  window.setCo=function(c){ state.company=c; $('coH').classList.toggle('on',c==='Heavy'); $('coE').classList.toggle('on',c==='Energy'); };
+
+  // ---- image compression ----
+  function compress(file, cb){
+    var img=new Image();
+    img.onload=function(){
+      var max=1280, w=img.width, h=img.height;
+      if(w>h && w>max){ h=Math.round(h*max/w); w=max; } else if(h>max){ w=Math.round(w*max/h); h=max; }
+      var c=document.createElement('canvas'); c.width=w; c.height=h;
+      c.getContext('2d').drawImage(img,0,0,w,h);
+      cb(c.toDataURL('image/jpeg',0.72));
+    };
+    img.onerror=function(){ cb(null); };
+    var fr=new FileReader(); fr.onload=function(e){ img.src=e.target.result; }; fr.readAsDataURL(file);
+  }
+  function wirePhoto(inputId, thumbId, lblId, key){
+    $(inputId).addEventListener('change',function(e){
+      var f=e.target.files&&e.target.files[0]; if(!f) return;
+      $(lblId).textContent='…';
+      compress(f,function(data){
+        state[key]=data;
+        if(data){ $(thumbId).src=data; $(thumbId).classList.remove('hidden'); $(lblId).textContent='✓ Retake'; $(lblId).classList.add('done'); }
+        else $(lblId).textContent='📷 Retry';
+      });
+    });
+  }
+  wirePhoto('g1','g1thumb','g1lbl','g1'); wirePhoto('g2','g2thumb','g2lbl','g2'); wirePhoto('eid','eidthumb','eidlbl','eid');
+
+  // ---- GPS ----
+  window.getGps=function(){
+    if(!navigator.geolocation){ $('gpsOut').style.display='block'; $('gpsOut').innerHTML='<span style="color:var(--red)">GPS not supported on this device.</span>'; return; }
+    $('gpsBtn').textContent='Getting location…'; $('gpsBtn').disabled=true;
+    navigator.geolocation.getCurrentPosition(function(pos){
+      state.lat=pos.coords.latitude; state.lng=pos.coords.longitude; state.acc=Math.round(pos.coords.accuracy);
+      var ll=state.lat.toFixed(6)+', '+state.lng.toFixed(6);
+      $('gpsOut').style.display='block';
+      $('gpsOut').innerHTML='<b>📍 '+ll+'</b> <span class="acc">(±'+state.acc+' m)</span><br><a href="https://maps.google.com/?q='+state.lat+','+state.lng+'" target="_blank">Open in Google Maps ↗</a>';
+      $('gpsBtn').textContent='✓ Location captured — tap to refresh'; $('gpsBtn').disabled=false; $('gpsBtn').style.background='var(--blue)';
+    },function(err){
+      $('gpsOut').style.display='block';
+      $('gpsOut').innerHTML='<span style="color:var(--red)">Could not get location: '+esc(err.message)+'. Allow location permission and try again.</span>';
+      $('gpsBtn').textContent='📍 Capture GPS location / लोकेशन लें'; $('gpsBtn').disabled=false;
+    },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+  };
+
+  // ---- submit ----
+  window.submitHandover=async function(){
+    $('msg').className='msg'; $('msg').textContent='';
+    var dg=$('dg').value.trim().toUpperCase();
+    if(!dg){ return fail('Enter the generator (DG) number.'); }
+    if(!state.g1){ return fail('Take at least one photo of the generator.'); }
+    if(state.lat==null){ return fail('Capture the GPS location first.'); }
+    var payload={
+      dg:dg, type:state.dir, company:state.company,
+      customer:$('customer').value.trim(), driver:$('driver').value.trim(),
+      meterHours:$('meter').value, lat:state.lat, lng:state.lng, accuracy:state.acc,
+      locationName:$('customer').value.trim()? ($('customer').value.trim()+' site') : '',
+      gensetPhoto:state.g1, gensetPhoto2:state.g2||'',
+      notes:$('notes').value.trim(), at:new Date().toISOString()
+    };
+    if(state.dir==='delivery'){
+      payload.eidPhoto=state.eid||''; payload.eidNumber=$('eidnum').value||'';
+      payload.eidName=$('eidname').value.trim(); payload.eidExpiry=$('eidexp').value.trim();
+    }
+    localStorage.setItem('deluxeDriver',payload.driver||'');
+    $('save').disabled=true; $('save').textContent='Saving…';
+    try{
+      var r=await fetch('/api/recovery/add',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},authHeaders()),body:JSON.stringify(payload)});
+      if(r.status===401){ showLogin('Please sign in again.'); return; }
+      var d=await r.json().catch(function(){return{};});
+      if(!r.ok) throw new Error(d.error||'Save failed');
+      $('msg').className='msg ok';
+      $('msg').textContent='✓ Saved. '+(state.dir==='delivery'?'Map pin updated to this location.':'Handover recorded.');
+      resetForm();
+    }catch(e){ fail(e.message||'Save failed'); }
+    finally{ $('save').disabled=false; $('save').textContent='✓ Save handover'; }
+  };
+  function fail(m){ $('msg').className='msg err'; $('msg').textContent=m; }
+  function resetForm(){
+    ['dg','customer','meter','notes','eidnum','eidname','eidexp'].forEach(function(id){ $(id).value=''; });
+    state.g1=state.g2=state.eid=state.lat=state.lng=state.acc=null;
+    ['g1thumb','g2thumb','eidthumb'].forEach(function(id){ $(id).classList.add('hidden'); });
+    $('g1lbl').textContent='📷 Photo 1'; $('g2lbl').textContent='📷 Photo 2'; $('eidlbl').textContent='🪪 Emirates ID photo';
+    ['g1lbl','g2lbl','eidlbl'].forEach(function(id){ $(id).classList.remove('done'); });
+    $('gpsOut').style.display='none'; $('gpsBtn').textContent='📍 Capture GPS location / लोकेशन लें'; $('gpsBtn').style.background='var(--green)';
+  }
+
+  // ---- recent list ----
+  async function loadList(){
+    $('list').innerHTML='<div class="empty">Loading…</div>';
+    try{
+      var r=await fetch('/api/recovery',{cache:'no-store',headers:authHeaders()});
+      if(r.status===401){ showLogin(); return; }
+      var d=await r.json(); render(d.items||[]);
+    }catch(e){ $('list').innerHTML='<div class="empty">Could not load.</div>'; }
+  }
+  function render(items){
+    if(!items.length){ $('list').innerHTML='<div class="empty">No handovers logged yet.</div>'; return; }
+    $('list').innerHTML=items.map(function(it){
+      var when=new Date(it.at||it.createdAt); var ws=isNaN(when)?'':(when.toLocaleDateString()+' '+when.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}));
+      var loc=(it.lat!=null&&it.lng!=null)?('<a class="map" target="_blank" href="https://maps.google.com/?q='+it.lat+','+it.lng+'">📍 '+Number(it.lat).toFixed(5)+', '+Number(it.lng).toFixed(5)+(it.accuracy?' (±'+it.accuracy+'m)':'')+'</a>'):'<span style="color:var(--faint)">no GPS</span>';
+      var thumbs='';
+      if(it.hasGensetPhoto) thumbs+='<img data-ph="'+it.id+':genset" alt="genset">';
+      if(it.hasGensetPhoto2) thumbs+='<img data-ph="'+it.id+':genset2" alt="genset2">';
+      if(it.hasEidPhoto) thumbs+='<img data-ph="'+it.id+':eid" alt="eid">';
+      return '<div class="card">'
+        +'<div class="top"><span class="dg">'+esc(it.dg)+'</span><span class="badge '+esc(it.type)+'">'+esc(it.type)+'</span>'
+        +(it.company?'<span class="meta">· '+esc(it.company)+'</span>':'')+'</div>'
+        +'<div class="meta"><b>'+esc(it.customer||'—')+'</b>'+(it.driver?' · driver '+esc(it.driver):'')+(it.meterHours?' · '+it.meterHours+'h':'')+'</div>'
+        +'<div class="meta">'+ws+'</div>'
+        +'<div class="meta" style="margin-top:4px">'+loc+'</div>'
+        +(it.eidMasked?'<div class="meta">🪪 '+esc(it.eidMasked)+(it.eidName?' · '+esc(it.eidName):'')+'</div>':'')
+        +(it.notes?'<div class="meta" style="margin-top:4px;color:var(--text)">'+esc(it.notes)+'</div>':'')
+        +(thumbs?'<div class="thumbs">'+thumbs+'</div>':'')
+        +'<div class="acts">'+(it.lat!=null?'<a class="map" target="_blank" href="https://maps.google.com/?q='+it.lat+','+it.lng+'">Open map</a>':'')
+        +'<button class="del" data-del="'+esc(it.id)+'">Delete</button></div>'
+        +'</div>';
+    }).join('');
+    // lazy-load thumbnails with auth header
+    $('list').querySelectorAll('img[data-ph]').forEach(function(img){
+      var parts=img.getAttribute('data-ph').split(':');
+      fetch('/api/recovery/photo?id='+encodeURIComponent(parts[0])+'&which='+parts[1],{headers:authHeaders()})
+        .then(function(r){ return r.ok?r.json():null; }).then(function(d){ if(d&&d.photo){ img.src=d.photo; img.onclick=function(){ $('lbimg').src=d.photo; $('lightbox').style.display='flex'; }; } }).catch(function(){});
+    });
+    $('list').querySelectorAll('button[data-del]').forEach(function(b){
+      b.addEventListener('click',async function(){
+        if(!confirm('Delete this handover record?')) return;
+        await fetch('/api/recovery/remove',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},authHeaders()),body:JSON.stringify({id:b.getAttribute('data-del')})});
+        loadList();
+      });
+    });
+  }
+
+  // ---- boot ----
+  async function boot(){
+    $('driver').value=localStorage.getItem('deluxeDriver')||'';
+    try{
+      var r=await fetch('/api/fleet/directory',{headers:authHeaders(),cache:'no-store'});
+      if(r.status===401){ showLogin(); return; }
+      var d=await r.json(); var dir=d.directory||{};
+      $('dglist').innerHTML=Object.keys(dir).sort().map(function(k){ return '<option value="'+esc(k)+'">'; }).join('');
+      // prefill customer when a known DG is typed
+      $('dg').addEventListener('change',function(){
+        var k=$('dg').value.trim().toUpperCase(); var info=dir[k];
+        if(info){ if(info.customer&&!$('customer').value) $('customer').value=info.customer; if(info.company){ setCo(/energy/i.test(info.company)?'Energy':'Heavy'); } }
+      });
+    }catch(e){ /* page still works without the DG list */ }
+  }
+  if(TOKEN) boot(); else showLogin();
+})();
+</script>
+</body>
+</html>
