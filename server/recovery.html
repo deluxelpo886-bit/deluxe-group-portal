@@ -135,15 +135,20 @@
 
       <div class="eidbox" id="eidbox">
         <h3>Customer Emirates ID / एमिरेट्स आईडी</h3>
-        <div class="note">Only for deliveries. Photo both sides if you can. / डिलीवरी के लिए — फोटो लें।</div>
+        <div class="note">Photo the <b>FRONT and BACK</b>. / आगे और पीछे दोनों फोटो लें।</div>
         <div class="cap" style="margin-bottom:6px;">
-          <label class="capbtn" id="eidlbl" for="eid" style="margin:0;">🪪 Emirates ID photo</label>
+          <label class="capbtn" id="eidlbl" for="eid" style="margin:0;">🪪 ID Front (आगे)</label>
           <input id="eid" type="file" accept="image/*" capture="environment" class="hidden">
           <img id="eidthumb" class="thumb hidden">
-          <button type="button" class="capbtn" id="scanBtn" onclick="scanEid()" style="flex:0 0 auto;border-style:solid;border-color:var(--blue);color:var(--blue);opacity:.5;" disabled>🔍 Scan ID</button>
+          <button type="button" class="capbtn" id="scanBtn" onclick="scanEid()" style="flex:0 0 auto;border-style:solid;border-color:var(--blue);color:var(--blue);opacity:.5;" disabled>🔍 Scan</button>
+        </div>
+        <div class="cap" style="margin-bottom:6px;">
+          <label class="capbtn" id="eidblbl" for="eidback" style="margin:0;">🪪 ID Back (पीछे)</label>
+          <input id="eidback" type="file" accept="image/*" capture="environment" class="hidden">
+          <img id="eidbthumb" class="thumb hidden">
         </div>
         <div class="msg" id="scanMsg" style="margin:0 0 6px;text-align:left;font-size:12px;"></div>
-        <label>ID number / आईडी नंबर</label>
+        <label>ID number / आईडी नंबर <span class="hn">(auto-filled by Scan)</span></label>
         <input id="eidnum" inputmode="numeric" placeholder="784-____-_______-_">
         <div class="row">
           <div><label>Name on ID</label><input id="eidname" placeholder="Full name"></div>
@@ -184,8 +189,20 @@
   var $=function(id){return document.getElementById(id);};
   function authHeaders(){ return {'Authorization':'Bearer '+TOKEN}; }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function waLink(it){
+    var L=['Deluxe handover — '+String(it.type||'').toUpperCase(), 'Generator: '+it.dg];
+    if(it.customer)L.push('Customer: '+it.customer);
+    if(it.company)L.push('Company: '+it.company);
+    if(it.driver)L.push('Driver: '+it.driver);
+    if(it.meterHours)L.push('Meter: '+it.meterHours+'h');
+    if(it.at)L.push('Time: '+new Date(it.at).toLocaleString());
+    if(it.lat!=null)L.push('Location: https://maps.google.com/?q='+it.lat+','+it.lng);
+    L.push('(Photos & Emirates ID saved in the Deluxe app → Recovery → Recent)');
+    return 'https://wa.me/'+OFFICE_WA+'?text='+encodeURIComponent(L.join('\n'));
+  }
 
-  var state={ dir:'delivery', company:'Heavy', g1:null, g2:null, eid:null, lat:null, lng:null, acc:null };
+  var state={ dir:'delivery', company:'Heavy', g1:null, g2:null, eid:null, eidback:null, lat:null, lng:null, acc:null };
+  var OFFICE_WA='971553356428'; // office WhatsApp (055 335 6428) - edit to change
 
   // ---- auth ----
   function showLogin(msg){ $('overlay').style.display='flex'; if(msg)$('loginErr').textContent=msg; }
@@ -238,7 +255,8 @@
       });
     });
   }
-  wirePhoto('g1','g1thumb','g1lbl','g1'); wirePhoto('g2','g2thumb','g2lbl','g2'); wirePhoto('eid','eidthumb','eidlbl','eid');
+  wirePhoto('g1','g1thumb','g1lbl','g1'); wirePhoto('g2','g2thumb','g2lbl','g2');
+  wirePhoto('eid','eidthumb','eidlbl','eid'); wirePhoto('eidback','eidbthumb','eidblbl','eidback');
 
   // ---- scan Emirates ID with AI ----
   window.scanEid=async function(){
@@ -284,8 +302,12 @@
     $('msg').className='msg'; $('msg').textContent='';
     var dg=$('dg').value.trim().toUpperCase();
     if(!dg){ return fail('Enter the generator (DG) number.'); }
-    if(!state.g1){ return fail('Take at least one photo of the generator.'); }
+    if(!state.g1){ return fail('Take a photo of the generator.'); }
     if(state.lat==null){ return fail('Capture the GPS location first.'); }
+    if(state.dir==='delivery'){
+      if(!state.eid){ return fail('Take the Emirates ID FRONT photo.'); }
+      if(!state.eidback){ return fail('Take the Emirates ID BACK photo.'); }
+    }
     var payload={
       dg:dg, type:state.dir, company:state.company,
       customer:$('customer').value.trim(), driver:$('driver').value.trim(),
@@ -295,7 +317,8 @@
       notes:$('notes').value.trim(), at:new Date().toISOString()
     };
     if(state.dir==='delivery'){
-      payload.eidPhoto=state.eid||''; payload.eidNumber=$('eidnum').value||'';
+      payload.eidPhoto=state.eid||''; payload.eidPhotoBack=state.eidback||'';
+      payload.eidNumber=$('eidnum').value||'';
       payload.eidName=$('eidname').value.trim(); payload.eidExpiry=$('eidexp').value.trim();
     }
     localStorage.setItem('deluxeDriver',payload.driver||'');
@@ -305,8 +328,10 @@
       if(r.status===401){ showLogin('Please sign in again.'); return; }
       var d=await r.json().catch(function(){return{};});
       if(!r.ok) throw new Error(d.error||'Save failed');
+      var it=d.item||payload;
       $('msg').className='msg ok';
-      $('msg').textContent='✓ Saved. '+(state.dir==='delivery'?'Map pin updated to this location.':'Handover recorded.');
+      $('msg').innerHTML='✓ Saved'+(state.dir==='delivery'?' — map pin updated to this location.':'.')
+        +'<br><a href="'+waLink(it)+'" target="_blank" style="display:inline-block;margin-top:8px;background:#25D366;color:#042a14;padding:9px 14px;border-radius:9px;font-weight:800;text-decoration:none;">📤 Send to office (WhatsApp)</a>';
       resetForm();
     }catch(e){ fail(e.message||'Save failed'); }
     finally{ $('save').disabled=false; $('save').textContent='✓ Save handover'; }
@@ -314,10 +339,11 @@
   function fail(m){ $('msg').className='msg err'; $('msg').textContent=m; }
   function resetForm(){
     ['dg','customer','meter','notes','eidnum','eidname','eidexp'].forEach(function(id){ $(id).value=''; });
-    state.g1=state.g2=state.eid=state.lat=state.lng=state.acc=null;
-    ['g1thumb','g2thumb','eidthumb'].forEach(function(id){ $(id).classList.add('hidden'); });
-    $('g1lbl').textContent='📷 Photo 1'; $('g2lbl').textContent='📷 Photo 2'; $('eidlbl').textContent='🪪 Emirates ID photo';
-    ['g1lbl','g2lbl','eidlbl'].forEach(function(id){ $(id).classList.remove('done'); });
+    state.g1=state.g2=state.eid=state.eidback=state.lat=state.lng=state.acc=null;
+    ['g1thumb','g2thumb','eidthumb','eidbthumb'].forEach(function(id){ $(id).classList.add('hidden'); });
+    $('g1lbl').textContent='📷 Photo 1'; $('g2lbl').textContent='📷 Photo 2';
+    $('eidlbl').textContent='🪪 ID Front (आगे)'; $('eidblbl').textContent='🪪 ID Back (पीछे)';
+    ['g1lbl','g2lbl','eidlbl','eidblbl'].forEach(function(id){ $(id).classList.remove('done'); });
     $('scanBtn').disabled=true; $('scanBtn').style.opacity='.5'; $('scanMsg').textContent='';
     $('gpsOut').style.display='none'; $('gpsBtn').textContent='📍 Capture GPS location / लोकेशन लें'; $('gpsBtn').style.background='var(--green)';
   }
@@ -337,9 +363,10 @@
       var when=new Date(it.at||it.createdAt); var ws=isNaN(when)?'':(when.toLocaleDateString()+' '+when.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}));
       var loc=(it.lat!=null&&it.lng!=null)?('<a class="map" target="_blank" href="https://maps.google.com/?q='+it.lat+','+it.lng+'">📍 '+Number(it.lat).toFixed(5)+', '+Number(it.lng).toFixed(5)+(it.accuracy?' (±'+it.accuracy+'m)':'')+'</a>'):'<span style="color:var(--faint)">no GPS</span>';
       var thumbs='';
-      if(it.hasGensetPhoto) thumbs+='<img data-ph="'+it.id+':genset" alt="genset">';
-      if(it.hasGensetPhoto2) thumbs+='<img data-ph="'+it.id+':genset2" alt="genset2">';
-      if(it.hasEidPhoto) thumbs+='<img data-ph="'+it.id+':eid" alt="eid">';
+      if(it.hasGensetPhoto) thumbs+='<img data-ph="'+it.id+':genset" title="Generator">';
+      if(it.hasGensetPhoto2) thumbs+='<img data-ph="'+it.id+':genset2" title="Generator 2">';
+      if(it.hasEidPhoto) thumbs+='<img data-ph="'+it.id+':eid" title="Emirates ID front">';
+      if(it.hasEidPhotoBack) thumbs+='<img data-ph="'+it.id+':eidback" title="Emirates ID back">';
       return '<div class="card">'
         +'<div class="top"><span class="dg">'+esc(it.dg)+'</span><span class="badge '+esc(it.type)+'">'+esc(it.type)+'</span>'
         +(it.company?'<span class="meta">· '+esc(it.company)+'</span>':'')+'</div>'
@@ -349,7 +376,9 @@
         +(it.eidMasked?'<div class="meta">🪪 '+esc(it.eidMasked)+(it.eidName?' · '+esc(it.eidName):'')+'</div>':'')
         +(it.notes?'<div class="meta" style="margin-top:4px;color:var(--text)">'+esc(it.notes)+'</div>':'')
         +(thumbs?'<div class="thumbs">'+thumbs+'</div>':'')
-        +'<div class="acts">'+(it.lat!=null?'<a class="map" target="_blank" href="https://maps.google.com/?q='+it.lat+','+it.lng+'">Open map</a>':'')
+        +'<div class="acts">'+(it.lat!=null?'<a class="map" target="_blank" href="https://maps.google.com/?q='+it.lat+','+it.lng+'">📍 Map</a>':'')
+        +'<a class="map" style="color:#25D366" target="_blank" href="'+waLink(it)+'">📤 Send</a>'
+        +(it.eidMasked?'<button class="showid" data-id="'+esc(it.id)+'">🔓 Full ID</button>':'')
         +'<button class="del" data-del="'+esc(it.id)+'">Delete</button></div>'
         +'</div>';
     }).join('');
@@ -364,6 +393,19 @@
         if(!confirm('Delete this handover record?')) return;
         await fetch('/api/recovery/remove',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},authHeaders()),body:JSON.stringify({id:b.getAttribute('data-del')})});
         loadList();
+      });
+    });
+    $('list').querySelectorAll('button.showid').forEach(function(b){
+      b.addEventListener('click',async function(){
+        b.textContent='…';
+        try{
+          var r=await fetch('/api/recovery/detail?id='+encodeURIComponent(b.getAttribute('data-id')),{headers:authHeaders()});
+          if(r.status===401){ showLogin(); return; }
+          var d=await r.json(); var it=(d&&d.item)||{};
+          alert('Customer Emirates ID\n\n'+(it.eidNumber?('ID: '+it.eidNumber):'No ID number recorded')
+            +(it.eidName?('\nName: '+it.eidName):'')+(it.eidExpiry?('\nExpiry: '+it.eidExpiry):''));
+        }catch(e){ alert('Could not load.'); }
+        finally{ b.textContent='🔓 Full ID'; }
       });
     });
   }
