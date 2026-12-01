@@ -2236,14 +2236,13 @@
     "oilFilter": true,
     "fuelFilter": true,
     "airFilter": false,
-    "dailyHours": 12.9,
+    "dailyHours": 6,
     "nextService": 25677,
-    "nextServiceDate": "2026-11-16",
+    "nextServiceDate": "2027-01-06",
     "interval": 350,
-    "currentHours": 25327,
-    "currentHoursDate": "2026-10-20",
-    "notes": "Serviced 20/10/2026 at 25327h by Jayraj & Imran - oil, oil filter, fuel filter done; AIR FILTER NOT done (X on card - pending, carry one). Next 25677h (+350). 349h since 23/09 service (24978h) = ~12.9 h/day -> due ~16/11. 125 kVA Kirlosker, Hasim, Shakhbout City MSH31.",
-    "fixedDays": 27
+    "currentHours": 25517,
+    "currentHoursDate": "2026-12-01",
+    "notes": "Serviced 20/10/2026 at 25327h by Jayraj & Imran - oil, oil filter, fuel filter done; AIR FILTER STILL PENDING (X on card). Next 25677h (+350). [29/11/2026: RE-HIRED to Malik Al Ghabah Weddings & Events (MAG Events) under DELUXE ENERGY - deployed to Mahader Liwa, Mzeer'ah (Al Dhafra, Liwa). 01/12 controller 25517h, 4622 starts - ~160h to next service; fit the pending air filter at that service. 125 kVA Kirloskar.]"
   },
   {
     "dg": "DG-854",
