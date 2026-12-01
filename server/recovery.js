@@ -149,4 +149,7 @@ function getDetail(id) {
   return c;
 }
 
-module.exports = { save, remove, getAll, getPhoto, getDetail, latestFor, TYPES };
+// Full export (photos + unmasked Emirates ID) for the office data backup only.
+function dump() { return items.slice(); }
+
+module.exports = { save, remove, getAll, getPhoto, getDetail, latestFor, dump, TYPES };
