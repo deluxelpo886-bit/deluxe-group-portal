@@ -4316,6 +4316,23 @@
     "notes": "Serviced 27/10/2026 @ 13828h by Sonu Hussain - oil, oil filter, fuel filter done; AIR FILTER NOT done AGAIN (X on card - skipped since Sept, carry one next visit). Next 14278h (~03/12), ~12.3 h/day. 250 kVA Kirloskar, Trojan, Baniyas West."
   },
   {
+    "dg": "DG-841",
+    "hours": 14230,
+    "date": "2026-12-01",
+    "technician": "SONU & HUSSAIN",
+    "oil": true,
+    "oilFilter": true,
+    "fuelFilter": true,
+    "airFilter": false,
+    "dailyHours": 11.5,
+    "nextService": 14680,
+    "nextServiceDate": "2027-01-09",
+    "interval": 450,
+    "currentHours": 14230,
+    "currentHoursDate": "2026-12-01",
+    "notes": "Serviced 01/12/2026 @ 14230h by Sonu & Hussain (card #14230) - oil, oil filter, fuel filter done; AIR FILTER NOT done for the 3rd visit running (X on card - skipped since Sept 2026). Carry the air filter next visit and fit it. Next 14680h (~09/01/2027), ~11.5 h/day (402h in 35 days since 27/10). 250 kVA Kirloskar, Trojan, Baniyas West."
+  },
+  {
     "dg": "DG-555",
     "hours": 0,
     "date": "2026-10-27",
