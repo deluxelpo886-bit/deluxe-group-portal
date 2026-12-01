@@ -136,11 +136,13 @@
       <div class="eidbox" id="eidbox">
         <h3>Customer Emirates ID / एमिरेट्स आईडी</h3>
         <div class="note">Only for deliveries. Photo both sides if you can. / डिलीवरी के लिए — फोटो लें।</div>
-        <div class="cap" style="margin-bottom:8px;">
+        <div class="cap" style="margin-bottom:6px;">
           <label class="capbtn" id="eidlbl" for="eid" style="margin:0;">🪪 Emirates ID photo</label>
           <input id="eid" type="file" accept="image/*" capture="environment" class="hidden">
           <img id="eidthumb" class="thumb hidden">
+          <button type="button" class="capbtn" id="scanBtn" onclick="scanEid()" style="flex:0 0 auto;border-style:solid;border-color:var(--blue);color:var(--blue);opacity:.5;" disabled>🔍 Scan ID</button>
         </div>
+        <div class="msg" id="scanMsg" style="margin:0 0 6px;text-align:left;font-size:12px;"></div>
         <label>ID number / आईडी नंबर</label>
         <input id="eidnum" inputmode="numeric" placeholder="784-____-_______-_">
         <div class="row">
@@ -232,10 +234,33 @@
         state[key]=data;
         if(data){ $(thumbId).src=data; $(thumbId).classList.remove('hidden'); $(lblId).textContent='✓ Retake'; $(lblId).classList.add('done'); }
         else $(lblId).textContent='📷 Retry';
+        if(key==='eid'){ var sb=$('scanBtn'); sb.disabled=!data; sb.style.opacity=data?'1':'.5'; }
       });
     });
   }
   wirePhoto('g1','g1thumb','g1lbl','g1'); wirePhoto('g2','g2thumb','g2lbl','g2'); wirePhoto('eid','eidthumb','eidlbl','eid');
+
+  // ---- scan Emirates ID with AI ----
+  window.scanEid=async function(){
+    if(!state.eid) return;
+    var msg=$('scanMsg'); msg.style.color='var(--mut)'; msg.textContent='🔍 Reading ID… / आईडी पढ़ रहे हैं…';
+    $('scanBtn').disabled=true;
+    try{
+      var blob=await (await fetch(state.eid)).blob();
+      var r=await fetch('/api/recovery/scan-eid',{method:'POST',headers:Object.assign({'Content-Type':blob.type||'image/jpeg'},authHeaders()),body:blob});
+      if(r.status===401){ showLogin('Please sign in again.'); return; }
+      var d=await r.json().catch(function(){return{};});
+      if(d&&d.ok&&d.fields){
+        var f=d.fields, got=[];
+        if(f.id_number){ $('eidnum').value=f.id_number; got.push('number'); }
+        if(f.name){ $('eidname').value=f.name; got.push('name'); }
+        if(f.expiry){ $('eidexp').value=f.expiry; got.push('expiry'); }
+        if(got.length){ msg.style.color='var(--green)'; msg.textContent='✓ Read '+got.join(', ')+' — please check it is correct.'; }
+        else { msg.style.color='var(--amber)'; msg.textContent='Could not read the card clearly — please type it in.'; }
+      } else { msg.style.color='var(--red)'; msg.textContent=(d&&d.message)||'Could not read — type it in.'; }
+    }catch(e){ msg.style.color='var(--red)'; msg.textContent='Scan failed — type it in.'; }
+    finally{ $('scanBtn').disabled=false; }
+  };
 
   // ---- GPS ----
   window.getGps=function(){
@@ -293,6 +318,7 @@
     ['g1thumb','g2thumb','eidthumb'].forEach(function(id){ $(id).classList.add('hidden'); });
     $('g1lbl').textContent='📷 Photo 1'; $('g2lbl').textContent='📷 Photo 2'; $('eidlbl').textContent='🪪 Emirates ID photo';
     ['g1lbl','g2lbl','eidlbl'].forEach(function(id){ $(id).classList.remove('done'); });
+    $('scanBtn').disabled=true; $('scanBtn').style.opacity='.5'; $('scanMsg').textContent='';
     $('gpsOut').style.display='none'; $('gpsBtn').textContent='📍 Capture GPS location / लोकेशन लें'; $('gpsBtn').style.background='var(--green)';
   }
 

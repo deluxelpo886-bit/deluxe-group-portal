@@ -65,9 +65,71 @@ const SERVICE_CARD_TOOL = {
   }
 };
 
+const EMIRATES_ID_TOOL = {
+  name: 'record_emirates_id',
+  description: 'Record the fields read from a photographed UAE Emirates ID card (front side), captured by the recovery/transport team at a generator delivery.',
+  input_schema: {
+    type: 'object',
+    properties: {
+      id_number: { type: ['string', 'null'], description: 'The 15-digit ID Number, printed as 784-YYYY-NNNNNNN-C. Return digits only (no dashes), e.g. "784199012345671". null if not clearly readable.' },
+      name: { type: ['string', 'null'], description: 'The full name exactly as printed in English (the "Name" line).' },
+      expiry: { type: ['string', 'null'], description: 'The "Expiry Date" in DD/MM/YYYY format. null if not readable.' },
+      nationality: { type: ['string', 'null'], description: 'Nationality if shown, else null.' }
+    }
+  }
+};
+
 function getClient() {
   if (!process.env.ANTHROPIC_API_KEY) return null;
   return new Anthropic(); // reads ANTHROPIC_API_KEY from the environment
+}
+
+// Read a photographed UAE Emirates ID and return { ok, fields:{ id_number, name,
+// expiry, nationality } }. Same graceful-degradation contract as the service
+// card: on any failure the driver just types the fields by hand. The image is
+// NOT stored by this call - it only returns the read text to pre-fill the form.
+async function extractEmiratesId(imageBuffer, mediaType) {
+  const client = getClient();
+  if (!client) {
+    return { ok: false, fields: {}, message: 'AI extraction not configured (ANTHROPIC_API_KEY is not set)' };
+  }
+  const mt = (mediaType === 'image/png' || mediaType === 'image/webp' || mediaType === 'image/gif')
+    ? mediaType : 'image/jpeg';
+  const b64 = imageBuffer.toString('base64');
+  let resp;
+  try {
+    resp = await client.messages.create({
+      model: MODEL,
+      max_tokens: 1024,
+      tools: [EMIRATES_ID_TOOL],
+      tool_choice: { type: 'tool', name: EMIRATES_ID_TOOL.name },
+      messages: [{
+        role: 'user',
+        content: [
+          { type: 'image', source: { type: 'base64', media_type: mt, data: b64 } },
+          {
+            type: 'text',
+            text: 'This is a photo of a UAE Emirates ID card. Read the printed ID Number (784-...), the full English name, '
+              + 'and the Expiry Date, and record them with the ' + EMIRATES_ID_TOOL.name + ' tool. The ID number must be the '
+              + '15 digits only. For any field you cannot confidently read, set it to null - do not guess.'
+          }
+        ]
+      }]
+    });
+  } catch (e) {
+    const status = e && e.status ? (' [' + e.status + ']') : '';
+    const detail = (e && e.error && e.error.error && e.error.error.message) || (e && e.message) || 'unknown error';
+    console.error('Emirates ID AI call failed:', status, detail);
+    return { ok: false, fields: {}, message: 'AI read error' + status + ': ' + detail };
+  }
+  const block = (resp.content || []).find(function (b) { return b.type === 'tool_use'; });
+  const raw = (block && block.input) || {};
+  const fields = {};
+  Object.keys(raw).forEach(function (k) {
+    const v = raw[k];
+    if (v !== null && v !== undefined && v !== '') fields[k] = v;
+  });
+  return { ok: true, fields: fields };
 }
 
 // Read a photographed service card (JPEG/PNG image buffer) and return the
@@ -172,4 +234,4 @@ async function extractFields(type, pdfBuffer) {
   return { ok: true, fields: fields };
 }
 
-module.exports = { extractFields, extractServiceCard };
+module.exports = { extractFields, extractServiceCard, extractEmiratesId };

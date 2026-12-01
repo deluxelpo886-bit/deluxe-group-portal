@@ -31,7 +31,7 @@ const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 
 const { findUser, updateUserPassword, listUsers, createUser, deleteUser, countAdmins, getState, saveState, logActivity, getActivity, recordAlertSent, getAlertStatus, setSecret, getSecret, hasSecret, deleteSecret } = require('./db');
-const { extractFields, extractServiceCard } = require('./extract');
+const { extractFields, extractServiceCard, extractEmiratesId } = require('./extract');
 const { diagnosePanel } = require('./diagnose');
 const { sendWhatsApp } = require('./whatsapp');
 const { sendEmail, isConfigured: emailConfigured } = require('./email');
@@ -2055,6 +2055,19 @@ app.get('/api/recovery/photo', fleetProtect, (req, res) => {
   if (!photo) return res.status(404).json({ error: 'No photo' });
   res.set('Cache-Control', 'no-store');
   res.json({ photo });
+});
+// Auto-read a photographed Emirates ID (number / name / expiry) to pre-fill the
+// handover form. The image is only read, never stored by this call. Behind the
+// fleet login; lights up when ANTHROPIC_API_KEY is set.
+app.post('/api/recovery/scan-eid', fleetProtect, express.raw({ type: ['image/*'], limit: '12mb' }), async (req, res) => {
+  if (!req.body || !req.body.length) return res.status(400).json({ ok: false, fields: {}, message: 'No image received' });
+  try {
+    const mt = (req.get('content-type') || 'image/jpeg').split(';')[0].trim();
+    res.json(await extractEmiratesId(req.body, mt));
+  } catch (e) {
+    console.error('Emirates ID extraction failed:', e && e.message);
+    res.json({ ok: false, fields: {}, message: 'Auto-read failed - please enter the details manually' });
+  }
 });
 app.get(['/recovery', '/handover', '/transport'], (req, res) => {
   res.setHeader(
