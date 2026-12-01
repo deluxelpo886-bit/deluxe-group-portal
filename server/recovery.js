@@ -81,6 +81,7 @@ function clean(rec, existing) {
     gensetPhoto: img(rec.gensetPhoto, existing && existing.gensetPhoto),
     gensetPhoto2: img(rec.gensetPhoto2, existing && existing.gensetPhoto2),
     eidPhoto: img(rec.eidPhoto, existing && existing.eidPhoto),
+    eidPhotoBack: img(rec.eidPhotoBack, existing && existing.eidPhotoBack),
     notes: String(rec.notes || '').trim(),
     at: String(rec.at || '').trim() || new Date().toISOString(),
     createdAt: (existing && existing.createdAt) || new Date().toISOString(),
@@ -112,8 +113,9 @@ function getAll(opts) {
       c.hasGensetPhoto = !!c.gensetPhoto;
       c.hasGensetPhoto2 = !!c.gensetPhoto2;
       c.hasEidPhoto = !!c.eidPhoto;
+      c.hasEidPhotoBack = !!c.eidPhotoBack;
       c.eidMasked = maskEid(c.eidNumber);
-      delete c.gensetPhoto; delete c.gensetPhoto2; delete c.eidPhoto; delete c.eidNumber;
+      delete c.gensetPhoto; delete c.gensetPhoto2; delete c.eidPhoto; delete c.eidPhotoBack; delete c.eidNumber;
       return c;
     })
     .sort((a, b) => String(b.at || b.createdAt || '').localeCompare(String(a.at || a.createdAt || '')));
@@ -129,6 +131,7 @@ function getPhoto(id, which) {
   const it = items.find((x) => x.id === String(id));
   if (!it) return null;
   if (which === 'eid') return it.eidPhoto || null;
+  if (which === 'eidback') return it.eidPhotoBack || null;
   if (which === 'genset2') return it.gensetPhoto2 || null;
   return it.gensetPhoto || null;
 }
@@ -141,7 +144,8 @@ function getDetail(id) {
   c.hasGensetPhoto = !!c.gensetPhoto;
   c.hasGensetPhoto2 = !!c.gensetPhoto2;
   c.hasEidPhoto = !!c.eidPhoto;
-  delete c.gensetPhoto; delete c.gensetPhoto2; delete c.eidPhoto;
+  c.hasEidPhotoBack = !!c.eidPhotoBack;
+  delete c.gensetPhoto; delete c.gensetPhoto2; delete c.eidPhoto; delete c.eidPhotoBack;
   return c;
 }
 
