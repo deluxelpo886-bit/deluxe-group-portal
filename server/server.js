@@ -113,7 +113,7 @@ try {
   const seedPath = path.join(__dirname, 'seed', 'fleet-service.json');
   if (fs.existsSync(seedPath)) {
     const seed = JSON.parse(fs.readFileSync(seedPath, 'utf8'));
-    const r = serviceLog.applySeed(seed, 'fleet-asset-list-2026-10-03-r367');
+    const r = serviceLog.applySeed(seed, 'fleet-asset-list-2026-10-03-r368');
     if (r && r.applied) console.log('[seed] imported ' + r.applied + ' generator service records');
   }
 } catch (e) { console.warn('[seed] service import skipped:', e && e.message); }
@@ -230,7 +230,7 @@ try {
 // a legitimate office edit made later; add a new version string to clear more.
 try {
   const OV_CLEAR = ['DG-844', 'DG-459', 'DG-815', 'DG-842', 'DG-507', 'DG-856', 'DG-535', 'DG-476', 'DG-470', 'DG-36', 'DG-457', 'DG-553', 'DG-861', 'DG-843'];
-  const OV_CLEAR_VERSION = 'ov-clear-2026-12-02-alreem';
+  const OV_CLEAR_VERSION = 'ov-clear-2026-12-02b-dg553yard';
   const ovMarkerFile = path.join(DATA_DIR, 'override-clear.json');
   let ovApplied = {};
   try { if (fs.existsSync(ovMarkerFile)) ovApplied = JSON.parse(fs.readFileSync(ovMarkerFile, 'utf8')) || {}; } catch (_) { ovApplied = {}; }
