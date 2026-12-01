@@ -17,7 +17,7 @@ self.addEventListener('fetch', (e) => {
       .then((resp) => {
         if (url.origin === location.origin && resp && resp.ok) {
           const copy = resp.clone();
-          caches.open('deluxe-tech-v1').then((c) => c.put(req, copy)).catch(() => {});
+          caches.open('deluxe-tech-v2').then((c) => c.put(req, copy)).catch(() => {});
         }
         return resp;
       })

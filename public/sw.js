@@ -1,7 +1,7 @@
 // Minimal service worker - just enough to make the app installable on phones.
 // Deliberately does NOT cache /api/* responses: this app's data must always
 // come from the live server so multiple devices stay in sync.
-var CACHE_NAME = 'deluxe-portal-shell-v1';
+var CACHE_NAME = 'deluxe-portal-shell-v2';
 var SHELL_FILES = [
   '/',
   '/manifest.json',
