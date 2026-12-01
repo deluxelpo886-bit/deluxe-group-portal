@@ -974,7 +974,7 @@ const GATED_PAGES = new Set([
   '/entry', '/manual',
   '/dashboard', '/command', '/morning', '/plan', '/schedule', '/service', '/servicecard',
   '/service-monthly', '/monthly-report', '/monthly', '/major-service', '/major', '/team',
-  '/service-areas', '/servicebyarea', '/area-plan', '/service-plan-area', '/serviceplan',
+  '/service-areas', '/servicebyarea', '/area-plan', '/service-plan-area',
   '/technicians', '/lpo', '/pnl', '/rentals', '/dispatch',
   '/enquiries', '/spares', '/specs', '/strategy', '/health', '/breakdowns', '/flags',
   '/growth', '/sales', '/marketing', '/utilisation', '/usage', '/workshop',
@@ -1804,15 +1804,9 @@ app.get(['/service-areas', '/servicebyarea', '/area-plan', '/service-plan-area']
   res.sendFile(path.join(__dirname, 'serviceplan-area.html'), { cacheControl: false });
 });
 
-app.get('/serviceplan', (req, res) => {
-  res.setHeader(
-    'Content-Security-Policy',
-    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
-      + "img-src 'self' data:; connect-src 'self'; font-src 'self' data:; manifest-src 'self';"
-  );
-  res.set('Cache-Control', 'no-cache');
-  res.sendFile(path.join(__dirname, 'serviceplan.html'), { cacheControl: false });
-});
+// Consolidated: the old static "Service Plan PDF" is superseded by the live,
+// print-ready by-area plan. Keep the URL working — redirect to /service-areas.
+app.get('/serviceplan', (req, res) => res.redirect(301, '/service-areas'));
 // Service-team vehicle utilisation report: per tracked van, how the last N days
 // split between servicing (at a genset), idle at the yard, other stops and
 // driving. Reads /api/team/utilisation (Total Secure GPS). Print-to-PDF.
