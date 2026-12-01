@@ -188,6 +188,32 @@
     #statusDot{animation:dePulse 2.6s ease-in-out infinite;}
     a.big:hover::after{animation:deSheen .85s ease;}
   }
+  /* ============ PREMIUM POLISH v2 ============ */
+  .brand-hero{background:
+     radial-gradient(130% 100% at 50% -12%,rgba(233,197,107,.16),transparent 62%),
+     linear-gradient(180deg,#101a2b,#0b121c);}
+  .brand-emblem{width:128px;height:128px;box-shadow:0 14px 34px -10px rgba(0,0,0,.85),0 0 0 2px rgba(233,197,107,.4),0 0 50px -8px rgba(233,197,107,.4);}
+  .brand-name{background:linear-gradient(180deg,#ffffff,#d9e6f4);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+  /* section headings get a gold accent bar */
+  .sec-h h2{position:relative;padding-left:14px;}
+  .sec-h h2::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:4px;height:13px;border-radius:3px;background:linear-gradient(180deg,var(--amber),var(--gold));}
+  /* cards: colour accent on top, hover lift + chevron */
+  a.card{position:relative;overflow:hidden;transition:transform .16s cubic-bezier(.22,.61,.36,1),border-color .18s,box-shadow .18s,background .18s;}
+  a.card::before{content:"";position:absolute;left:0;top:0;height:3px;width:100%;background:var(--cbg,rgba(255,255,255,.12));opacity:.95;}
+  a.card::after{content:"›";position:absolute;right:11px;top:10px;color:var(--faint);font-size:17px;font-weight:800;opacity:0;transform:translateX(-5px);transition:opacity .2s,transform .2s,color .2s;}
+  a.card:hover{border-color:var(--line2);transform:translateY(-3px);box-shadow:0 20px 36px -18px rgba(0,0,0,.72);background:rgba(40,49,59,.72);}
+  a.card:hover::after{opacity:.95;transform:none;color:var(--amber);}
+  a.card .chip{box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);}
+  /* KPI: colour accent bar + hover + tabular numbers */
+  .kpi{transition:transform .14s ease,border-color .15s,box-shadow .15s;}
+  .kpi::before{content:"";position:absolute;left:0;top:0;width:100%;height:3px;opacity:.9;}
+  .kpi.fleet::before{background:var(--blue);} .kpi.cross::before{background:#9a4fc8;}
+  .kpi.hire::before{background:var(--green);} .kpi.due::before{background:var(--red);} .kpi.plan::before{background:var(--gold);}
+  .kpi:hover{transform:translateY(-2px);box-shadow:0 16px 30px -16px rgba(0,0,0,.6);border-color:var(--line2);}
+  .kpi .k-num{font-variant-numeric:tabular-nums;}
+  /* primary quick-actions: a touch more depth */
+  a.big{background:linear-gradient(160deg,rgba(255,255,255,.045),transparent 55%),var(--card2);}
+  a.big .b-ico{box-shadow:0 6px 16px -8px rgba(0,0,0,.6);}
   [hidden]{display:none!important;}
   @media(prefers-reduced-motion:reduce){*{transition:none!important;}}
 </style>
@@ -300,6 +326,7 @@
     <a class="card" href="/sizing" style="--cbg:rgba(65,201,138,.14)"><div class="chip">🧮</div><div class="c-body"><div class="c-title">Genset Size Advisor</div><div class="c-desc">Customer's ACs / load → the right kVA + free yard units.</div></div></a>
     <a class="card" href="/lpo" style="--cbg:rgba(240,101,90,.14)"><div class="chip">🧾</div><div class="c-body"><div class="c-title">LPO &amp; Billing Tracker</div><div class="c-desc">PO number, timesheet &amp; invoice per genset — every month.</div></div></a>
     <a class="card" href="/pnl" style="--cbg:rgba(57,179,106,.16)"><div class="chip">💰</div><div class="c-body"><div class="c-title">Fleet P&amp;L</div><div class="c-desc">Rental income vs service, breakdown &amp; parts cost — per genset.</div></div></a>
+    <a class="card" href="/rentals" style="--cbg:rgba(65,201,138,.14)"><div class="chip">🧾</div><div class="c-body"><div class="c-title">Rental Income</div><div class="c-desc">Rates, total income, earning vs idle per genset.</div></div></a>
     <a class="card" href="/enquiries" style="--cbg:rgba(232,161,58,.20)"><div class="chip">📨</div><div class="c-body"><div class="c-title">Rental Enquiries</div><div class="c-desc">Requests from the public site — call back &amp; convert to hire.</div></div></a>
     <a class="card" href="/rent" target="_blank" style="--cbg:rgba(37,211,102,.16)"><div class="chip">🌐</div><div class="c-body"><div class="c-title">Public Rental Site</div><div class="c-desc">Share this link / app with customers to request a genset.</div></div></a>
     <a class="card" href="/dispatch" style="--cbg:rgba(139,92,246,.14)"><div class="chip">📲</div><div class="c-body"><div class="c-title">Dispatch to Technicians</div><div class="c-desc">Send a job — the technician gets it on their phone (हिं/EN).</div></div></a>
@@ -323,16 +350,6 @@
     <a class="card" href="/schedule" style="--cbg:rgba(233,197,107,.14)"><div class="chip">📅</div><div class="c-body"><div class="c-title">Daily Schedule</div><div class="c-desc">Plan &amp; tick off jobs across the teams.</div></div></a>
     <a class="card" href="/team" style="--cbg:rgba(46,125,91,.14)"><div class="chip">🚐</div><div class="c-body"><div class="c-title">Team Vehicle Utilisation</div><div class="c-desc">Last 7 days per van: servicing vs idle vs driving (GPS).</div></div></a>
     <a class="card" href="/specs" style="--cbg:rgba(56,198,192,.14)"><div class="chip">🧰</div><div class="c-body"><div class="c-title">Parts &amp; Oil</div><div class="c-desc">Filters &amp; oil per unit — send on WhatsApp.</div></div></a>
-  </section>
-
-  <!-- Hire & contracts -->
-  <div class="sec-h"><h2>Hire &amp; contracts</h2><span class="rule"></span></div>
-  <section class="grid">
-    <a class="card" href="/delivery" style="--cbg:rgba(90,162,230,.14)"><div class="chip">📦</div><div class="c-body"><div class="c-title">Delivery Note</div><div class="c-desc">On-hire hand-over note &amp; flip to on-hire.</div></div></a>
-    <a class="card" href="/return" style="--cbg:rgba(65,201,138,.14)"><div class="chip">↩️</div><div class="c-body"><div class="c-title">Return Note</div><div class="c-desc">Off-hire return note with final meter.</div></div></a>
-    <a class="card" href="/contract" style="--cbg:rgba(244,168,58,.14)"><div class="chip">🗂️</div><div class="c-body"><div class="c-title">Contract File</div><div class="c-desc">One page per unit — customer, rate &amp; notes.</div></div></a>
-    <a class="card" href="/rentals" style="--cbg:rgba(65,201,138,.14)"><div class="chip">💰</div><div class="c-body"><div class="c-title">Rental Income</div><div class="c-desc">Rates, total income, earning vs idle.</div></div></a>
-    <a class="card" href="/sites" style="--cbg:rgba(177,139,230,.14)"><div class="chip">📍</div><div class="c-body"><div class="c-title">Customer Sites</div><div class="c-desc">Location, access, rate &amp; delivery review.</div></div></a>
   </section>
 
   <!-- Fleet care -->

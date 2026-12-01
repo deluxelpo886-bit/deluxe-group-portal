@@ -975,8 +975,8 @@ const GATED_PAGES = new Set([
   '/dashboard', '/command', '/morning', '/plan', '/schedule', '/service', '/servicecard',
   '/service-monthly', '/monthly-report', '/monthly', '/major-service', '/major', '/team',
   '/service-areas', '/servicebyarea', '/area-plan', '/service-plan-area', '/serviceplan',
-  '/technicians', '/lpo', '/pnl', '/rentals', '/return', '/contract', '/delivery', '/dispatch',
-  '/enquiries', '/sites', '/spares', '/specs', '/strategy', '/health', '/breakdowns', '/flags',
+  '/technicians', '/lpo', '/pnl', '/rentals', '/dispatch',
+  '/enquiries', '/spares', '/specs', '/strategy', '/health', '/breakdowns', '/flags',
   '/growth', '/sales', '/marketing', '/utilisation', '/usage', '/workshop',
   '/vehicles', '/cars', '/tracking',
 ]);
@@ -2108,16 +2108,8 @@ app.get(['/recovery', '/handover', '/transport'], (req, res) => {
 });
 // The site-profiles page. It embeds the same local Leaflet map (vendored,
 // same-origin) with our tile proxy so the office can drop/see a site pin.
-app.get('/sites', (req, res) => {
-  res.setHeader(
-    'Content-Security-Policy',
-    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
-      + "img-src 'self' data: blob:; connect-src 'self'; font-src 'self' data:; "
-      + "worker-src 'self' blob:; manifest-src 'self';"
-  );
-  res.set('Cache-Control', 'no-cache');
-  res.sendFile(path.join(__dirname, 'sites.html'), { cacheControl: false });
-});
+// Customer Sites page removed from the portal - redirect any old links home.
+app.get('/sites', (req, res) => res.redirect(302, '/menu'));
 
 // ---------- Breakdown log ----------
 // Records generator breakdowns and their resolution, for response-time history
@@ -2728,15 +2720,8 @@ app.post('/api/delivery/remove', fleetProtect, (req, res) => {
   delivery.remove((req.body || {}).id);
   res.json({ ok: true });
 });
-app.get('/delivery', (req, res) => {
-  res.setHeader(
-    'Content-Security-Policy',
-    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
-      + "img-src 'self' data:; connect-src 'self'; font-src 'self' data:; manifest-src 'self';"
-  );
-  res.set('Cache-Control', 'no-cache');
-  res.sendFile(path.join(__dirname, 'delivery.html'), { cacheControl: false });
-});
+// Delivery Note page removed from the portal - redirect any old links home.
+app.get('/delivery', (req, res) => res.redirect(302, '/menu'));
 
 // ---------- Return notes (off-hire hand-back) ----------
 // The mirror of the delivery note (see server/returnnote.js). Raising a return
@@ -2769,29 +2754,15 @@ app.post('/api/return/remove', fleetProtect, (req, res) => {
   returnNote.remove((req.body || {}).id);
   res.json({ ok: true });
 });
-app.get('/return', (req, res) => {
-  res.setHeader(
-    'Content-Security-Policy',
-    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
-      + "img-src 'self' data:; connect-src 'self'; font-src 'self' data:; manifest-src 'self';"
-  );
-  res.set('Cache-Control', 'no-cache');
-  res.sendFile(path.join(__dirname, 'returnnote.html'), { cacheControl: false });
-});
+// Return Note page removed from the portal - redirect any old links home.
+app.get('/return', (req, res) => res.redirect(302, '/menu'));
 
 // ---------- Contract file ----------
 // One page per generator that ties together its rental terms, hire status,
 // service, and every delivery & return note — the digital "file" the paper
 // documents are filed into. Composes the existing APIs client-side; no new data.
-app.get('/contract', (req, res) => {
-  res.setHeader(
-    'Content-Security-Policy',
-    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
-      + "img-src 'self' data:; connect-src 'self'; font-src 'self' data:; manifest-src 'self';"
-  );
-  res.set('Cache-Control', 'no-cache');
-  res.sendFile(path.join(__dirname, 'contract.html'), { cacheControl: false });
-});
+// Contract File page removed from the portal - redirect any old links home.
+app.get('/contract', (req, res) => res.redirect(302, '/menu'));
 
 // ---------- Service specs (filters + engine oil per generator) ----------
 app.get('/api/specs', fleetProtect, (req, res) => {
