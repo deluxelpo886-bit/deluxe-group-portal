@@ -2,7 +2,7 @@
  * Makes it installable and fast. Network-first so updates show when online;
  * the enquiry POST (/api/enquiry) always goes straight to the network.
  */
-const CACHE = 'deluxe-proc-v1';
+const CACHE = 'deluxe-proc-v2';
 
 self.addEventListener('install', () => { self.skipWaiting(); });
 

@@ -930,7 +930,7 @@ function fleetLoginPageHtml() {
     + 'button:active{transform:scale(.98)}button:disabled{opacity:.6}'
     + '.foot{text-align:center;margin-top:18px;font-size:10.5px;color:#5f6b78;line-height:1.7}'
     + '</style></head><body><div class="card">'
-    + '<div class="logos"><img src="/logo-heavy.png" alt="Deluxe Heavy"><span class="sep"></span><img src="/logo-energy.png" alt="Deluxe Energy"></div>'
+    + '<div class="logos"><img src="/logo-heavy.png?v=6" alt="Deluxe Heavy"><span class="sep"></span><img src="/logo-energy.png?v=6" alt="Deluxe Energy"></div>'
     + '<div class="k">Deluxe Operations</div><h1>Fleet &amp; Dispatch</h1>'
     + '<p class="sub" id="sub">Sign in to view the live fleet map, vehicles &amp; dispatch.</p>'
     + '<div id="creds"><label>Email</label><input id="e" type="text" autocomplete="username" placeholder="deluxeoperationhead">'
