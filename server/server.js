@@ -48,6 +48,7 @@ const overrides = require('./overrides');
 const schedule = require('./schedule');
 const spares = require('./spares');
 const sites = require('./sites');
+const recovery = require('./recovery');
 const hire = require('./hire');
 const serviceAlert = require('./service-alert');
 const breakdowns = require('./breakdowns');
@@ -2011,6 +2012,60 @@ app.get('/api/sites/photo', fleetProtect, (req, res) => {
   if (!photo) return res.status(404).json({ error: 'No photo' });
   res.set('Cache-Control', 'no-store');
   res.json({ photo });
+});
+
+// ---------- Recovery / Transport handover log ----------
+// The transport team records every delivery / pickup from their phone: a photo
+// of the genset on site, the exact GPS drop location, and (for a delivery) the
+// customer's Emirates ID. On a delivery the GPS is pushed to the fleet override
+// so the map pin is the real spot. All behind the fleet login; see recovery.js.
+app.get('/api/recovery', fleetProtect, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ items: recovery.getAll({ dg: req.query.dg || '' }), types: recovery.TYPES });
+});
+app.get('/api/recovery/detail', fleetProtect, (req, res) => {
+  const d = recovery.getDetail(req.query.id);
+  if (!d) return res.status(404).json({ error: 'Not found' });
+  res.set('Cache-Control', 'no-store');
+  res.json({ item: d });
+});
+app.post('/api/recovery/add', fleetProtect, (req, res) => {
+  try {
+    const entry = recovery.save(req.body || {});
+    // On a delivery with GPS, update the genset's map pin to the real drop spot.
+    if (entry.type === 'delivery' && entry.lat != null && entry.lng != null) {
+      try {
+        overrides.set(entry.dg, {
+          lat: entry.lat, lon: entry.lng,
+          location: entry.locationName || undefined,
+          customer: entry.customer || undefined,
+          status: 'On Hire',
+        }, 'recovery');
+      } catch (_) { /* pin update is best-effort; the handover is still saved */ }
+    }
+    res.json({ ok: true, item: recovery.getDetail(entry.id) });
+  } catch (e) { res.status(400).json({ error: (e && e.message) || 'Invalid' }); }
+});
+app.post('/api/recovery/remove', fleetProtect, (req, res) => {
+  recovery.remove((req.body || {}).id);
+  res.json({ ok: true });
+});
+app.get('/api/recovery/photo', fleetProtect, (req, res) => {
+  const photo = recovery.getPhoto(req.query.id, req.query.which || 'genset');
+  if (!photo) return res.status(404).json({ error: 'No photo' });
+  res.set('Cache-Control', 'no-store');
+  res.json({ photo });
+});
+app.get(['/recovery', '/handover', '/transport'], (req, res) => {
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+      + "img-src 'self' data: blob:; connect-src 'self'; font-src 'self' data:; "
+      + "worker-src 'self' blob:; manifest-src 'self';"
+  );
+  res.setHeader('Permissions-Policy', 'geolocation=(self), camera=(self)');
+  res.set('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'recovery.html'), { cacheControl: false });
 });
 // The site-profiles page. It embeds the same local Leaflet map (vendored,
 // same-origin) with our tile proxy so the office can drop/see a site pin.
