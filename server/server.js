@@ -49,6 +49,7 @@ const schedule = require('./schedule');
 const spares = require('./spares');
 const sites = require('./sites');
 const recovery = require('./recovery');
+const drivers = require('./drivers');
 const hire = require('./hire');
 const serviceAlert = require('./service-alert');
 const breakdowns = require('./breakdowns');
@@ -2018,18 +2019,42 @@ app.get('/api/sites/photo', fleetProtect, (req, res) => {
 // The transport team records every delivery / pickup from their phone: a photo
 // of the genset on site, the exact GPS drop location, and (for a delivery) the
 // customer's Emirates ID. On a delivery the GPS is pushed to the fleet override
-// so the map pin is the real spot. All behind the fleet login; see recovery.js.
-app.get('/api/recovery', fleetProtect, (req, res) => {
+// so the map pin is the real spot. See recovery.js / drivers.js.
+//
+// Drivers sign in with a name + 4-digit PIN (recoveryAuth accepts their driver
+// token); the office can also reach it with the full fleet login.
+function recoveryAuth(req, res, next) {
+  const h = req.get('authorization') || '';
+  const tok = h.replace(/^Bearer\s+/i, '').trim();
+  const d = tok ? drivers.byToken(tok) : null;
+  if (d) { req.driver = d; return next(); }
+  return fleetProtect(req, res, next);
+}
+app.get('/api/recovery/names', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ drivers: drivers.names() });
+});
+app.post('/api/recovery/login', loginLimiter, (req, res) => {
+  const b = req.body || {};
+  const d = drivers.login(b.driver, b.pin);
+  if (!d) return res.status(401).json({ error: 'Wrong PIN' });
+  res.json({ ok: true, token: d.token, driver: { id: d.id, name: d.name } });
+});
+app.get('/api/recovery/dglist', recoveryAuth, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ directory: directory.getMap() });
+});
+app.get('/api/recovery', recoveryAuth, (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json({ items: recovery.getAll({ dg: req.query.dg || '' }), types: recovery.TYPES });
 });
-app.get('/api/recovery/detail', fleetProtect, (req, res) => {
+app.get('/api/recovery/detail', recoveryAuth, (req, res) => {
   const d = recovery.getDetail(req.query.id);
   if (!d) return res.status(404).json({ error: 'Not found' });
   res.set('Cache-Control', 'no-store');
   res.json({ item: d });
 });
-app.post('/api/recovery/add', fleetProtect, (req, res) => {
+app.post('/api/recovery/add', recoveryAuth, (req, res) => {
   try {
     const entry = recovery.save(req.body || {});
     // On a delivery with GPS, update the genset's map pin to the real drop spot.
@@ -2046,11 +2071,11 @@ app.post('/api/recovery/add', fleetProtect, (req, res) => {
     res.json({ ok: true, item: recovery.getDetail(entry.id) });
   } catch (e) { res.status(400).json({ error: (e && e.message) || 'Invalid' }); }
 });
-app.post('/api/recovery/remove', fleetProtect, (req, res) => {
+app.post('/api/recovery/remove', recoveryAuth, (req, res) => {
   recovery.remove((req.body || {}).id);
   res.json({ ok: true });
 });
-app.get('/api/recovery/photo', fleetProtect, (req, res) => {
+app.get('/api/recovery/photo', recoveryAuth, (req, res) => {
   const photo = recovery.getPhoto(req.query.id, req.query.which || 'genset');
   if (!photo) return res.status(404).json({ error: 'No photo' });
   res.set('Cache-Control', 'no-store');
@@ -2059,7 +2084,7 @@ app.get('/api/recovery/photo', fleetProtect, (req, res) => {
 // Auto-read a photographed Emirates ID (number / name / expiry) to pre-fill the
 // handover form. The image is only read, never stored by this call. Behind the
 // fleet login; lights up when ANTHROPIC_API_KEY is set.
-app.post('/api/recovery/scan-eid', fleetProtect, express.raw({ type: ['image/*'], limit: '12mb' }), async (req, res) => {
+app.post('/api/recovery/scan-eid', recoveryAuth, express.raw({ type: ['image/*'], limit: '12mb' }), async (req, res) => {
   if (!req.body || !req.body.length) return res.status(400).json({ ok: false, fields: {}, message: 'No image received' });
   try {
     const mt = (req.get('content-type') || 'image/jpeg').split(';')[0].trim();

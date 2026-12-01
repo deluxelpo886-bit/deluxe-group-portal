@@ -173,9 +173,11 @@
 <div id="overlay">
   <div class="card2">
     <h2>Recovery — Sign in</h2>
-    <div class="sub">Sign in with your Deluxe fleet login.</div>
-    <label>Email</label><input id="loginEmail" placeholder="deluxeoperationhead" autocomplete="username">
-    <label>Password</label><input id="loginPass" type="password" placeholder="Password" autocomplete="current-password">
+    <div class="sub">Select your name and enter your PIN. / अपना नाम चुनें और PIN डालें।</div>
+    <label>Driver / ड्राइवर</label>
+    <select id="loginDriver"><option value="">Loading…</option></select>
+    <label>PIN (4 digits)</label>
+    <input id="loginPin" type="tel" inputmode="numeric" maxlength="6" placeholder="••••" style="letter-spacing:8px;text-align:center;font-size:24px;">
     <div class="err" id="loginErr"></div>
     <button id="loginBtn">Sign in</button>
   </div>
@@ -184,7 +186,7 @@
 
 <script>
 (function(){
-  var LS='deluxeFleetToken';
+  var LS='deluxeRecoveryToken';
   var TOKEN=localStorage.getItem(LS)||'';
   var $=function(id){return document.getElementById(id);};
   function authHeaders(){ return {'Authorization':'Bearer '+TOKEN}; }
@@ -204,22 +206,38 @@
   var state={ dir:'delivery', company:'Heavy', g1:null, g2:null, eid:null, eidback:null, lat:null, lng:null, acc:null };
   var OFFICE_WA='971553356428'; // office WhatsApp (055 335 6428) - edit to change
 
-  // ---- auth ----
-  function showLogin(msg){ $('overlay').style.display='flex'; if(msg)$('loginErr').textContent=msg; }
+  // ---- auth (driver name + PIN) ----
+  var driversLoaded=false;
+  async function loadDrivers(){
+    if(driversLoaded) return;
+    try{
+      var r=await fetch('/api/recovery/names',{cache:'no-store'});
+      var d=await r.json(); var list=(d&&d.drivers)||[];
+      $('loginDriver').innerHTML=list.map(function(x){ return '<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>'; }).join('');
+      var last=localStorage.getItem('deluxeRecoveryDriverId'); if(last) $('loginDriver').value=last;
+      driversLoaded=true;
+    }catch(e){ $('loginDriver').innerHTML='<option value="">(could not load names)</option>'; }
+  }
+  function showLogin(msg){ $('overlay').style.display='flex'; if(msg)$('loginErr').textContent=msg; loadDrivers(); }
   function hideLogin(){ $('overlay').style.display='none'; boot(); }
   async function doLogin(){
-    var email=$('loginEmail').value.trim(), password=$('loginPass').value;
+    var driver=$('loginDriver').value, pin=$('loginPin').value.trim();
+    if(!driver){ $('loginErr').textContent='Select your name.'; return; }
+    if(!pin){ $('loginErr').textContent='Enter your PIN.'; return; }
     $('loginErr').textContent=''; $('loginBtn').textContent='Signing in…'; $('loginBtn').disabled=true;
     try{
-      var r=await fetch('/api/fleet/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,password:password})});
+      var r=await fetch('/api/recovery/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({driver:driver,pin:pin})});
       var d=await r.json().catch(function(){return{};});
-      if(!r.ok||!d.token) throw new Error(d.error||'Login failed');
-      TOKEN=d.token; localStorage.setItem(LS,TOKEN); hideLogin();
-    }catch(e){ $('loginErr').textContent=e.message||'Login failed'; }
+      if(!r.ok||!d.token) throw new Error(d.error||'Wrong PIN');
+      TOKEN=d.token; localStorage.setItem(LS,TOKEN);
+      localStorage.setItem('deluxeRecoveryDriverId',driver);
+      if(d.driver&&d.driver.name&&d.driver.id!=='office') localStorage.setItem('deluxeDriver',d.driver.name);
+      $('loginPin').value=''; hideLogin();
+    }catch(e){ $('loginErr').textContent=e.message||'Wrong PIN'; }
     finally{ $('loginBtn').textContent='Sign in'; $('loginBtn').disabled=false; }
   }
   $('loginBtn').addEventListener('click',doLogin);
-  $('loginPass').addEventListener('keydown',function(e){ if(e.key==='Enter') doLogin(); });
+  $('loginPin').addEventListener('keydown',function(e){ if(e.key==='Enter') doLogin(); });
 
   // ---- tabs / toggles ----
   window.showTab=function(t){
@@ -414,7 +432,7 @@
   async function boot(){
     $('driver').value=localStorage.getItem('deluxeDriver')||'';
     try{
-      var r=await fetch('/api/fleet/directory',{headers:authHeaders(),cache:'no-store'});
+      var r=await fetch('/api/recovery/dglist',{headers:authHeaders(),cache:'no-store'});
       if(r.status===401){ showLogin(); return; }
       var d=await r.json(); var dir=d.directory||{};
       $('dglist').innerHTML=Object.keys(dir).sort().map(function(k){ return '<option value="'+esc(k)+'">'; }).join('');
