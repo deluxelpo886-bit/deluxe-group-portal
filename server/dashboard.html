@@ -5,96 +5,110 @@
 <meta charset="UTF-8">
 <title>Deluxe — Operations Dashboard</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#14181c">
+<meta name="theme-color" content="#101417">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=7">
 <style>
-  :root{ --bg:#14181c; --panel:#1c2126; --panel2:#20262c; --line:#2c333a; --text:#e8ecef; --muted:#8b95a1;
-    --amber:#e8a13a; --green:#4caf7d; --green-bg:#1a2e24; --red:#e0644a; --blue:#5b9bd5; --gold:#e8c168; --purple:#a78bda;
+  :root{ --bg:#101417; --bg2:#141a1f; --panel:#1b2127; --panel2:#20272e; --line:#2a323a; --line2:#374049;
+    --text:#eef3f7; --muted:#8b95a1; --faint:#5f6b78;
+    --amber:#f4a83a; --green:#41c98a; --red:#f0655a; --blue:#5aa2e6; --gold:#e9c56b; --purple:#a98be6; --teal:#33c6c0;
     --sans:'Inter',-apple-system,'Segoe UI',sans-serif; --mono:'JetBrains Mono','SF Mono',Consolas,monospace; }
   *{box-sizing:border-box;}
-  body{background:var(--bg);color:var(--text);font-family:var(--sans);margin:0;padding:22px 16px 60px;}
-  .wrap{max-width:960px;margin:0 auto;}
-  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin-bottom:6px;}
-  h1{font-size:23px;margin:0 0 4px;}
-  .sub{color:var(--muted);font-size:13px;margin:0 0 18px;}
-  .toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
-  .btn{background:var(--amber);color:#1a1300;border:none;padding:10px 15px;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap;}
-  .btn.sec{background:var(--panel2);color:var(--text);border:1px solid var(--line);}
-  .link{color:var(--blue);text-decoration:none;}
+  body{margin:0;padding:18px 15px 72px;color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(120% 55% at 100% -5%,rgba(244,168,58,.10),transparent 55%),
+      radial-gradient(110% 55% at -8% 108%,rgba(51,198,192,.08),transparent 55%),
+      linear-gradient(180deg,#141a1f,#101417 60%);min-height:100vh;}
+  .wrap{max-width:980px;margin:0 auto;}
+
+  /* ---- nav pills ---- */
+  nav{display:flex;gap:7px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
+    padding:8px;margin:0 -4px 16px;background:linear-gradient(180deg,rgba(30,36,43,.6),rgba(20,24,28,.35));
+    border:1px solid var(--line);border-radius:14px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);scrollbar-width:none;}
+  nav::-webkit-scrollbar{display:none;}
+  nav a{flex:0 0 auto;white-space:nowrap;text-decoration:none;padding:8px 13px;border-radius:9px;font-size:12.5px;font-weight:700;
+    background:#20262c;color:#cdd6df;border:1px solid var(--line);transition:all .14s;}
+  nav a:hover{border-color:var(--line2);color:#fff;}
+  nav a.on{background:linear-gradient(180deg,#f4b14a,#e79a2a);color:#1a1300;border-color:#caa23e;}
+
+  /* ---- hero ---- */
+  .hero{position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(28,34,41,.96),rgba(17,21,26,.92));
+    border:1px solid var(--line);border-radius:20px;padding:18px 20px 17px;margin-bottom:16px;box-shadow:0 18px 44px -26px rgba(0,0,0,.75);}
+  .hero::after{content:"";position:absolute;right:-50px;top:-50px;width:210px;height:210px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,rgba(244,168,58,.22),transparent 62%);pointer-events:none;}
+  .hero-top{display:flex;align-items:center;gap:12px;position:relative;z-index:1;}
+  .hero-logos{display:flex;align-items:center;gap:10px;}
+  .hero-logos img{height:42px;width:auto;}
+  .hero-logos .em{height:54px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.4));}
+  .hero-act{margin-left:auto;display:flex;gap:9px;align-items:center;}
+  .eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin-top:12px;}
+  .hero h1{font-size:26px;margin:3px 0 3px;letter-spacing:.2px;background:linear-gradient(90deg,#fff,#d7ba6e);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+  .sub{color:var(--muted);font-size:12.5px;margin:0;}
+
+  /* ---- buttons / links ---- */
+  .btn{background:linear-gradient(180deg,#f4b14a,#e79a2a);color:#1a1300;border:none;padding:10px 15px;border-radius:10px;font-weight:800;font-size:14px;cursor:pointer;white-space:nowrap;transition:transform .12s,filter .15s,box-shadow .15s;box-shadow:0 8px 20px -10px rgba(244,168,58,.5);}
+  .btn:hover{filter:brightness(1.05);transform:translateY(-1px);}
+  .btn:active{transform:scale(.97);}
+  .btn.sec{background:var(--panel2);color:var(--text);border:1px solid var(--line2);box-shadow:none;}
+  .link{color:var(--blue);text-decoration:none;font-weight:600;}
+  .link:hover{color:#8bc0f0;}
+
+  /* ---- KPI wall ---- */
   .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;}
-  @media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr);}}
-  .tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;text-decoration:none;color:var(--text);display:block;transition:border-color .15s, transform .06s;}
-  a.tile:hover{border-color:var(--amber);transform:translateY(-1px);}
-  .tile .big{font-size:30px;font-weight:800;font-family:var(--mono);line-height:1;}
-  .tile .lbl{font-size:12px;color:var(--muted);margin-top:7px;text-transform:uppercase;letter-spacing:.04em;}
-  .tile .sm{font-size:12px;color:var(--muted);margin-top:6px;}
-  .tile.alert{border-color:#5a2a22;background:#241a19;}
-  .tile.alert .big{color:var(--red);}
-  .tile.warn .big{color:var(--gold);}
-  .tile.good .big{color:var(--green);}
-  /* --- Colourful tiles --- */
-  .tile{position:relative;overflow:hidden;padding-left:19px;}
-  .tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--blue);}
-  .tile:nth-child(5n+2)::before{background:var(--purple);}
-  .tile:nth-child(5n+3)::before{background:#2fb8b2;}
-  .tile:nth-child(5n+4)::before{background:var(--amber);}
-  .tile:nth-child(5n)::before{background:var(--gold);}
-  .tile:nth-child(5n+1):not(.good):not(.warn):not(.alert){background:linear-gradient(135deg,rgba(91,155,213,.12),var(--panel) 60%);}
-  .tile:nth-child(5n+1):not(.good):not(.warn):not(.alert) .big{color:var(--blue);}
-  .tile:nth-child(5n+2):not(.good):not(.warn):not(.alert){background:linear-gradient(135deg,rgba(167,139,218,.12),var(--panel) 60%);}
-  .tile:nth-child(5n+2):not(.good):not(.warn):not(.alert) .big{color:var(--purple);}
-  .tile:nth-child(5n+3):not(.good):not(.warn):not(.alert){background:linear-gradient(135deg,rgba(47,184,178,.12),var(--panel) 60%);}
-  .tile:nth-child(5n+3):not(.good):not(.warn):not(.alert) .big{color:#2fb8b2;}
-  .tile:nth-child(5n+4):not(.good):not(.warn):not(.alert){background:linear-gradient(135deg,rgba(232,161,58,.11),var(--panel) 60%);}
-  .tile:nth-child(5n+4):not(.good):not(.warn):not(.alert) .big{color:var(--amber);}
-  .tile:nth-child(5n):not(.good):not(.warn):not(.alert){background:linear-gradient(135deg,rgba(232,193,104,.11),var(--panel) 60%);}
-  .tile:nth-child(5n):not(.good):not(.warn):not(.alert) .big{color:var(--gold);}
-  .tile.good{background:linear-gradient(135deg,rgba(76,175,125,.14),var(--panel) 60%);} .tile.good::before{background:var(--green);}
-  .tile.warn{background:linear-gradient(135deg,rgba(232,193,104,.14),var(--panel) 60%);} .tile.warn::before{background:var(--gold);}
-  .tile.alert::before{background:var(--red);}
-  .tile .lbl{font-weight:700;}
-  .split{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
-  @media(max-width:760px){.split{grid-template-columns:1fr;}}
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px;}
-  .panel h2{font-size:14px;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;}
-  .panel h2 .link{font-size:12px;font-weight:400;}
-  .row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);}
+  @media(max-width:820px){.grid{grid-template-columns:repeat(2,1fr);}}
+  .tile{position:relative;overflow:hidden;background:linear-gradient(150deg,var(--panel2),var(--panel) 62%);
+    border:1px solid var(--line);border-radius:16px;padding:14px 15px 15px 18px;text-decoration:none;color:var(--text);display:block;
+    transition:transform .14s,box-shadow .18s,border-color .18s;--ac:var(--blue);}
+  .tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ac);}
+  .tile::after{content:"";position:absolute;right:-30px;top:-34px;width:120px;height:120px;border-radius:50%;
+    background:radial-gradient(circle at 40% 40%,color-mix(in srgb,var(--ac) 22%,transparent),transparent 66%);pointer-events:none;}
+  .tile[data-detail]{cursor:pointer;}
+  .tile:hover{transform:translateY(-3px);box-shadow:0 18px 34px -20px rgba(0,0,0,.65);border-color:color-mix(in srgb,var(--ac) 45%,var(--line));}
+  .tile:active{transform:translateY(0) scale(.99);}
+  .t-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;position:relative;z-index:1;}
+  .t-ic{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;
+    background:color-mix(in srgb,var(--ac) 16%,transparent);border:1px solid color-mix(in srgb,var(--ac) 32%,transparent);}
+  .t-go{color:var(--faint);font-size:16px;}
+  .tile .big{font-size:33px;font-weight:800;font-family:var(--mono);line-height:1;color:var(--ac);letter-spacing:-.5px;position:relative;z-index:1;}
+  .tile .lbl{font-size:12px;color:var(--text);margin-top:8px;font-weight:700;letter-spacing:.02em;}
+  .tile .sm{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.45;}
+  .tile:nth-child(5n+1){--ac:var(--blue);} .tile:nth-child(5n+2){--ac:var(--purple);}
+  .tile:nth-child(5n+3){--ac:var(--teal);} .tile:nth-child(5n+4){--ac:var(--amber);} .tile:nth-child(5n){--ac:var(--gold);}
+  .tile.good{--ac:var(--green);} .tile.warn{--ac:var(--gold);} .tile.alert{--ac:var(--red);}
+  .tile.alert{border-color:color-mix(in srgb,var(--red) 42%,var(--line));}
+
+  /* ---- panels ---- */
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  @media(max-width:820px){.split{grid-template-columns:1fr;}}
+  .panel{background:linear-gradient(150deg,var(--panel2),var(--panel) 72%);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 12px 30px -22px rgba(0,0,0,.6);}
+  .panel h2{font-size:14px;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+  .panel h2 .link{font-size:12px;font-weight:600;}
+  .row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);}
   .row:last-child{border-bottom:none;}
-  .dg{font-family:var(--mono);font-weight:700;}
+  .dg{font-family:var(--mono);font-weight:700;color:var(--text);}
   .muted{color:var(--muted);font-size:12.5px;}
-  .pill{margin-left:auto;font-size:11.5px;font-weight:700;white-space:nowrap;padding:2px 9px;border-radius:20px;}
-  .p-over{background:#3a1414;color:#ff8a75;}
-  .p-soon{background:#2e2410;color:var(--gold);}
-  .empty{color:var(--muted);font-size:13px;padding:8px 0;}
+  .pill{margin-left:auto;font-size:11px;font-weight:800;white-space:nowrap;padding:3px 10px;border-radius:20px;}
+  .p-over{background:rgba(240,101,90,.16);color:#f6a79d;}
+  .p-soon{background:rgba(233,197,107,.16);color:var(--gold);}
+  .empty{color:var(--muted);font-size:13px;padding:10px 0;}
+
+  /* ---- login overlay ---- */
   #overlay{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;padding:20px;z-index:50;}
-  #overlay .card{width:360px;max-width:100%;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px;}
+  #overlay .card{width:372px;max-width:100%;background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line2);border-radius:18px;padding:26px;box-shadow:0 30px 70px -30px #000;}
   label{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:0 0 5px;}
-  #overlay input{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:10px 12px;border-radius:8px;font-size:14px;outline:none;}
+  #overlay input{width:100%;background:var(--bg2);border:1px solid var(--line2);color:var(--text);padding:11px 12px;border-radius:10px;font-size:14px;outline:none;transition:border-color .15s;}
+  #overlay input:focus{border-color:var(--amber);}
   .field{margin-bottom:13px;}
   .err{color:var(--red);font-size:13px;min-height:18px;}
+  h1{margin:0;}
 
-  /* Slim, single-line app tab bar — consistent with the app home & map */
-  nav{
-    flex-wrap:nowrap!important; overflow-x:auto; overflow-y:hidden;
-    -webkit-overflow-scrolling:touch; gap:7px!important;
-    padding:8px!important; margin:0 -6px 18px!important;
-    background:linear-gradient(180deg,rgba(30,36,43,.66),rgba(20,24,28,.4));
-    border:1px solid var(--line); border-radius:15px;
-    -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
-    scrollbar-width:none;
-  }
-  nav::-webkit-scrollbar{display:none;}
-  nav>a{flex:0 0 auto!important; white-space:nowrap;}
-
-  /* ---- UX polish (additive · motion-safe) ---- */
-  .btn{transition:transform .12s ease, box-shadow .15s ease;}
-  .btn:active{transform:scale(.97);}
+  /* ---- entrance motion ---- */
   @media (prefers-reduced-motion: no-preference){
     @keyframes uxRise{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
     .tile{animation:uxRise .45s cubic-bezier(.22,.61,.36,1) both;}
-    .tile:nth-child(1){animation-delay:.04s;} .tile:nth-child(2){animation-delay:.08s;}
-    .tile:nth-child(3){animation-delay:.12s;} .tile:nth-child(4){animation-delay:.16s;}
-    .card,.panel,.sec{animation:uxRise .5s cubic-bezier(.22,.61,.36,1) both;animation-delay:.10s;}
+    .tile:nth-child(1){animation-delay:.03s;}.tile:nth-child(2){animation-delay:.06s;}.tile:nth-child(3){animation-delay:.09s;}.tile:nth-child(4){animation-delay:.12s;}
+    .tile:nth-child(5){animation-delay:.15s;}.tile:nth-child(6){animation-delay:.18s;}.tile:nth-child(7){animation-delay:.21s;}.tile:nth-child(8){animation-delay:.24s;}
+    .tile:nth-child(9){animation-delay:.27s;}.tile:nth-child(10){animation-delay:.30s;}
+    .hero,.panel{animation:uxRise .5s cubic-bezier(.22,.61,.36,1) both;animation-delay:.08s;}
   }
 </style>
 <link rel="stylesheet" href="/theme.css">
@@ -110,19 +124,37 @@
 </head>
 <body>
 <div class="wrap">
-  <nav style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px;font-family:Inter,-apple-system,Segoe UI,sans-serif;"><a href="/menu" style="text-decoration:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:700;background:#20262c;color:#e8ecef;border:1px solid #2c333a;">🏠 Home</a><a href="/dashboard" style="text-decoration:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:700;background:#e8a13a;color:#1a1300;border:1px solid #e8a13a;">📊 Dashboard</a><a href="/fleet" style="text-decoration:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:700;background:#20262c;color:#e8ecef;border:1px solid #2c333a;">🗺️ Map</a><a href="/service" style="text-decoration:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:700;background:#20262c;color:#e8ecef;border:1px solid #2c333a;">🔧 Service</a><a href="/service-monthly" style="text-decoration:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:700;background:#20262c;color:#e8ecef;border:1px solid #2c333a;">📈 Report</a><a href="/growth" style="text-decoration:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:700;background:#20262c;color:#e8ecef;border:1px solid #2c333a;">📈 Growth</a><a href="/specs" style="text-decoration:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:700;background:#20262c;color:#e8ecef;border:1px solid #2c333a;">🧰 Parts</a><a href="/plan" style="text-decoration:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:700;background:#20262c;color:#e8ecef;border:1px solid #2c333a;">🧭 Plan</a><a href="/serviceplan" style="text-decoration:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:700;background:#20262c;color:#e8ecef;border:1px solid #2c333a;">📋 Service Plan</a><a href="/schedule" style="text-decoration:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:700;background:#20262c;color:#e8ecef;border:1px solid #2c333a;">📅 Schedule</a><a href="/spares" style="text-decoration:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:700;background:#20262c;color:#e8ecef;border:1px solid #2c333a;">🧰 Spares</a><a href="/sites" style="text-decoration:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:700;background:#20262c;color:#e8ecef;border:1px solid #2c333a;">📋 Sites</a><a href="/breakdowns" style="text-decoration:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:700;background:#20262c;color:#e8ecef;border:1px solid #2c333a;">🚨 Breakdowns</a><a href="/rentals" style="text-decoration:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:700;background:#20262c;color:#e8ecef;border:1px solid #2c333a;">💰 Rentals</a><a href="/delivery" style="text-decoration:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:700;background:#20262c;color:#e8ecef;border:1px solid #2c333a;">📦 Delivery</a><a href="/return" style="text-decoration:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:700;background:#20262c;color:#e8ecef;border:1px solid #2c333a;">↩️ Return</a><a href="/contract" style="text-decoration:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:700;background:#20262c;color:#e8ecef;border:1px solid #2c333a;">🗂️ Contract</a></nav>
-  <div style="display:flex;align-items:center;gap:12px;margin:2px 0 16px;flex-wrap:wrap;"><img src="/logo-emblem.png?v=7" alt="Deluxe Heavy Equipment Rental LLC" style="height:46px;width:auto;"><img src="/logo-energy.png?v=7" alt="Deluxe Energy Solutions LLC" style="height:42px;width:auto;"></div>
-  <div class="toolbar">
-    <div>
-      <div class="eyebrow">Deluxe Heavy Equipment &amp; Deluxe Energy</div>
-      <h1>Operations Dashboard</h1>
+  <nav>
+    <a href="/menu">🏠 Home</a>
+    <a href="/dashboard" class="on">📊 Dashboard</a>
+    <a href="/fleet">🗺️ Map</a>
+    <a href="/service">🔧 Service</a>
+    <a href="/genset">📖 History</a>
+    <a href="/service-monthly">📈 Report</a>
+    <a href="/growth">📈 Growth</a>
+    <a href="/specs">🧰 Parts</a>
+    <a href="/plan">🧭 Plan</a>
+    <a href="/schedule">📅 Schedule</a>
+    <a href="/spares">🧩 Spares</a>
+    <a href="/breakdowns">🚨 Breakdowns</a>
+    <a href="/rentals">💰 Rentals</a>
+  </nav>
+
+  <div class="hero">
+    <div class="hero-top">
+      <div class="hero-logos">
+        <img class="em" src="/logo-emblem.png?v=7" alt="Deluxe Heavy Equipment Rental LLC">
+        <img src="/logo-energy.png?v=7" alt="Deluxe Energy Solutions LLC">
+      </div>
+      <div class="hero-act">
+        <a href="#" class="link" id="refresh">↻ Refresh</a>
+        <button class="btn sec" id="signOut" style="display:none;">Sign out</button>
+      </div>
     </div>
-    <div style="display:flex;gap:10px;align-items:center;">
-      <a href="#" class="link" id="refresh">↻ Refresh</a>
-      <button class="btn sec" id="signOut" style="display:none;">Sign out</button>
-    </div>
+    <div class="eyebrow">Deluxe Heavy Equipment &amp; Deluxe Energy</div>
+    <h1>Operations Dashboard</h1>
+    <p class="sub" id="asOf">Your whole operation at a glance.</p>
   </div>
-  <p class="sub" id="asOf">Your whole operation at a glance.</p>
 
   <div class="grid" id="tiles">
     <div class="tile"><div class="big">…</div><div class="lbl">Loading</div></div>
@@ -170,7 +202,7 @@
 
 <div id="overlay">
   <div class="card">
-    <div class="eyebrow">Deluxe Operations</div>
+    <div class="eyebrow" style="margin-top:0;">Deluxe Operations</div>
     <h1 style="font-size:19px;margin:0 0 4px;">Dashboard — Sign in</h1>
     <p class="sub" style="margin-bottom:16px;">Sign in to see the operations dashboard.</p>
     <div class="field"><label>Email</label><input type="text" id="loginEmail" placeholder="deluxeoperationhead" autocomplete="username"></div>
@@ -212,10 +244,11 @@
     return Math.round((new Date(dateStr+'T00:00:00')-today)/86400000);
   }
 
-  // Every tile is now tappable and opens its list inline (see showDetail).
-  function tile(cls,big,lbl,sm,key){
-    var inner='<div class="big">'+big+'</div><div class="lbl">'+lbl+(key?' ▸':'')+'</div>'+(sm?'<div class="sm">'+sm+'</div>':'');
-    return key ? '<div class="tile '+cls+'" data-detail="'+key+'" style="cursor:pointer;">'+inner+'</div>' : '<div class="tile '+cls+'">'+inner+'</div>';
+  // Every tile is tappable and opens its list inline (see showDetail).
+  function tile(cls,big,lbl,sm,key,icon){
+    var inner='<div class="t-top"><span class="t-ic">'+(icon||'•')+'</span>'+(key?'<span class="t-go">▸</span>':'')+'</div>'
+      +'<div class="big">'+big+'</div><div class="lbl">'+lbl+'</div>'+(sm?'<div class="sm">'+sm+'</div>':'');
+    return key ? '<div class="tile '+cls+'" data-detail="'+key+'">'+inner+'</div>' : '<div class="tile '+cls+'">'+inner+'</div>';
   }
 
   // ---- Tap any tile to open its list inline ----
@@ -223,13 +256,9 @@
   function row3(a,b,c){ return '<div class="row"><span class="dg">'+a+'</span><span class="muted">'+(b||'')+'</span><span class="muted" style="margin-left:auto;text-align:right;max-width:55%;">'+(c||'')+'</span></div>'; }
   function renderDetail(key){
     var D=window.__D||{}; var title='List', open='', rows='', empty='Nothing to show.';
-    // KVA rating for a generator (from the fleet directory), e.g. "250 kVA".
     var kvaOf=function(dg){ var k=((D.dir||{})[String(dg).toUpperCase()]||{}).kva; return k?(k+' kVA'):''; };
     var withKva=function(dg,extra){ var k=kvaOf(dg); return (k?k:'')+(k&&extra?' · ':'')+(extra||''); };
-    // Customer / company name for a generator — from the fleet directory, else
-    // the rental record.
     var custOf=function(dg){ var k=String(dg).toUpperCase(); var c=((D.dir||{})[k]||{}).customer; if(c) return c; var r=(D.rentals||[]).filter(function(x){return String(x.dg).toUpperCase()===k;})[0]; return (r&&r.customer)||''; };
-    // "COMPANY · 45 kVA · 1234h" with the company name shown in normal text.
     var withCust=function(dg,extra){ var c=custOf(dg), k=kvaOf(dg), out=[]; if(c) out.push('<span style="color:var(--text);font-weight:600;">'+esc(c)+'</span>'); if(k) out.push(k); if(extra) out.push(extra); return out.join(' · '); };
     if(key==='income'){
       title='💰 Earning generators';
@@ -312,26 +341,17 @@
     var rstats=rent.stats||{};
 
     var gens=svc.generators||[];
-    // A unit physically in the YARD / WORK SHOP is not on hire, even if the
-    // off-hire flag hasn't been set for it. Treat it as in-yard (off-hire) so it
-    // drops out of the on-hire list, the on-hire count and the service alarms.
     var inYard=function(dg){ var r=(dir||{})[String(dg).toUpperCase()]||{}; var loc=String(r.location||'').toUpperCase(); var cust=String(r.customer||'').toUpperCase(); return loc==='YARD'||cust.indexOf('WORK SHOP')>=0||cust.indexOf('WORKSHOP')>=0; };
     gens.forEach(function(g){ g.inYard=inYard(g.dg); });
     var onHire=gens.filter(function(g){return !g.offHire && !g.inYard;});
     var offHire=gens.filter(function(g){return g.offHire || g.inYard;});
-    var active=onHire;   // service alarms only apply to on-hire units
-    // Owned fleet (DG-xxx) vs cross-hired-IN units (e.g. RSG-39 from a supplier,
-    // covering a unit in the yard). The owned count is the real asset count;
-    // cross-hire units are listed separately so they never inflate the 135.
+    var active=onHire;
     var owned=gens.filter(function(g){return /^DG-/i.test(g.dg);});
     var crossHire=gens.filter(function(g){return !/^DG-/i.test(g.dg);});
     var ownedOn=owned.filter(function(g){return !g.offHire && !g.inYard;});
     var ownedOff=owned.filter(function(g){return g.offHire || g.inYard;});
     var crossOn=crossHire.filter(function(g){return !g.offHire && !g.inYard;});
 
-    // Date-based service countdown: days to the next-service date (from the
-    // asset-list N.S.DATE). Past = overdue, within 7 days = due soon, within 30
-    // = plan. Off-hire units are excluded (their service is paused).
     var overdue=[], soon=[], month=[];
     active.forEach(function(g){
       var d=daysTo(g.nextServiceDate);
@@ -349,25 +369,23 @@
     var gatePass=sites.filter(function(s){return s.gatePass;}).length;
     var premium=sites.filter(function(s){return s.rate==='Premium';}).length;
 
-    // ---- tiles (all tappable -> inline list) ----
+    // ---- KPI tiles (all tappable -> inline list) ----
     var income=(rstats.totalMonthly||0).toLocaleString('en-US');
     $('tiles').innerHTML=
-       tile('good', income, 'AED / month income', (rstats.earningCount||0)+' earning'+(rstats.idleCount?' · '+rstats.idleCount+' idle':''), 'income')
-      +tile('', owned.length, 'Owned generators', ownedOn.length+' on hire · '+ownedOff.length+' off-hire', 'tracked')
-      +tile(overdue.length?'alert':(soon.length?'warn':'good'), overdue.length, 'Service overdue', soon.length+' due within 7 days', 'overdue')
-      +tile(month.length?'warn':'', month.length, 'Due next 30 days', 'plan these in the schedule', 'due30')
-      +tile(pending.length?'warn':'good', pending.length, 'Spare parts pending', 'needed / ordered', 'spares')
-      +tile('', sites.length, 'Customer sites', gatePass+' 🔒 gate pass · '+premium+' premium', 'sites')
-      +tile('', ownedOff.length, 'Off-hire (in yard)', 'tap to view workshop list', 'offhire')
-      +tile('good', ownedOn.length, 'On hire', 'generators earning', 'onhire')
-      +tile('', sites.filter(function(s){return s.lat!=null;}).length, 'Sites on map', 'located with a pin', 'sitesmap')
-      +tile(crossHire.length?'warn':'', crossHire.length, 'Cross hire (hired in)', crossOn.length+' on site · not owned assets', 'crosshire');
+       tile('good', income, 'AED / month income', (rstats.earningCount||0)+' earning'+(rstats.idleCount?' · '+rstats.idleCount+' idle':''), 'income','💰')
+      +tile('', owned.length, 'Owned generators', ownedOn.length+' on hire · '+ownedOff.length+' off-hire', 'tracked','🔌')
+      +tile(overdue.length?'alert':(soon.length?'warn':'good'), overdue.length, 'Service overdue', soon.length+' due within 7 days', 'overdue','⚠️')
+      +tile(month.length?'warn':'', month.length, 'Due next 30 days', 'plan these in the schedule', 'due30','📅')
+      +tile(pending.length?'warn':'good', pending.length, 'Spare parts pending', 'needed / ordered', 'spares','🧩')
+      +tile('', sites.length, 'Customer sites', gatePass+' 🔒 gate pass · '+premium+' premium', 'sites','📍')
+      +tile('', ownedOff.length, 'Off-hire (in yard)', 'tap to view workshop list', 'offhire','🏭')
+      +tile('good', ownedOn.length, 'On hire', 'generators earning', 'onhire','✅')
+      +tile('', sites.filter(function(s){return s.lat!=null;}).length, 'Sites on map', 'located with a pin', 'sitesmap','🗺️')
+      +tile(crossHire.length?'warn':'', crossHire.length, 'Cross hire (hired in)', crossOn.length+' on site · not owned assets', 'crosshire','🔁');
 
-    // Stash the computed data so any tile's list can be rendered on tap.
     window.__D = { gens:gens, owned:owned, crossHire:crossHire, onHire:ownedOn, offHire:ownedOff, overdue:overdue, soon:soon, month:month, pending:pending, sites:sites, rentals:(rent.rentals||[]), dir:dir };
-    if(_openDetail){ renderDetail(_openDetail); }   // keep the open list refreshed after reload
+    if(_openDetail){ renderDetail(_openDetail); }
 
-    // ---- due list: overdue first, then due soon (by date) ----
     var due=overdue.concat(soon).slice(0,10);
     $('dueList').innerHTML = due.length ? due.map(function(x){
       var over=x.d<0;
@@ -377,14 +395,13 @@
         +'<span class="pill '+(over?'p-over':'p-soon')+'">'+when+'</span></div>';
     }).join('') : '<div class="empty">Nothing due in the next 7 days. 👍</div>';
 
-    // ---- spares pending ----
     $('sparesList').innerHTML = pending.length ? pending.slice(0,8).map(function(i){
       return '<div class="row"><span class="dg">'+esc(i.dg)+'</span>'
         +'<span class="muted">'+esc(i.part)+(i.qty>1?(' ×'+i.qty):'')+'</span>'
         +'<span class="pill '+(i.status==='Needed'?'p-over':'p-soon')+'">'+esc(i.status)+'</span></div>';
     }).join('') : '<div class="empty">No spare parts pending. 👍</div>';
 
-    $('asOf').textContent='Your whole operation at a glance · updated '+new Date().toLocaleString()+' · build 2026-09-10a · '+onHire.length+' on hire / '+offHire.length+' in yard';
+    $('asOf').textContent='Your whole operation at a glance · updated '+new Date().toLocaleString()+' · '+onHire.length+' on hire / '+offHire.length+' in yard';
     loadWhatsApp();
     loadFlagBadge();
   }
