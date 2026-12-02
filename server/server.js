@@ -54,6 +54,7 @@ const drivers = require('./drivers');
 const hire = require('./hire');
 const serviceAlert = require('./service-alert');
 const breakdowns = require('./breakdowns');
+const gensets = require('./gensets');
 const reminders = require('./reminders');
 const preventive = require('./preventive');
 const leads = require('./leads');
@@ -980,6 +981,7 @@ const GATED_PAGES = new Set([
   '/enquiries', '/spares', '/specs', '/strategy', '/health', '/breakdowns', '/flags',
   '/growth', '/sales', '/marketing', '/utilisation', '/usage', '/workshop',
   '/vehicles', '/cars', '/tracking',
+  '/genset', '/history', '/profile',
 ]);
 app.use((req, res, next) => {
   if (req.method !== 'GET' || FLEET_PAGE_OPEN) return next();
@@ -2147,6 +2149,84 @@ app.post('/api/breakdowns/remove', fleetProtect, (req, res) => {
   res.json({ ok: true });
 });
 
+// ---------- Generator profile / life history ----------
+// A per-generator record that merges three sources into one timeline:
+//   - the live service log (serviceLog.history),
+//   - the live breakdown log (breakdowns filtered by DG),
+//   - and the office-entered profile (identity, serials, purchase, and any
+//     historical service/breakdown/purchase records) from gensets.js.
+function gensetServiceRecord(dg) {
+  const d = String(dg || '').trim().toUpperCase();
+  return serviceLog.getAll().find((x) => String(x.dg || '').trim().toUpperCase() === d) || null;
+}
+// List of every generator for the picker, with the basics for the header.
+app.get('/api/genset/list', fleetProtect, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const map = directory.getMap();
+  const svc = {};
+  serviceLog.getAll().forEach((x) => { svc[String(x.dg || '').trim().toUpperCase()] = x; });
+  const keys = new Set(Object.keys(map));
+  Object.keys(svc).forEach((k) => keys.add(k));
+  gensets.allKeys().forEach((k) => keys.add(k));
+  const list = Array.from(keys).filter(Boolean).map((k) => {
+    const m = map[k] || {}; const s = svc[k] || {};
+    return { dg: k, kva: m.kva || '', brand: m.brand || '', company: m.company || '', status: m.status || '', customer: m.customer || '', location: m.location || '', hours: s.currentHours != null ? s.currentHours : (s.hours != null ? s.hours : null) };
+  }).sort((a, b) => a.dg.localeCompare(b.dg, undefined, { numeric: true }));
+  res.json({ gensets: list });
+});
+// Full aggregated profile for one generator.
+app.get('/api/genset', fleetProtect, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const dg = String(req.query.dg || '').trim().toUpperCase();
+  if (!dg) return res.status(400).json({ error: 'dg required' });
+  const dir = directory.get(dg) || {};
+  const svc = gensetServiceRecord(dg) || {};
+  const profile = gensets.get(dg);
+  const liveServices = (Array.isArray(svc.history) ? svc.history : []).filter((h) => h && h.service).map((h) => ({
+    date: h.date, hours: h.hours, by: h.technician || '', nextService: h.nextService || null,
+    checks: h.checks || {}, source: 'log',
+  }));
+  const liveBreakdowns = breakdowns.getAll().filter((b) => String(b.dg || '').trim().toUpperCase() === dg).map((b) => ({
+    id: b.id, date: (b.reportedAt || b.createdAt || '').slice(0, 10), issue: b.symptom || b.notes || '', category: b.category || '',
+    cause: b.cause || '', status: b.status, priority: b.priority, resolvedAt: b.resolvedAt, source: 'log',
+  }));
+  const stats = {
+    totalServices: liveServices.length + (profile.services || []).length,
+    totalBreakdowns: liveBreakdowns.length + (profile.breakdowns || []).length,
+    openBreakdowns: liveBreakdowns.filter((b) => b.status !== 'Resolved').length,
+    currentHours: svc.currentHours != null ? svc.currentHours : (svc.hours != null ? svc.hours : null),
+    lastServiceDate: svc.date || null,
+    nextService: svc.nextService != null ? svc.nextService : null,
+    nextServiceDate: svc.nextServiceDate || null,
+  };
+  res.json({
+    dg,
+    header: { kva: dir.kva || profile.kva || '', brand: dir.brand || profile.make || '', company: dir.company || '', status: dir.status || '', customer: dir.customer || '', location: dir.location || '' },
+    profile, liveServices, liveBreakdowns, stats,
+  });
+});
+app.post('/api/genset/save', fleetProtect, (req, res) => {
+  try { res.json({ ok: true, profile: gensets.saveProfile((req.body || {}).dg, req.body || {}, 'office') }); }
+  catch (e) { res.status(400).json({ ok: false, error: e.message }); }
+});
+app.post('/api/genset/add', fleetProtect, (req, res) => {
+  const b = req.body || {};
+  try { res.json({ ok: true, item: gensets.addRecord(b.dg, b.list, b.rec || {}, 'office') }); }
+  catch (e) { res.status(400).json({ ok: false, error: e.message }); }
+});
+app.post('/api/genset/remove', fleetProtect, (req, res) => {
+  const b = req.body || {};
+  res.json({ ok: gensets.removeRecord(b.dg, b.list, b.id) });
+});
+// Full backup of every generator profile, as one dated JSON file.
+app.get('/api/genset/backup', fleetProtect, (req, res) => {
+  const stamp = new Date().toISOString().slice(0, 10);
+  res.set('Cache-Control', 'no-store');
+  res.set('Content-Type', 'application/json; charset=utf-8');
+  res.set('Content-Disposition', 'attachment; filename="deluxe-generator-profiles-' + stamp + '.json"');
+  res.send(JSON.stringify(Object.assign({ exportedAt: new Date().toISOString() }, gensets.dump()), null, 2));
+});
+
 // ---------- Cost ledger (fleet P&L) ----------
 app.get('/api/costs', fleetProtect, (req, res) => {
   res.set('Cache-Control', 'no-store');
@@ -2837,6 +2917,16 @@ app.get('/breakdowns', (req, res) => {
   );
   res.set('Cache-Control', 'no-cache');
   res.sendFile(path.join(__dirname, 'breakdowns.html'), { cacheControl: false });
+});
+
+app.get(['/genset', '/history', '/profile'], (req, res) => {
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+      + "img-src 'self' data:; connect-src 'self'; font-src 'self' data:; manifest-src 'self';"
+  );
+  res.set('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'genset.html'), { cacheControl: false });
 });
 
 // Morning Command Centre — breakdowns-first daily workflow (then services).
