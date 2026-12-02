@@ -982,6 +982,7 @@ const GATED_PAGES = new Set([
   '/growth', '/sales', '/marketing', '/utilisation', '/usage', '/workshop',
   '/vehicles', '/cars', '/tracking',
   '/genset', '/history', '/profile',
+  '/promote', '/rentout', '/marketing',
 ]);
 app.use((req, res, next) => {
   if (req.method !== 'GET' || FLEET_PAGE_OPEN) return next();
@@ -2947,6 +2948,18 @@ app.get(['/genset', '/history', '/profile'], (req, res) => {
   );
   res.set('Cache-Control', 'no-cache');
   res.sendFile(path.join(__dirname, 'genset.html'), { cacheControl: false });
+});
+
+// Rent-Out & Marketing — surfaces idle units and builds a shareable flyer.
+// CSP allows html2canvas from cdnjs (for the "save flyer image" button).
+app.get(['/promote', '/rentout', '/marketing'], (req, res) => {
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; "
+      + "img-src 'self' data: blob:; connect-src 'self'; font-src 'self' data:; manifest-src 'self';"
+  );
+  res.set('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'promote.html'), { cacheControl: false });
 });
 
 // Morning Command Centre — breakdowns-first daily workflow (then services).

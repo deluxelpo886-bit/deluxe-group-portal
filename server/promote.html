@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<!-- Deluxe Fleet & Operations Portal — © 2026 Deluxe Heavy Equipment Rental L.L.C & Deluxe Energy Solutions L.L.C. All rights reserved. Proprietary & confidential. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rent-Out & Marketing — Deluxe</title>
+<link rel="icon" href="/icon-192.png?v=7">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=7">
+<meta name="theme-color" content="#0a0e13">
+<link rel="stylesheet" href="/portal-polish.css?v=3">
+<style>
+  :root{
+    --bg:#0a0e13; --card:#141b24; --card2:#171f29; --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.13);
+    --text:#eef3f7; --muted:#93a1b0; --faint:#5f6b78;
+    --amber:#f4a83a; --teal:#33c6c0; --green:#41c98a; --blue:#5aa2e6; --red:#f0655a; --gold:#e9c56b;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--sans);color:var(--text);background:
+      radial-gradient(120% 60% at 100% -8%,rgba(244,168,58,.10),transparent 55%),
+      radial-gradient(120% 60% at -10% 108%,rgba(51,198,192,.08),transparent 55%),
+      linear-gradient(180deg,#0e141c,#0a0e13 60%);min-height:100vh;padding:14px 14px 60px;max-width:860px;margin:0 auto;-webkit-font-smoothing:antialiased;}
+  a{color:inherit}
+  .top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;font-size:13px;font-weight:700;border:1px solid var(--line2);padding:7px 12px;border-radius:12px;background:rgba(23,31,41,.6)}
+  h1{font-size:19px;letter-spacing:.3px}
+  h1 .em{color:var(--amber)}
+  .sub{color:var(--faint);font-size:12px;margin-top:2px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:13px;box-shadow:0 10px 26px -18px rgba(0,0,0,.7)}
+  .btn{background:linear-gradient(180deg,#223042,#19222e);border:1px solid var(--line2);color:var(--text);border-radius:12px;padding:12px 16px;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+  .btn.wa{background:linear-gradient(180deg,#30d66e,#23b457);border-color:#1f9e4d;color:#06230f}
+  .btn.gold{background:linear-gradient(180deg,#f4b14a,#e79a2a);border-color:#caa23e;color:#20160a}
+  .btn:active{transform:translateY(1px)}
+  .acts{display:flex;gap:9px;flex-wrap:wrap}
+  /* summary stats */
+  .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:13px}
+  .s{position:relative;overflow:hidden;background:linear-gradient(150deg,var(--card2),var(--card) 64%);border:1px solid var(--line);border-radius:15px;padding:13px}
+  .s .n{font-size:25px;font-weight:800;font-family:var(--mono);line-height:1}
+  .s .l{font-size:10.5px;color:var(--muted);margin-top:5px;text-transform:uppercase;letter-spacing:.3px;font-weight:700}
+  .s.a .n{color:var(--amber)} .s.k .n{color:var(--teal)} .s.v .n{color:var(--green)}
+  .s::after{content:"";position:absolute;right:-24px;top:-26px;width:94px;height:94px;border-radius:50%;pointer-events:none;opacity:.5}
+  .s.a::after{background:radial-gradient(circle at 40% 40%,rgba(244,168,58,.22),transparent 66%)}
+  .s.k::after{background:radial-gradient(circle at 40% 40%,rgba(51,198,192,.22),transparent 66%)}
+  .s.v::after{background:radial-gradient(circle at 40% 40%,rgba(65,201,138,.22),transparent 66%)}
+  /* ---- shareable FLYER ---- */
+  #flyer{position:relative;overflow:hidden;border-radius:20px;padding:26px 24px 22px;color:#2a2112;text-align:center;
+    background:
+      radial-gradient(120% 60% at 50% -5%,rgba(255,255,255,.6),transparent 60%),
+      linear-gradient(180deg,#f7ecd2 0%,#f1e3c3 55%,#ecdbb6 100%);
+    border:1px solid #d9c38a;box-shadow:0 18px 44px -22px rgba(0,0,0,.6)}
+  #flyer::before{content:"";position:absolute;inset:9px;border:1.5px solid rgba(160,120,40,.4);border-radius:14px;pointer-events:none}
+  #flyer .fl-emb{width:76px;height:76px;display:block;margin:0 auto 6px}
+  #flyer .fl-co{font-size:11px;font-weight:800;letter-spacing:.5px;color:#7a5e16}
+  #flyer .fl-kicker{margin-top:14px;font-size:12px;letter-spacing:4px;text-transform:uppercase;color:#a9801f;font-weight:800}
+  #flyer h2{font-size:26px;line-height:1.15;margin:3px 0 2px;color:#1e1708;font-weight:800}
+  #flyer .fl-sub{font-size:13px;color:#5c4a24;margin-bottom:12px}
+  #flyer .fl-rule{height:2px;width:120px;margin:12px auto;background:linear-gradient(90deg,transparent,#b9922e,transparent)}
+  #flyer .sizes{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:8px 0 4px}
+  #flyer .sz{background:rgba(255,255,255,.55);border:1px solid #d7bf85;border-radius:10px;padding:7px 11px;font-weight:800;font-size:14px;color:#2a2112}
+  #flyer .sz small{display:block;font-weight:700;font-size:10px;color:#8a6d22;margin-top:1px}
+  #flyer .fl-feat{font-size:12.5px;color:#3f3418;line-height:1.9;margin-top:10px}
+  #flyer .fl-contact{margin-top:12px;font-weight:800;font-size:16px;color:#1e1708;font-family:var(--mono)}
+  #flyer .fl-loc{font-size:12px;color:#5c4a24}
+  /* list */
+  .grp{margin-top:6px}
+  .grp h3{font-size:12px;color:var(--teal);letter-spacing:.4px;margin:12px 0 6px;text-transform:uppercase;font-weight:800}
+  .u{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line)}
+  .u:last-child{border-bottom:none}
+  .u .dg{font-family:var(--mono);font-weight:700}
+  .u .m{color:var(--muted);font-size:12.5px}
+  .u .k{margin-left:auto;font-weight:800;color:var(--gold)}
+  .empty{color:var(--faint);font-size:13px;padding:10px 0;font-style:italic}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#19222e;border:1px solid var(--line2);color:var(--text);padding:10px 16px;border-radius:12px;font-size:13px;font-weight:700;box-shadow:0 10px 30px -10px #000;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+  .toast.show{opacity:1}
+  @media(max-width:560px){ .sum{grid-template-columns:repeat(3,1fr)} #flyer h2{font-size:23px} }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <a class="back" href="/menu">‹ Menu</a>
+  <div><h1>Rent-Out &amp; <span class="em">Marketing</span></h1><div class="sub">Find every idle generator &amp; market it for long-term hire</div></div>
+</div>
+
+<div class="sum" id="sum">
+  <div class="s a"><div class="n" id="nAvail">—</div><div class="l">Idle / available</div></div>
+  <div class="s k"><div class="n" id="nKva">—</div><div class="l">Idle kVA</div></div>
+  <div class="s v"><div class="n" id="nSizes">—</div><div class="l">Sizes ready</div></div>
+</div>
+
+<div class="panel">
+  <div class="acts">
+    <button class="btn wa" id="waBtn">📲 Share on WhatsApp</button>
+    <button class="btn gold" id="imgBtn">⬇️ Save flyer image</button>
+    <button class="btn" id="refreshBtn">↻ Refresh</button>
+  </div>
+  <div class="sub" style="margin-top:9px">The flyer &amp; message update automatically from your live fleet — only idle units are listed, so you market exactly what's free to rent.</div>
+</div>
+
+<!-- Shareable flyer -->
+<div class="panel" style="padding:12px">
+  <div id="flyer">
+    <img class="fl-emb" src="/logo-emblem.png?v=7" alt="">
+    <div class="fl-co">DELUXE HEAVY EQUIPMENT RENTAL L.L.C · DELUXE ENERGY SOLUTIONS L.L.C</div>
+    <div class="fl-kicker">Available for Hire</div>
+    <h2>Generators Available<br>for Long-Term Rent</h2>
+    <div class="fl-sub">Ready for immediate delivery across Abu Dhabi &amp; UAE</div>
+    <div class="fl-rule"></div>
+    <div class="sizes" id="flSizes"></div>
+    <div class="fl-feat">
+      ✓ Well-maintained &amp; serviced on schedule<br>
+      ✓ Delivery, installation &amp; service included<br>
+      ✓ Special long-term rental rates
+    </div>
+    <div class="fl-rule"></div>
+    <div class="fl-contact">📞 055 335 6428 · 02 554 5718</div>
+    <div class="fl-loc">📍 Abu Dhabi, United Arab Emirates</div>
+  </div>
+</div>
+
+<!-- Detailed list -->
+<div class="panel">
+  <h1 style="font-size:15px;margin-bottom:4px">Idle units — the list to clear</h1>
+  <div class="sub" style="margin-bottom:6px">Tap a unit's number later in Generator History for its full record.</div>
+  <div id="list"><div class="empty">Loading…</div></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+  var $=function(id){return document.getElementById(id)};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  var OFFICE_WA='971553356428';
+  var state={units:[],byK:[]};
+  function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2000)}
+
+  function isAvailable(s){ s=String(s||'').toLowerCase(); if(!s) return false;
+    if(/service|repair|break|hold|court/.test(s)) return false;
+    if(/on hire/.test(s)) return false;
+    return true; }
+
+  function load(){
+    fetch('/api/fleet/directory',{cache:'no-store'}).then(function(r){
+      if(r.status===401){ location.href='/fleet'; return Promise.reject(); } return r.json();
+    }).then(function(d){
+      var dir=d.directory||{};
+      var units=Object.keys(dir).map(function(k){return dir[k];}).filter(function(u){return isAvailable(u.status);});
+      // group by kVA
+      var g={};
+      units.forEach(function(u){ var k=Number(u.kva)||0; (g[k]=g[k]||[]).push(u); });
+      var byK=Object.keys(g).map(function(k){return {kva:Number(k),units:g[k]};}).sort(function(a,b){return a.kva-b.kva;});
+      state.units=units; state.byK=byK;
+      var totalKva=units.reduce(function(s,u){return s+(Number(u.kva)||0);},0);
+      $('nAvail').textContent=units.length;
+      $('nKva').textContent=totalKva.toLocaleString();
+      $('nSizes').textContent=byK.length;
+      // flyer sizes
+      $('flSizes').innerHTML=byK.map(function(x){return '<div class="sz">'+x.kva+' kVA<small>×'+x.units.length+'</small></div>';}).join('') || '<div class="sz">All units on hire 🎉</div>';
+      // list
+      $('list').innerHTML = byK.length ? byK.map(function(x){
+        return '<div class="grp"><h3>'+x.kva+' kVA · '+x.units.length+' unit'+(x.units.length>1?'s':'')+'</h3>'+
+          x.units.sort(function(a,b){return String(a.dg).localeCompare(String(b.dg),undefined,{numeric:true});}).map(function(u){
+            return '<div class="u"><span class="dg">'+esc(u.dg)+'</span><span class="m">'+[esc(u.brand||''),esc(u.customer||u.location||'')].filter(Boolean).join(' · ')+'</span><span class="k">'+x.kva+' kVA</span></div>';
+          }).join('')+'</div>';
+      }).join('') : '<div class="empty">Every generator is on hire right now. 🎉 Nothing idle to market.</div>';
+    }).catch(function(){ $('list').innerHTML='<div class="empty">Could not load.</div>'; });
+  }
+
+  function waText(){
+    var lines=['*Deluxe Heavy Equipment Rental* — Generators Available for Hire (Long-Term)','',
+      'We have the following diesel generators ready for immediate hire:'];
+    state.byK.forEach(function(x){ lines.push('• '+x.kva+' kVA  ×'+x.units.length); });
+    if(!state.byK.length) lines.push('(all units currently on hire)');
+    lines.push('', '✅ Well-maintained & serviced on schedule','✅ Delivery, installation & service included','✅ Special long-term rental rates','',
+      '📞 055 335 6428 / 02 554 5718','📍 Abu Dhabi, UAE');
+    return lines.join('\n');
+  }
+  $('waBtn').addEventListener('click',function(){
+    window.open('https://wa.me/?text='+encodeURIComponent(waText()),'_blank');
+  });
+  $('refreshBtn').addEventListener('click',load);
+
+  $('imgBtn').addEventListener('click',function(){
+    var b=this,o=b.textContent; b.textContent='Rendering…'; b.disabled=true;
+    if(typeof html2canvas!=='function'){ toast('Image tool still loading — try again'); b.textContent=o; b.disabled=false; return; }
+    html2canvas($('flyer'),{scale:2,backgroundColor:null,useCORS:true}).then(function(canvas){
+      canvas.toBlob(function(blob){
+        var url=URL.createObjectURL(blob),a=document.createElement('a');
+        a.href=url;a.download='Deluxe-Available-Generators.png';document.body.appendChild(a);a.click();a.remove();
+        setTimeout(function(){URL.revokeObjectURL(url)},2000);
+        b.textContent='✓ Saved'; setTimeout(function(){b.textContent=o;b.disabled=false;},2000);
+        toast('Flyer image saved — share it anywhere');
+      },'image/png');
+    }).catch(function(){ toast('Could not make the image — screenshot the flyer instead'); b.textContent=o; b.disabled=false; });
+  });
+
+  load();
+</script>
+</body>
+</html>
