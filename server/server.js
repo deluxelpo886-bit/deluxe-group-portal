@@ -798,7 +798,7 @@ function fleetAuthed(req) {
 function setFleetCookie(req, res, token) {
   res.cookie(FLEET_COOKIE, token, {
     httpOnly: true, sameSite: 'lax', secure: !!req.secure, path: '/',
-    maxAge: 30 * 60 * 1000,
+    maxAge: 30 * 24 * 60 * 60 * 1000,
   });
 }
 
@@ -837,7 +837,7 @@ app.post('/api/fleet/login', loginLimiter, async (req, res) => {
     }
     return res.json({ otpRequired: true, pendingId, sentTo: maskEmail(OTP_EMAIL) });
   }
-  const token = jwt.sign({ sub: 'fleet', role: 'fleet' }, FLEET_SECRET, { expiresIn: '30m' });
+  const token = jwt.sign({ sub: 'fleet', role: 'fleet' }, FLEET_SECRET, { expiresIn: '30d' });
   setFleetCookie(req, res, token);
   return res.json({ token });
 });
@@ -856,7 +856,7 @@ app.post('/api/fleet/login/verify', loginLimiter, (req, res) => {
     return res.status(401).json({ error: 'Incorrect code. ' + Math.max(0, left) + ' attempt(s) left.' });
   }
   loginOtps.delete(pendingId);
-  const token = jwt.sign({ sub: 'fleet', role: 'fleet' }, FLEET_SECRET, { expiresIn: '30m' });
+  const token = jwt.sign({ sub: 'fleet', role: 'fleet' }, FLEET_SECRET, { expiresIn: '30d' });
   setFleetCookie(req, res, token);
   return res.json({ token });
 });
@@ -884,7 +884,7 @@ app.post('/api/fleet/logout', (req, res) => {
 // Authorization Bearer, the ?token query, or the session cookie - keeps it alive;
 // a stale Bearer no longer breaks a still-fresh cookie session.
 function refreshFleetCookie(req, res) {
-  try { setFleetCookie(req, res, jwt.sign({ sub: 'fleet', role: 'fleet' }, FLEET_SECRET, { expiresIn: '30m' })); }
+  try { setFleetCookie(req, res, jwt.sign({ sub: 'fleet', role: 'fleet' }, FLEET_SECRET, { expiresIn: '30d' })); }
   catch (_) { /* best-effort */ }
 }
 function fleetAuthValid(req) {
