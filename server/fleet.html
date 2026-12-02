@@ -241,6 +241,7 @@
 <link rel="stylesheet" href="/theme.css">
 <script src="/alarm.js?v=4" defer></script>
   <link rel="stylesheet" href="/portal-polish.css?v=3">
+  <script src="/otp-verify.js?v=1"></script>
 </head>
 <body>
 <div class="wrap">
@@ -1582,13 +1583,9 @@ refreshAll();
       // Email two-factor (OTP) is on: the server sent a 6-digit code instead of
       // a token. Ask for it and verify, so the login completes here too.
       if(d && d.otpRequired && d.pendingId){
-        $('loginErr').textContent = 'Code sent to '+(d.sentTo||'the registered email')+'.';
-        var code = prompt('A 6-digit login code was emailed to '+(d.sentTo||'the registered email')+'.\nEnter it to finish signing in:');
-        if(code==null || !String(code).trim()) throw new Error('Login code needed to continue.');
-        const vr = await fetch('/api/fleet/login/verify', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({pendingId:d.pendingId, code:String(code).trim()})});
-        const vd = await vr.json().catch(function(){ return {}; });
-        if(!vr.ok || !vd.token) throw new Error(vd.error || 'Code not accepted — try again');
-        TOKEN = vd.token; localStorage.setItem(LS_KEY, TOKEN);
+        var otpTok = await window.deluxeOtpVerify(d.pendingId, d.sentTo);
+        if(!otpTok) throw new Error('Sign-in cancelled.');
+        TOKEN = otpTok; localStorage.setItem(LS_KEY, TOKEN);
         hideLogin(); startPolling(); loadOverrides().then(refreshAll); return;
       }
       if(r.status===401 && d.error) throw new Error(d.error);

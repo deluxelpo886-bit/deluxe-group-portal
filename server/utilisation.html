@@ -69,6 +69,7 @@
   }
 </style>
   <link rel="stylesheet" href="/portal-polish.css?v=3">
+  <script src="/otp-verify.js?v=1"></script>
 </head>
 <body>
 <div class="wrap">
@@ -117,7 +118,7 @@
     try{
       var r=await fetch('/api/fleet/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:u,password:p})});
       var d=await r.json().catch(function(){return {};});
-      if(!r.ok||!d.token) throw new Error(d.error||'Login failed');
+      if(d&&d.otpRequired&&d.pendingId){var _t=await window.deluxeOtpVerify(d.pendingId,d.sentTo);if(!_t)throw new Error('Sign-in cancelled.');TOKEN=_t;localStorage.setItem(LS,TOKEN);hideLogin();return;} if(!r.ok||!d.token) throw new Error(d.error||'Login failed');
       TOKEN=d.token; localStorage.setItem(LS,TOKEN); hideLogin(); load();
     }catch(e){ document.getElementById('err').textContent=e.message||'Login failed'; }
   }
