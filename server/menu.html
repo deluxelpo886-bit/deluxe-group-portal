@@ -234,6 +234,23 @@
   .web-link:hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 10px 22px -10px rgba(233,197,107,.7);}
   .web-link:active{transform:translateY(0) scale(.97);}
   @media(max-width:380px){.web-link span{display:none;}}
+  /* ---- branded splash / loading screen ---- */
+  #splash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(130% 100% at 50% -12%,rgba(233,197,107,.18),transparent 62%),linear-gradient(180deg,#101a2b,#0a0e13 60%);
+    transition:opacity .55s ease, visibility .55s ease;}
+  #splash.hide{opacity:0;visibility:hidden;}
+  #splash .sp-in{text-align:center;padding:20px;}
+  #splash .sp-emb{width:132px;height:132px;border-radius:50%;
+    box-shadow:0 14px 34px -10px rgba(0,0,0,.85),0 0 0 2px rgba(233,197,107,.42),0 0 54px -8px rgba(233,197,107,.5);
+    animation:spPulse 1.7s ease-in-out infinite;}
+  #splash .sp-name{margin-top:18px;font-size:34px;font-weight:800;letter-spacing:9px;line-height:1;
+    background:linear-gradient(180deg,#ffffff,#d9e6f4);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+  #splash .sp-sub{margin-top:8px;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#93a1b0;font-weight:700;}
+  #splash .sp-bar{margin:20px auto 0;width:150px;height:3px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden;}
+  #splash .sp-bar span{display:block;height:100%;width:40%;border-radius:3px;background:linear-gradient(90deg,#f4a83a,#e9c56b);animation:spBar 1.05s ease-in-out infinite;}
+  @keyframes spPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.045);}}
+  @keyframes spBar{0%{transform:translateX(-130%);}100%{transform:translateX(330%);}}
+  @media(prefers-reduced-motion:reduce){#splash .sp-emb,#splash .sp-bar span{animation:none!important;}}
   @media(prefers-reduced-motion:reduce){*{transition:none!important;}}
 </style>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/portal-sw.js').catch(function(){});});}</script>
@@ -241,6 +258,25 @@
   <link rel="stylesheet" href="/portal-polish.css?v=3">
 </head>
 <body>
+
+<div id="splash" aria-hidden="true">
+  <div class="sp-in">
+    <img class="sp-emb" src="/logo-emblem.png?v=7" alt="Deluxe">
+    <div class="sp-name">DELUXE</div>
+    <div class="sp-sub">Heavy Equipment Rental · Energy Solutions</div>
+    <div class="sp-bar"><span></span></div>
+  </div>
+</div>
+<script>
+  (function(){
+    var sp=document.getElementById('splash'); if(!sp) return;
+    try{ if(sessionStorage.getItem('deluxeSplashShown')){ sp.parentNode&&sp.parentNode.removeChild(sp); return; } sessionStorage.setItem('deluxeSplashShown','1'); }catch(e){}
+    var gone=false, hide=function(){ if(gone)return; gone=true; sp.classList.add('hide'); setTimeout(function(){ sp&&sp.parentNode&&sp.parentNode.removeChild(sp); },650); };
+    var minShow=setTimeout(hide,1200);
+    window.addEventListener('load',function(){ setTimeout(hide,650); });
+    setTimeout(hide,3500); // hard safety: never stuck
+  })();
+</script>
 
 <header class="appbar">
   <div class="appbar-in">
