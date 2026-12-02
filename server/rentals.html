@@ -63,6 +63,7 @@
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/portal-sw.js').catch(function(){});});}</script>
 <script src="/alarm.js?v=4" defer></script>
   <link rel="stylesheet" href="/portal-polish.css?v=3">
+  <script src="/otp-verify.js?v=1"></script>
 </head>
 <body>
 <div class="wrap">
@@ -138,7 +139,7 @@
     try{
       var r=await fetch('/api/fleet/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,password:password})});
       var d=await r.json().catch(function(){return{};});
-      if(!r.ok||!d.token) throw new Error(d.error||'Login failed');
+      if(d&&d.otpRequired&&d.pendingId){var _t=await window.deluxeOtpVerify(d.pendingId,d.sentTo);if(!_t)throw new Error('Sign-in cancelled.');TOKEN=_t;localStorage.setItem(LS,TOKEN);hideLogin();return;} if(!r.ok||!d.token) throw new Error(d.error||'Login failed');
       TOKEN=d.token; localStorage.setItem(LS,TOKEN); hideLogin();
     }catch(e){ $('loginErr').textContent=e.message||'Login failed'; }
     finally{ $('loginBtn').textContent='Sign in'; $('loginBtn').disabled=false; }
