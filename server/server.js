@@ -2218,6 +2218,26 @@ app.post('/api/genset/remove', fleetProtect, (req, res) => {
   const b = req.body || {};
   res.json({ ok: gensets.removeRecord(b.dg, b.list, b.id) });
 });
+// Problem generators: every unit with 2+ breakdowns in its whole history
+// (live breakdown log + manually-entered past breakdowns), worst first.
+app.get('/api/genset/problems', fleetProtect, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const map = directory.getMap();
+  const counts = {};
+  const bump = (dg, dt, open) => {
+    const k = String(dg || '').trim().toUpperCase(); if (!k) return;
+    const c = counts[k] || (counts[k] = { total: 0, open: 0, last: '' });
+    c.total++; if (open) c.open++;
+    const d = (dt || '').slice(0, 10); if (d > c.last) c.last = d;
+  };
+  breakdowns.getAll().forEach((b) => bump(b.dg, b.reportedAt || b.createdAt, b.status !== 'Resolved'));
+  gensets.allKeys().forEach((dg) => (gensets.get(dg).breakdowns || []).forEach((x) => bump(dg, x.date, false)));
+  const list = Object.keys(counts).map((dg) => {
+    const m = map[dg] || {}; const c = counts[dg];
+    return { dg, total: c.total, open: c.open, last: c.last, kva: m.kva || '', brand: m.brand || '', customer: m.customer || '', status: m.status || '' };
+  }).filter((x) => x.total >= 2).sort((a, b) => (b.total - a.total) || String(b.last).localeCompare(String(a.last)));
+  res.json({ problems: list });
+});
 // Full backup of every generator profile, as one dated JSON file.
 app.get('/api/genset/backup', fleetProtect, (req, res) => {
   const stamp = new Date().toISOString().slice(0, 10);
