@@ -165,6 +165,9 @@
 
     <!-- RECENT -->
     <div class="body hidden" id="paneList">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:10px">
+        <button type="button" id="backupBtn" onclick="downloadBackup()" style="background:none;border:1px solid var(--blue);color:var(--blue);border-radius:10px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer">⬇️ Download backup (all records)</button>
+      </div>
       <div id="list"><div class="empty">Loading…</div></div>
     </div>
   </div>
@@ -374,6 +377,23 @@
       if(r.status===401){ showLogin(); return; }
       var d=await r.json(); render(d.items||[]);
     }catch(e){ $('list').innerHTML='<div class="empty">Could not load.</div>'; }
+  }
+  async function downloadBackup(){
+    var btn=$('backupBtn'); var old=btn.textContent; btn.disabled=true; btn.textContent='Preparing…';
+    try{
+      var r=await fetch('/api/recovery/backup',{cache:'no-store',headers:authHeaders()});
+      if(r.status===401){ showLogin(); return; }
+      if(!r.ok){ throw new Error('bad'); }
+      var blob=await r.blob();
+      var cd=r.headers.get('Content-Disposition')||'';
+      var m=cd.match(/filename="([^"]+)"/);
+      var name=m?m[1]:('deluxe-recovery-backup-'+new Date().toISOString().slice(0,10)+'.json');
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click();
+      a.remove(); setTimeout(function(){URL.revokeObjectURL(url);},2000);
+      btn.textContent='✓ Saved';
+    }catch(e){ btn.textContent='Failed — try again'; }
+    setTimeout(function(){ btn.disabled=false; btn.textContent=old; },2500);
   }
   function render(items){
     if(!items.length){ $('list').innerHTML='<div class="empty">No handovers logged yet.</div>'; return; }
