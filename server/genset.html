@@ -94,8 +94,34 @@
   .rowact{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
   .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#19222e;border:1px solid var(--line2);color:var(--text);padding:10px 16px;border-radius:12px;font-size:13px;font-weight:700;box-shadow:0 10px 30px -10px #000;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
   .toast.show{opacity:1}
+  .chip.rep{background:rgba(240,101,90,.18);color:#f6a79d;border-color:rgba(240,101,90,.5);font-weight:800}
+  /* print letterhead (screen-hidden) */
+  .printhead{display:none}
+  .printhead .ph-emb{width:58px;height:58px}
   @media(max-width:560px){ .stats{grid-template-columns:repeat(2,1fr)} .dl{grid-template-columns:1fr} .form{grid-template-columns:1fr} }
-  @media print{ body{color:#000;background:#fff;max-width:none;padding:0} .noprint{display:none!important} .panel{break-inside:avoid;border-color:#ccc} }
+  @media print{
+    @page{ size:A4; margin:12mm 12mm 14mm }
+    body{color:#111;background:#fff;max-width:none;padding:0;font-size:11pt}
+    .noprint{display:none!important}
+    .panel{break-inside:avoid;border:1px solid #d8d8d8;box-shadow:none;background:#fff;margin-bottom:9px;padding:10px 12px}
+    .printhead{display:flex;align-items:center;gap:12px;border-bottom:2px solid #13306b;padding-bottom:8px;margin-bottom:12px}
+    .printhead .ph-txt{flex:1}
+    .printhead .ph-co{font-size:9pt;color:#13306b;font-weight:700;letter-spacing:.2px}
+    .printhead .ph-title{font-size:15pt;color:#13306b;font-weight:800}
+    .printhead .ph-meta{font-size:9pt;color:#444;text-align:right;line-height:1.5}
+    .dg{color:#13306b!important}
+    .stat{background:#f5f6f8!important;border:1px solid #e2e4e8}
+    .stat .n{color:#111} .stat .l{color:#555}
+    .dl{border-color:#ddd} .dl .row{background:#fff} .dl .k{color:#777} .dl .v{color:#111}
+    .dl .v.empty{color:#aaa}
+    .tbl th{color:#555;border-color:#bbb} .tbl td{border-color:#e4e4e4;color:#111}
+    .accent{background:#13306b}
+    .sh h2{color:#13306b} .chip{color:#333!important;border-color:#bbb!important;background:#f0f0f0!important}
+    .chip.rep{color:#b3291c!important;background:#fde9e7!important;border-color:#f3b4ac!important}
+    .f-dot{border-color:#ccc;color:#999} .f-dot.y{background:#e3f6ec!important;color:#1b7a46!important;border-color:#9cd9b5!important}
+    .tag{color:#555!important;border-color:#bbb!important} .tag.ok{color:#1b7a46!important} .tag.op{color:#9a6a12!important}
+    a{color:#111!important;text-decoration:none}
+  }
 </style>
 </head>
 <body>
@@ -120,12 +146,22 @@
 </div>
 
 <div id="profile" class="hidden">
+  <!-- print-only letterhead -->
+  <div class="printhead">
+    <img src="/logo-emblem.png?v=7" class="ph-emb" alt="">
+    <div class="ph-txt">
+      <div class="ph-co"><b>DELUXE HEAVY EQUIPMENT RENTAL L.L.C</b> · DELUXE ENERGY SOLUTIONS L.L.C</div>
+      <div class="ph-title">Generator Life History</div>
+    </div>
+    <div class="ph-meta" id="phMeta"></div>
+  </div>
   <!-- header -->
   <div class="panel">
     <div class="ghead">
       <span class="dg" id="pDg">—</span>
       <span class="chip" id="pStatus"></span>
       <span class="chip co" id="pCo"></span>
+      <span class="chip rep" id="pRepeat" style="display:none">⚠ Repeat offender</span>
       <span class="meta" id="pMeta"></span>
     </div>
     <div class="stats" style="margin-top:12px">
@@ -164,11 +200,17 @@
 
   <!-- breakdown history -->
   <div class="panel">
-    <div class="sh"><h2><span class="ic">🚨</span>Breakdown History</h2><button class="btn ghost sm noprint" data-add="breakdowns">＋ Add past breakdown</button></div>
+    <div class="sh"><h2><span class="ic">🚨</span>Breakdown History</h2>
+      <div class="noprint" style="display:flex;gap:7px">
+        <button class="btn gold sm" id="liveBdBtn">🚨 Report breakdown now</button>
+        <button class="btn ghost sm" data-add="breakdowns">＋ Add past</button>
+      </div>
+    </div>
     <div class="accent"></div>
+    <div id="bdLive" class="hidden"></div>
     <div id="bdAdd" class="hidden"></div>
     <div id="bdList"></div>
-    <div class="faint noprint" style="font-size:12px;margin-top:10px">New / live breakdowns are managed in the <a href="/breakdowns" style="color:var(--blue)">Breakdown Log</a> — they appear here automatically.</div>
+    <div class="faint noprint" style="font-size:12px;margin-top:10px"><b>Report breakdown now</b> sends it straight to the live <a href="/breakdowns" style="color:var(--blue)">Breakdown Log</a> (office is alerted); <b>Add past</b> is only for old breakdowns already fixed. Both show here automatically.</div>
   </div>
 
   <!-- purchase/parts history -->
@@ -232,6 +274,10 @@
     var se=$('pStatus'); if(h.status){se.className='chip '+cls;se.textContent=h.status;se.style.display='';}else{se.style.display='none';}
     var ce=$('pCo'); if(h.company){ce.textContent=h.company;ce.style.display='';}else{ce.style.display='none';}
     $('pMeta').innerHTML=[h.kva?esc(h.kva)+' kVA':'',h.brand?esc(h.brand):'',h.customer?('👤 '+esc(h.customer)):'',h.location?('📍 '+esc(h.location)):''].filter(Boolean).join(' &nbsp;·&nbsp; ');
+    // repeat-offender flag: 3+ breakdowns in this generator's whole history
+    var rep=$('pRepeat'); if((s.totalBreakdowns||0)>=3){rep.style.display='';rep.textContent='⚠ Repeat offender · '+s.totalBreakdowns+' breakdowns';}else{rep.style.display='none';}
+    // print letterhead meta
+    $('phMeta').innerHTML='<b>'+esc(d.dg)+'</b>'+(h.kva?' · '+esc(h.kva)+' kVA':'')+(h.brand?' '+esc(h.brand):'')+'<br>'+(s.currentHours!=null?Number(s.currentHours).toLocaleString()+' h · ':'')+'Printed '+new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
     $('sSvc').textContent=s.totalServices||0;
     $('sBd').textContent=s.totalBreakdowns||0;
     $('sOpen').textContent=s.openBreakdowns||0; $('sOpen').style.color=(s.openBreakdowns>0)?'var(--red)':'';
@@ -335,8 +381,33 @@
     fetch('/api/genset/remove',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dg:state.dg,list:list,id:id})}).then(function(r){return r.json()}).then(function(){toast('Deleted');load(state.dg)});
   }
 
+  // ---- report a LIVE breakdown (goes to the real breakdown log + alerts) ----
+  function openLive(){
+    var el=$('bdLive'); if(!el.classList.contains('hidden')){el.classList.add('hidden');el.innerHTML='';return;}
+    var h=(state.data&&state.data.header)||{};
+    el.classList.remove('hidden');
+    el.innerHTML='<div class="form">'+
+      '<div class="f full"><label>What is the problem? *</label><input name="symptom" placeholder="e.g. Not starting / low power / overheating"></div>'+
+      '<div class="f"><label>Urgency</label><select name="priority"><option>Normal</option><option>High</option><option>Critical</option></select></div>'+
+      '<div class="f"><label>Fault type</label><select name="category"><option value="">—</option><option>Electrical</option><option>Mechanical</option><option>Fuel</option><option>Cooling</option><option>Control panel</option><option>Other</option></select></div>'+
+      '<div class="f full"><label>Location</label><input name="location" value="'+esc(h.location||'')+'"></div>'+
+      '<div class="f full"><label>Notes</label><textarea name="notes"></textarea></div>'+
+      '</div><div class="formact"><button class="btn ghost sm" id="liveCancel">Cancel</button><button class="btn gold sm" id="liveSave">🚨 Log &amp; alert office</button></div>';
+    $('liveCancel').addEventListener('click',function(){el.classList.add('hidden');el.innerHTML='';});
+    $('liveSave').addEventListener('click',saveLive);
+  }
+  function saveLive(){
+    var el=$('bdLive'),rec={dg:state.dg,reportedBy:'Office — history page'};
+    el.querySelectorAll('input,textarea,select').forEach(function(i){rec[i.name]=i.value});
+    if(!rec.symptom){toast('Enter the problem');return;}
+    fetch('/api/breakdowns/add',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(rec)}).then(function(r){return r.json()}).then(function(res){
+      if(!res.ok){toast(res.error||'Failed');return;} toast('Breakdown logged — office alerted ✓'); el.classList.add('hidden');el.innerHTML=''; load(state.dg);
+    }).catch(function(){toast('Failed — try again')});
+  }
+
   // ---- events ----
   $('loadBtn').addEventListener('click',function(){load($('dgInput').value)});
+  document.addEventListener('click',function(e){ if(e.target.closest('#liveBdBtn')) openLive(); });
   $('dgInput').addEventListener('keydown',function(e){if(e.key==='Enter')load(this.value)});
   document.addEventListener('click',function(e){
     var t=e.target.closest('[data-edit],[data-add],[data-save],[data-cancel],[data-addsave],[data-addcancel],[data-del]'); if(!t)return;
