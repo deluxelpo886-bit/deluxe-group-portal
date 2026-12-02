@@ -69,3 +69,46 @@
 @media (prefers-reduced-motion: reduce) {
   .btn:hover, .card:hover, .tile:hover, .kpi:hover { transform: none !important; }
 }
+
+/* ============================================================
+   PREMIUM LAYER v3 — a touch more tactile & refined, everywhere.
+   Still additive and print-safe: no layout, colour or print change;
+   only depth, glass and interaction feedback on existing elements.
+   ============================================================ */
+@media screen {
+  /* Tactile press feedback on every tappable surface */
+  .card:active, .tile:active, .kpi:active { transform: translateY(0) scale(.985); }
+
+  /* Panels (history, reports, forms) get the same hover depth as cards */
+  .panel { transition: transform .12s ease, box-shadow .16s ease, border-color .16s ease; }
+  .panel:hover { box-shadow: 0 16px 34px -20px rgba(0,0,0,.6); }
+
+  /* Keyboard focus ring also on card/tile-style buttons */
+  .card:focus-visible, .tile:focus-visible, .kpi:focus-visible {
+    outline: 2px solid rgba(244,168,58,.6); outline-offset: 2px;
+  }
+
+  /* Glassy sticky/fixed bars for a premium feel (only renders where a page
+     actually makes these translucent; harmless on solid bars) */
+  .tabbar, .topbar, .appbar, .bottomnav {
+    -webkit-backdrop-filter: saturate(1.25) blur(10px);
+    backdrop-filter: saturate(1.25) blur(10px);
+  }
+
+  /* Richer primary actions — a soft gold glow under the main buttons */
+  .btn.gold, .btn.primary, .big, button[type="submit"] {
+    box-shadow: 0 8px 22px -12px rgba(244,168,58,.5);
+  }
+  .btn.gold:hover, .btn.primary:hover, button[type="submit"]:hover {
+    box-shadow: 0 12px 26px -12px rgba(244,168,58,.62);
+  }
+
+  /* Gold-tinted scrollbar thumb on hover (matches the brand) */
+  ::-webkit-scrollbar-thumb:hover { background: rgba(244,168,58,.5); background-clip: content-box; }
+
+  /* Crisper images / media edges */
+  img { image-rendering: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card:active, .tile:active, .kpi:active, .panel:hover { transform: none !important; }
+}
