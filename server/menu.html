@@ -226,6 +226,14 @@
   a.big{background:linear-gradient(160deg,rgba(255,255,255,.045),transparent 55%),var(--card2);}
   a.big .b-ico{box-shadow:0 6px 16px -8px rgba(0,0,0,.6);}
   [hidden]{display:none!important;}
+  /* top website link */
+  .web-link{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:13px;font-weight:800;letter-spacing:.2px;
+    color:var(--gold);background:linear-gradient(180deg,rgba(233,197,107,.16),rgba(233,197,107,.06));
+    border:1px solid rgba(233,197,107,.42);border-radius:999px;padding:7px 14px;margin-right:9px;white-space:nowrap;
+    transition:transform .12s ease,box-shadow .15s ease,filter .15s ease;box-shadow:0 6px 16px -10px rgba(233,197,107,.6);}
+  .web-link:hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 10px 22px -10px rgba(233,197,107,.7);}
+  .web-link:active{transform:translateY(0) scale(.97);}
+  @media(max-width:380px){.web-link span{display:none;}}
   @media(prefers-reduced-motion:reduce){*{transition:none!important;}}
 </style>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/portal-sw.js').catch(function(){});});}</script>
@@ -241,6 +249,7 @@
       <img src="/logo-energy.png?v=7" alt="Deluxe Energy Solutions">
     </div>
     <div class="spacer"></div>
+    <a class="web-link" href="/rent" target="_blank" rel="noopener">🌐 <span>Website</span></a>
     <div class="status-pill" id="statusPill"><span class="dot" id="statusDot"></span><span id="statusTxt">LIVE</span></div>
   </div>
 </header>
@@ -328,6 +337,7 @@
     <a class="card" href="/lpo" style="--cbg:rgba(240,101,90,.14)"><div class="chip">🧾</div><div class="c-body"><div class="c-title">LPO &amp; Billing Tracker</div><div class="c-desc">PO number, timesheet &amp; invoice per genset — every month.</div></div></a>
     <a class="card" href="/pnl" style="--cbg:rgba(57,179,106,.16)"><div class="chip">💰</div><div class="c-body"><div class="c-title">Fleet P&amp;L</div><div class="c-desc">Rental income vs service, breakdown &amp; parts cost — per genset.</div></div></a>
     <a class="card" href="/rentals" style="--cbg:rgba(65,201,138,.14)"><div class="chip">🧾</div><div class="c-body"><div class="c-title">Rental Income</div><div class="c-desc">Rates, total income, earning vs idle per genset.</div></div></a>
+    <a class="card" href="/promote" style="--cbg:rgba(244,168,58,.20)"><div class="chip">📣</div><div class="c-body"><div class="c-title">Rent-Out &amp; Marketing</div><div class="c-desc">Idle generators + a share-ready "Available for Rent" flyer for WhatsApp.</div></div></a>
     <a class="card" href="/enquiries" style="--cbg:rgba(232,161,58,.20)"><div class="chip">📨</div><div class="c-body"><div class="c-title">Rental Enquiries</div><div class="c-desc">Requests from the public site — call back &amp; convert to hire.</div></div></a>
     <a class="card" href="/rent" target="_blank" style="--cbg:rgba(37,211,102,.16)"><div class="chip">🌐</div><div class="c-body"><div class="c-title">Public Rental Site</div><div class="c-desc">Share this link / app with customers to request a genset.</div></div></a>
     <a class="card" href="/dispatch" style="--cbg:rgba(139,92,246,.14)"><div class="chip">📲</div><div class="c-body"><div class="c-title">Dispatch to Technicians</div><div class="c-desc">Send a job — the technician gets it on their phone (हिं/EN).</div></div></a>
