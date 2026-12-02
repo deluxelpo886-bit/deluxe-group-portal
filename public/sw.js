@@ -1,3 +1,4 @@
+/* Deluxe Fleet & Operations Portal — © 2026 Deluxe Heavy Equipment Rental L.L.C & Deluxe Energy Solutions L.L.C. All rights reserved. Proprietary & confidential. */
 // Minimal service worker - just enough to make the app installable on phones.
 // Deliberately does NOT cache /api/* responses: this app's data must always
 // come from the live server so multiple devices stay in sync.

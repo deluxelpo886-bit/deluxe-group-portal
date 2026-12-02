@@ -1,3 +1,4 @@
+/* Deluxe Fleet & Operations Portal — © 2026 Deluxe Heavy Equipment Rental L.L.C & Deluxe Energy Solutions L.L.C. All rights reserved. Proprietary & confidential. */
 'use strict';
 
 // Server-side alert computation. Mirrors the thresholds in public/index.html
