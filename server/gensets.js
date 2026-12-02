@@ -49,9 +49,29 @@ const PURCHASE = [
 ];
 
 function blank(dg) {
-  const p = { dg: key(dg), services: [], breakdowns: [], purchases: [], notes: '', updatedAt: null, updatedBy: '' };
+  const p = { dg: key(dg), services: [], breakdowns: [], purchases: [], notes: '',
+    targeting: false, targetNote: '', targetSince: null, updatedAt: null, updatedBy: '' };
   IDENTITY.concat(PURCHASE).forEach((f) => { p[f] = ''; });
   return p;
+}
+
+// Mark / unmark a generator as actively being pitched for a long-term hire.
+function setTarget(dg, on, note, user) {
+  const k = key(dg);
+  if (!k) throw new Error('Generator (DG) number is required');
+  const p = store[k] || blank(k);
+  p.targeting = !!on;
+  p.targetNote = s(note);
+  p.targetSince = on ? (p.targetSince || new Date().toISOString()) : null;
+  p.dg = k; p.updatedAt = new Date().toISOString(); p.updatedBy = s(user);
+  store[k] = p; persist();
+  return get(k);
+}
+// Map of every generator currently targeted → { since, note }.
+function targets() {
+  const out = {};
+  Object.keys(store).forEach((k) => { if (store[k] && store[k].targeting) out[k] = { since: store[k].targetSince, note: store[k].targetNote || '' }; });
+  return out;
 }
 
 function get(dg) {
@@ -112,4 +132,4 @@ function removeRecord(dg, list, recId) {
 function allKeys() { return Object.keys(store); }
 function dump() { return { profiles: store }; }
 
-module.exports = { get, has, saveProfile, addRecord, removeRecord, allKeys, dump, blank, IDENTITY, PURCHASE };
+module.exports = { get, has, saveProfile, addRecord, removeRecord, setTarget, targets, allKeys, dump, blank, IDENTITY, PURCHASE };

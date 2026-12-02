@@ -2239,6 +2239,16 @@ app.get('/api/genset/problems', fleetProtect, (req, res) => {
   }).filter((x) => x.total >= 2).sort((a, b) => (b.total - a.total) || String(b.last).localeCompare(String(a.last)));
   res.json({ problems: list });
 });
+// Long-term rent-out targeting: mark / list units actively being pitched.
+app.get('/api/promote/targets', fleetProtect, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ targets: gensets.targets() });
+});
+app.post('/api/promote/target', fleetProtect, (req, res) => {
+  const b = req.body || {};
+  try { res.json({ ok: true, profile: gensets.setTarget(b.dg, b.on, b.note || '', 'office') }); }
+  catch (e) { res.status(400).json({ ok: false, error: e.message }); }
+});
 // Full backup of every generator profile, as one dated JSON file.
 app.get('/api/genset/backup', fleetProtect, (req, res) => {
   const stamp = new Date().toISOString().slice(0, 10);
