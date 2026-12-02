@@ -2237,6 +2237,17 @@ refreshAll();
       +'body.map-is-fs #mapCats .mapcat{white-space:nowrap;}'
       // push the map's own top controls (zoom, satellite, available, locate) below the chip bar
       +'body.map-is-fs .leaflet-top{margin-top:52px;}'
+      // In full screen, lay the floating top buttons in a tidy top row so they
+      // never overlap each other, the Exit button or the filter chips.
+      +'body.map-is-fs #mapFsExit{top:10px!important;right:10px!important;z-index:5720!important;}'
+      +'body.map-is-fs #fleetSignOut{top:10px!important;right:auto!important;left:10px!important;z-index:5700!important;}'
+      +'body.map-is-fs #fleetTrails{top:10px!important;right:auto!important;left:108px!important;z-index:5700!important;}'
+      +'body.map-is-fs #fleetReport{top:10px!important;right:auto!important;left:214px!important;z-index:5700!important;}'
+      +'body.map-is-fs #fleetSignOut,body.map-is-fs #fleetTrails,body.map-is-fs #fleetReport,body.map-is-fs #mapFsExit{'
+      +'padding:8px 12px!important;border-radius:11px!important;background:linear-gradient(180deg,rgba(32,38,44,.95),rgba(18,22,26,.95))!important;'
+      +'border:1px solid rgba(255,255,255,.15)!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;box-shadow:0 8px 20px -10px rgba(0,0,0,.7)!important;}'
+      // push the filter chips a touch lower so the button row has clear space
+      +'body.map-is-fs #mapCats{top:58px!important;}'
       ; document.head.appendChild(st); })();
 
   // ---- Unified premium styling for the on-map control buttons (Satellite,
@@ -2275,6 +2286,7 @@ refreshAll();
   sitesBtn.addEventListener('click', function(){ setSitesVisible(!sitesVisible); });
   if(typeof searchBar!=='undefined' && searchBar){ searchBar.appendChild(sitesBtn); }
   var fsExitBtn=document.createElement('button');
+  fsExitBtn.id='mapFsExit';
   fsExitBtn.type='button'; fsExitBtn.textContent='✕ Exit full screen';
   fsExitBtn.style.cssText='position:fixed;top:12px;right:12px;z-index:5600;background:#20262c;color:#e8ecef;border:1px solid #2c333a;padding:9px 14px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;display:none;box-shadow:0 2px 10px rgba(0,0,0,0.5);';
   document.body.appendChild(fsExitBtn);
