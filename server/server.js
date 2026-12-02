@@ -2076,6 +2076,17 @@ app.get('/api/recovery/photo', recoveryAuth, (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json({ photo });
 });
+// Full backup: every handover record with all photos and IDs, as one JSON file
+// the office can save to a PC / Google Drive. Behind the recovery login.
+app.get('/api/recovery/backup', recoveryAuth, (req, res) => {
+  const all = recovery.dump();
+  const stamp = new Date().toISOString().slice(0, 10);
+  const body = JSON.stringify({ exportedAt: new Date().toISOString(), count: all.length, records: all }, null, 2);
+  res.set('Cache-Control', 'no-store');
+  res.set('Content-Type', 'application/json; charset=utf-8');
+  res.set('Content-Disposition', 'attachment; filename="deluxe-recovery-backup-' + stamp + '.json"');
+  res.send(body);
+});
 // Auto-read a photographed Emirates ID (number / name / expiry) to pre-fill the
 // handover form. The image is only read, never stored by this call. Behind the
 // fleet login; lights up when ANTHROPIC_API_KEY is set.
