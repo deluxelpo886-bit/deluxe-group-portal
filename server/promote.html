@@ -71,6 +71,10 @@
   .u .dg{font-family:var(--mono);font-weight:700}
   .u .m{color:var(--muted);font-size:12.5px}
   .u .k{margin-left:auto;font-weight:800;color:var(--gold)}
+  .tbtn{flex:0 0 auto;background:none;border:1px solid var(--line2);color:var(--faint);border-radius:9px;padding:5px 9px;font-size:12px;font-weight:700;cursor:pointer;transition:all .14s}
+  .tbtn:hover{border-color:var(--amber);color:var(--amber)}
+  .tbtn.on{background:rgba(244,168,58,.16);border-color:rgba(244,168,58,.5);color:var(--amber)}
+  .u.tg{background:linear-gradient(90deg,rgba(244,168,58,.07),transparent)}
   .empty{color:var(--faint);font-size:13px;padding:10px 0;font-style:italic}
   .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#19222e;border:1px solid var(--line2);color:var(--text);padding:10px 16px;border-radius:12px;font-size:13px;font-weight:700;box-shadow:0 10px 30px -10px #000;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
   .toast.show{opacity:1}
@@ -123,7 +127,7 @@
 <!-- Detailed list -->
 <div class="panel">
   <h1 style="font-size:15px;margin-bottom:4px">Idle units — the list to clear</h1>
-  <div class="sub" style="margin-bottom:6px">Tap a unit's number later in Generator History for its full record.</div>
+  <div id="tgCount" class="sub" style="margin-bottom:8px;color:var(--amber);font-weight:700">Tap 🎯 Target on a unit you are actively pitching.</div>
   <div id="list"><div class="empty">Loading…</div></div>
 </div>
 
@@ -134,7 +138,7 @@
   var $=function(id){return document.getElementById(id)};
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
   var OFFICE_WA='971553356428';
-  var state={units:[],byK:[]};
+  var state={units:[],byK:[],targets:{}};
   function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2000)}
 
   function isAvailable(s){ s=String(s||'').toLowerCase(); if(!s) return false;
@@ -143,12 +147,16 @@
     return true; }
 
   function load(){
-    fetch('/api/fleet/directory',{cache:'no-store'}).then(function(r){
-      if(r.status===401){ location.href='/fleet'; return Promise.reject(); } return r.json();
-    }).then(function(d){
-      var dir=d.directory||{};
+    Promise.all([
+      fetch('/api/fleet/directory',{cache:'no-store'}),
+      fetch('/api/promote/targets',{cache:'no-store'})
+    ]).then(function(rs){
+      if(rs.some(function(r){return r.status===401;})){ location.href='/fleet'; return Promise.reject(); }
+      return Promise.all(rs.map(function(r){return r.json();}));
+    }).then(function(arr){
+      var dir=(arr[0]||{}).directory||{};
+      state.targets=(arr[1]||{}).targets||{};
       var units=Object.keys(dir).map(function(k){return dir[k];}).filter(function(u){return isAvailable(u.status);});
-      // group by kVA
       var g={};
       units.forEach(function(u){ var k=Number(u.kva)||0; (g[k]=g[k]||[]).push(u); });
       var byK=Object.keys(g).map(function(k){return {kva:Number(k),units:g[k]};}).sort(function(a,b){return a.kva-b.kva;});
@@ -157,17 +165,33 @@
       $('nAvail').textContent=units.length;
       $('nKva').textContent=totalKva.toLocaleString();
       $('nSizes').textContent=byK.length;
-      // flyer sizes
       $('flSizes').innerHTML=byK.map(function(x){return '<div class="sz">'+x.kva+' kVA<small>×'+x.units.length+'</small></div>';}).join('') || '<div class="sz">All units on hire 🎉</div>';
-      // list
+      var tgCount=units.filter(function(u){return state.targets[String(u.dg).toUpperCase()];}).length;
+      $('tgCount').textContent = tgCount ? ('🎯 '+tgCount+' being pitched for long-term') : 'Tap 🎯 Target on a unit you are actively pitching.';
       $('list').innerHTML = byK.length ? byK.map(function(x){
         return '<div class="grp"><h3>'+x.kva+' kVA · '+x.units.length+' unit'+(x.units.length>1?'s':'')+'</h3>'+
           x.units.sort(function(a,b){return String(a.dg).localeCompare(String(b.dg),undefined,{numeric:true});}).map(function(u){
-            return '<div class="u"><span class="dg">'+esc(u.dg)+'</span><span class="m">'+[esc(u.brand||''),esc(u.customer||u.location||'')].filter(Boolean).join(' · ')+'</span><span class="k">'+x.kva+' kVA</span></div>';
+            var on=!!state.targets[String(u.dg).toUpperCase()];
+            return '<div class="u'+(on?' tg':'')+'"><span class="dg">'+esc(u.dg)+'</span><span class="m">'+[esc(u.brand||''),esc(u.customer||u.location||'')].filter(Boolean).join(' · ')+'</span>'+
+              '<span class="k">'+x.kva+' kVA</span>'+
+              '<button class="tbtn'+(on?' on':'')+'" data-tg="'+esc(u.dg)+'">'+(on?'🎯 Targeting':'🎯 Target')+'</button></div>';
           }).join('')+'</div>';
       }).join('') : '<div class="empty">Every generator is on hire right now. 🎉 Nothing idle to market.</div>';
     }).catch(function(){ $('list').innerHTML='<div class="empty">Could not load.</div>'; });
   }
+  // toggle targeting
+  document.addEventListener('click',function(e){
+    var t=e.target.closest('[data-tg]'); if(!t) return;
+    var dg=t.getAttribute('data-tg'); var on=!t.classList.contains('on');
+    t.disabled=true;
+    fetch('/api/promote/target',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dg:dg,on:on})}).then(function(r){return r.json();}).then(function(res){
+      if(!res.ok){ toast('Could not update'); t.disabled=false; return; }
+      state.targets[String(dg).toUpperCase()] = on ? {since:new Date().toISOString(),note:''} : undefined;
+      if(!on) delete state.targets[String(dg).toUpperCase()];
+      toast(on?('🎯 '+dg+' marked for long-term'):(dg+' removed from targets'));
+      load();
+    }).catch(function(){ toast('Could not update'); t.disabled=false; });
+  });
 
   function waText(){
     var lines=['*Deluxe Heavy Equipment Rental* — Generators Available for Hire (Long-Term)','',
