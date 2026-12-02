@@ -1,6 +1,6 @@
 // Service worker for the self-contained Deluxe Ops Demo (scope: /ops/demo).
 // The demo has no backend, so we cache the whole shell for a true offline app.
-var CACHE_NAME = 'deluxe-ops-demo-shell-v2';
+var CACHE_NAME = 'deluxe-ops-demo-shell-v3';
 var SHELL_FILES = [
   '/ops/demo', '/ops-demo.js', '/ops-demo.css', '/ops.css',
   '/manifest-ops-demo.json', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'
