@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d3b66">
 <link rel="manifest" href="/manifest-store.json">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=6">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Deluxe Store">
 <style>
@@ -132,7 +132,7 @@
       DATA.requests.forEach(function(r){ known[r.id]=true; }); first=false; render();
     }catch(e){ if(e.message==='http404'){ try{localStorage.removeItem(TSTORE);}catch(x){} showLogin(); } } }
   function notify(r){ showBanner('Parts request · '+(r.dg||''),'पुर्ज़े की माँग — '+cap(r.tech));
-    try{ if(window.Notification&&Notification.permission==='granted') new Notification('Deluxe Store — Parts request / पुर्ज़े',{body:(r.dg||'')+' · '+cap(r.tech),icon:'/icon-192.png?v=6'}); }catch(e){}
+    try{ if(window.Notification&&Notification.permission==='granted') new Notification('Deluxe Store — Parts request / पुर्ज़े',{body:(r.dg||'')+' · '+cap(r.tech),icon:'/icon-192.png?v=7'}); }catch(e){}
     try{ if(navigator.vibrate) navigator.vibrate([200,80,200]); }catch(e){} }
   var bTimer; function showBanner(t,s){ $('notiT').textContent=t; $('notiS').textContent=s; $('noti').classList.add('show'); clearTimeout(bTimer); bTimer=setTimeout(function(){$('noti').classList.remove('show');},6000); }
 

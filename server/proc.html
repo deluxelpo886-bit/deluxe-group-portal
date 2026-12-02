@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0e1216">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Deluxe Procurement">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=6">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=7">
 <style>
   :root{--bg:#0c1016;--card:#161c25;--line:#273141;--ink:#eef3f9;--mut:#8da2b8;--amber:#e8a13a;--wa:#25D366;--sans:'Trebuchet MS','Segoe UI',system-ui,sans-serif;}
   *{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased;}
@@ -136,7 +136,7 @@
       render();
     }catch(e){ if(e.message==='http404'){ try{localStorage.removeItem(TSTORE);}catch(x){} showLogin(); } } }
   function notify(r){ showBanner('🛒 New parts to buy · '+(r.dg||''),'खरीदने के लिए पुर्ज़े'); startAlarm();
-    try{ if(window.Notification&&Notification.permission==='granted') new Notification('Deluxe — Buy parts / पुर्ज़े खरीदो',{body:(r.dg||'')+' — '+(r.parts||[]).map(function(p){return p.en;}).join(', '),icon:'/icon-192.png?v=6'}); }catch(e){} }
+    try{ if(window.Notification&&Notification.permission==='granted') new Notification('Deluxe — Buy parts / पुर्ज़े खरीदो',{body:(r.dg||'')+' — '+(r.parts||[]).map(function(p){return p.en;}).join(', '),icon:'/icon-192.png?v=7'}); }catch(e){} }
   var bTimer; function showBanner(t,s){ $('notiT').textContent=t; $('notiS').textContent=s; $('noti').classList.add('show'); clearTimeout(bTimer); bTimer=setTimeout(function(){$('noti').classList.remove('show');},5000); }
 
   function rfqText(r){

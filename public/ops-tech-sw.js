@@ -1,7 +1,7 @@
 // Service worker for the Deluxe Ops Technician app (scope: /ops/tech).
 // Mirrors ops-sw.js but scoped to the technician install so the two apps cache
 // independently. Never caches /api/* - job data must always be live.
-var CACHE_NAME = 'deluxe-ops-tech-shell-v2';
+var CACHE_NAME = 'deluxe-ops-tech-shell-v3';
 var SHELL_FILES = [
   '/ops/tech',
   '/ops.js',
