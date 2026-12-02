@@ -208,6 +208,15 @@
   .stat::before{content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--amber);}
   .stat .n{font-size:26px!important;}
   .stat .l{font-size:10.5px!important; letter-spacing:.06em;}
+  /* colourful category accents + glow, matching the Dashboard KPI wall */
+  .stat>*{position:relative; z-index:1;}
+  .stat::after{content:""; position:absolute; right:-26px; top:-28px; width:104px; height:104px; border-radius:50%; pointer-events:none; z-index:0; opacity:.6;}
+  .stat:nth-child(6n+1){--sc:var(--blue);} .stat:nth-child(6n+2){--sc:var(--green);}
+  .stat:nth-child(6n+3){--sc:#e9c56b;} .stat:nth-child(6n+4){--sc:var(--amber);}
+  .stat:nth-child(6n+5){--sc:var(--red);} .stat:nth-child(6n){--sc:var(--purple);}
+  .stat::before{background:var(--sc,var(--amber))!important;}
+  .stat .n{color:var(--sc,var(--amber))!important;}
+  .stat::after{background:radial-gradient(circle at 40% 40%, color-mix(in srgb, var(--sc,var(--amber)) 20%, transparent), transparent 66%);}
   /* Framed, taller map + scrollable filter chips */
   #mapEl{
     height:80vh!important; min-height:460px; border-radius:16px!important;
