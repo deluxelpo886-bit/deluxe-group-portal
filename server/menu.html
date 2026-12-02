@@ -212,6 +212,16 @@
   .kpi.hire::before{background:var(--green);} .kpi.due::before{background:var(--red);} .kpi.plan::before{background:var(--gold);}
   .kpi:hover{transform:translateY(-2px);box-shadow:0 16px 30px -16px rgba(0,0,0,.6);border-color:var(--line2);}
   .kpi .k-num{font-variant-numeric:tabular-nums;}
+  /* KPI cards — premium gradient + category glow, to match the Dashboard */
+  .kpi{background:linear-gradient(150deg,var(--card2),var(--card) 64%);}
+  .kpi>*{position:relative;z-index:1;}
+  .kpi::after{content:"";position:absolute;right:-28px;top:-30px;width:112px;height:112px;border-radius:50%;pointer-events:none;z-index:0;opacity:.6;}
+  .kpi.fleet::after{background:radial-gradient(circle at 40% 40%,rgba(90,162,230,.22),transparent 66%);}
+  .kpi.cross::after{background:radial-gradient(circle at 40% 40%,rgba(154,79,200,.22),transparent 66%);}
+  .kpi.hire::after{background:radial-gradient(circle at 40% 40%,rgba(65,201,138,.22),transparent 66%);}
+  .kpi.due::after{background:radial-gradient(circle at 40% 40%,rgba(240,101,90,.22),transparent 66%);}
+  .kpi.plan::after{background:radial-gradient(circle at 40% 40%,rgba(233,197,107,.22),transparent 66%);}
+  .kpi .kc{border:1px solid rgba(255,255,255,.06);}
   /* primary quick-actions: a touch more depth */
   a.big{background:linear-gradient(160deg,rgba(255,255,255,.045),transparent 55%),var(--card2);}
   a.big .b-ico{box-shadow:0 6px 16px -8px rgba(0,0,0,.6);}
