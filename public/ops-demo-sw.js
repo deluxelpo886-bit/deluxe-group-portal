@@ -1,3 +1,4 @@
+/* Deluxe Fleet & Operations Portal — © 2026 Deluxe Heavy Equipment Rental L.L.C & Deluxe Energy Solutions L.L.C. All rights reserved. Proprietary & confidential. */
 // Service worker for the self-contained Deluxe Ops Demo (scope: /ops/demo).
 // The demo has no backend, so we cache the whole shell for a true offline app.
 var CACHE_NAME = 'deluxe-ops-demo-shell-v3';

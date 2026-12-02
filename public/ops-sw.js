@@ -1,3 +1,4 @@
+/* Deluxe Fleet & Operations Portal — © 2026 Deluxe Heavy Equipment Rental L.L.C & Deluxe Energy Solutions L.L.C. All rights reserved. Proprietary & confidential. */
 // Service worker for the Deluxe Ops installable app (scope: /ops).
 // Caches the app shell so it opens instantly and survives a flaky connection,
 // but NEVER caches /api/* - operations data must always come from the live

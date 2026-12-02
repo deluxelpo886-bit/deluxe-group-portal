@@ -1,3 +1,4 @@
+/* Deluxe Fleet & Operations Portal — © 2026 Deluxe Heavy Equipment Rental L.L.C & Deluxe Energy Solutions L.L.C. All rights reserved. Proprietary & confidential. */
 /* Service worker for the Deluxe Procurement app (/proc).
  * Makes it installable and fast. Network-first so updates show when online;
  * the enquiry POST (/api/enquiry) always goes straight to the network.

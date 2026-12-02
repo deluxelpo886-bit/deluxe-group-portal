@@ -1,3 +1,4 @@
+/* Deluxe Fleet & Operations Portal — © 2026 Deluxe Heavy Equipment Rental L.L.C & Deluxe Energy Solutions L.L.C. All rights reserved. Proprietary & confidential. */
 /* Deluxe Ops - self-contained interactive demo (external, CSP-safe).
    Same UI as the deployed app, but the backend is replaced by an in-browser
    store (localStorage) seeded with demo data, so it runs with no server and

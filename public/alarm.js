@@ -1,3 +1,4 @@
+/* Deluxe Fleet & Operations Portal — © 2026 Deluxe Heavy Equipment Rental L.L.C & Deluxe Energy Solutions L.L.C. All rights reserved. Proprietary & confidential. */
 /* Deluxe Ops — in-app morning alarm (shared across every page).
  *
  * Rings inside the app with no email/WhatsApp/server setup. It fires when the

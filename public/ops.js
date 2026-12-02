@@ -1,3 +1,4 @@
+/* Deluxe Fleet & Operations Portal — © 2026 Deluxe Heavy Equipment Rental L.L.C & Deluxe Energy Solutions L.L.C. All rights reserved. Proprietary & confidential. */
 /* Deluxe Ops - generator operations tracker (frontend SPA).
    Talks to /api/ops/*. Auth token is the same JWT issued by /api/login.
    Everything is built with DOM APIs (no inline handlers) so the strict CSP
