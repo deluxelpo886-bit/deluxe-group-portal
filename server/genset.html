@@ -145,6 +145,14 @@
   </div>
 </div>
 
+<!-- problem generators -->
+<div class="panel noprint" id="problemsPanel" style="display:none">
+  <div class="sh"><h2><span class="ic">⚠️</span>Problem Generators</h2><span class="faint" style="font-size:12px" id="problemsCount"></span></div>
+  <div class="accent" style="background:linear-gradient(90deg,var(--red),transparent)"></div>
+  <div class="faint" style="font-size:12px;margin-bottom:8px">Units with 2+ breakdowns in their history — worst first. Tap to open the full record.</div>
+  <div id="problemsList"></div>
+</div>
+
 <div id="profile" class="hidden">
   <!-- print-only letterhead -->
   <div class="printhead">
@@ -256,6 +264,24 @@
     $('pickHint').textContent=(d.gensets||[]).length+' generators. Type the number or pick from the list.';
   }).catch(function(){});
 
+  // ---- problem generators (repeat offenders) ----
+  function loadProblems(){
+    fetch('/api/genset/problems',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+      var list=d.problems||[]; if(!list.length){return;}
+      $('problemsPanel').style.display='';
+      var rep=list.filter(function(x){return x.total>=3}).length;
+      $('problemsCount').textContent=list.length+' unit'+(list.length>1?'s':'')+(rep?' · '+rep+' repeat offender'+(rep>1?'s':''):'');
+      $('problemsList').innerHTML='<table class="tbl"><thead><tr><th>Unit</th><th>Breakdowns</th><th>Open</th><th>Last</th><th></th></tr></thead><tbody>'+
+        list.map(function(x){var r=x.total>=3;
+          return '<tr style="cursor:pointer" data-open="'+esc(x.dg)+'"><td><b>'+esc(x.dg)+'</b>'+(r?' <span class="tag" style="color:#f6a79d;border-color:rgba(240,101,90,.5)">repeat</span>':'')+'<div class="faint" style="font-size:11px">'+[x.kva?esc(x.kva)+' kVA':'',x.brand?esc(x.brand):'',x.customer?esc(x.customer):''].filter(Boolean).join(' · ')+'</div></td>'+
+          '<td><b style="font-size:15px;color:'+(r?'#f0655a':'var(--text)')+'">'+x.total+'</b></td>'+
+          '<td>'+(x.open>0?'<span class="tag op">'+x.open+' open</span>':'—')+'</td>'+
+          '<td>'+(x.last?fmtD(x.last):'—')+'</td><td class="faint">›</td></tr>';
+        }).join('')+'</tbody></table>';
+    }).catch(function(){});
+  }
+  loadProblems();
+
   // preselect from ?dg=
   var q=new URLSearchParams(location.search); if(q.get('dg')){ $('dgInput').value=q.get('dg').toUpperCase(); }
 
@@ -268,6 +294,7 @@
 
   function render(d){
     $('profile').classList.remove('hidden');
+    $('problemsPanel').style.display='none';
     var h=d.header||{}, s=d.stats||{}, p=d.profile||{};
     $('pDg').textContent=d.dg;
     var st=(h.status||'').toLowerCase(), cls=st.indexOf('hire')>=0&&st.indexOf('off')<0?'on':(st.indexOf('yard')>=0||st.indexOf('avail')>=0?'yard':(st?'off':''));
@@ -410,7 +437,8 @@
   document.addEventListener('click',function(e){ if(e.target.closest('#liveBdBtn')) openLive(); });
   $('dgInput').addEventListener('keydown',function(e){if(e.key==='Enter')load(this.value)});
   document.addEventListener('click',function(e){
-    var t=e.target.closest('[data-edit],[data-add],[data-save],[data-cancel],[data-addsave],[data-addcancel],[data-del]'); if(!t)return;
+    var t=e.target.closest('[data-edit],[data-add],[data-save],[data-cancel],[data-addsave],[data-addcancel],[data-del],[data-open]'); if(!t)return;
+    if(t.dataset.open){$('dgInput').value=t.dataset.open;load(t.dataset.open);return;}
     if(t.dataset.edit)openEdit(t.dataset.edit);
     else if(t.dataset.save)saveEdit(t.dataset.save);
     else if(t.dataset.cancel){var k=t.dataset.cancel;(k==='id'?$('idForm'):k==='pur'?$('purForm'):$('notesForm')).className='hidden';(k==='id'?$('idView'):k==='pur'?$('purView'):$('notesView')).classList.remove('hidden');}
@@ -429,7 +457,7 @@
   });
   function doPrint(){window.print()}
   $('printBtn').addEventListener('click',doPrint); $('printBtn2').addEventListener('click',doPrint);
-  $('otherBtn').addEventListener('click',function(){$('profile').classList.add('hidden');$('dgInput').value='';$('dgInput').focus();history.replaceState(null,'','/genset');window.scrollTo(0,0)});
+  $('otherBtn').addEventListener('click',function(){$('profile').classList.add('hidden');$('dgInput').value='';loadProblems();$('dgInput').focus();history.replaceState(null,'','/genset');window.scrollTo(0,0)});
 
   if(q.get('dg')) load(q.get('dg'));
 </script>
