@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<!-- Deluxe Fleet & Operations Portal — © 2026 Deluxe Heavy Equipment Rental L.L.C & Deluxe Energy Solutions L.L.C. All rights reserved. Proprietary & confidential. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Generator History — Deluxe</title>
+<link rel="icon" href="/icon-192.png?v=7">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=7">
+<meta name="theme-color" content="#0a0e13">
+<link rel="stylesheet" href="/portal-polish.css?v=2">
+<style>
+  :root{
+    --bg:#0a0e13; --card:#141b24; --card2:#171f29; --glass:rgba(23,31,41,.66);
+    --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.13);
+    --text:#eef3f7; --muted:#93a1b0; --faint:#5f6b78;
+    --amber:#f4a83a; --teal:#33c6c0; --green:#41c98a; --blue:#5aa2e6; --red:#f0655a; --violet:#a98be6; --gold:#e9c56b;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--sans);background:
+      radial-gradient(120% 60% at 100% -8%,rgba(244,168,58,.10),transparent 55%),
+      radial-gradient(120% 60% at -10% 108%,rgba(51,198,192,.08),transparent 55%),
+      linear-gradient(180deg,#0e141c,#0a0e13 60%);
+    color:var(--text);min-height:100vh;padding:14px 14px 60px;max-width:860px;margin:0 auto;-webkit-font-smoothing:antialiased;}
+  a{color:inherit}
+  .top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;font-size:13px;font-weight:700;
+    border:1px solid var(--line2);padding:7px 12px;border-radius:12px;background:var(--glass)}
+  h1{font-size:19px;letter-spacing:.3px}
+  h1 .em{color:var(--amber)}
+  .sub{color:var(--faint);font-size:12px;margin-top:2px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px;box-shadow:0 10px 26px -18px rgba(0,0,0,.7)}
+  .picker{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .picker input{flex:1;min-width:150px;background:#0c1118;border:1px solid var(--line2);color:var(--text);border-radius:12px;padding:11px 12px;font-size:15px;font-family:var(--mono);letter-spacing:.5px}
+  .btn{background:linear-gradient(180deg,#223042,#19222e);border:1px solid var(--line2);color:var(--text);border-radius:12px;padding:11px 15px;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+  .btn.gold{background:linear-gradient(180deg,#f4b14a,#e79a2a);border-color:#caa23e;color:#20160a}
+  .btn.ghost{background:none}
+  .btn.sm{padding:7px 11px;font-size:12.5px;border-radius:10px}
+  .btn:active{transform:translateY(1px)}
+  .muted{color:var(--muted)} .faint{color:var(--faint)}
+  .hidden{display:none!important}
+  /* header card */
+  .ghead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+  .ghead .dg{font-size:26px;font-weight:800;letter-spacing:.5px;font-family:var(--mono)}
+  .chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:800;letter-spacing:.3px;border:1px solid var(--line2)}
+  .chip.on{background:rgba(65,201,138,.16);color:#7ee0ad;border-color:rgba(65,201,138,.4)}
+  .chip.off{background:rgba(240,101,90,.14);color:#f6a79d;border-color:rgba(240,101,90,.4)}
+  .chip.yard{background:rgba(90,162,230,.14);color:#a9cff2;border-color:rgba(90,162,230,.4)}
+  .chip.co{background:rgba(233,197,107,.14);color:var(--gold);border-color:rgba(233,197,107,.35)}
+  .ghead .meta{color:var(--muted);font-size:13px;width:100%}
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:4px}
+  .stat{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:11px 12px;position:relative;overflow:hidden}
+  .stat .n{font-size:23px;font-weight:800;line-height:1.1}
+  .stat .l{font-size:11px;color:var(--muted);margin-top:3px;letter-spacing:.2px;text-transform:uppercase;font-weight:700}
+  .stat .top{position:absolute;top:0;left:0;right:0;height:3px}
+  .stat.svc .top{background:var(--green)} .stat.bd .top{background:var(--red)} .stat.open .top{background:var(--amber)}
+  .stat.hrs .top{background:var(--blue)} .stat.due .top{background:var(--violet)} .stat.last .top{background:var(--teal)}
+  /* section */
+  .sh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 10px}
+  .sh h2{font-size:14.5px;letter-spacing:.3px}
+  .sh h2 .ic{margin-right:7px}
+  .accent{height:3px;width:34px;border-radius:3px;background:linear-gradient(90deg,var(--amber),transparent);margin-bottom:10px}
+  /* detail grid */
+  .dl{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+  .dl .row{background:var(--card);padding:9px 11px}
+  .dl .k{font-size:10.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.4px;font-weight:700}
+  .dl .v{font-size:14px;margin-top:2px;word-break:break-word}
+  .dl .v.empty{color:var(--faint);font-style:italic;font-weight:400}
+  /* forms */
+  .form{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+  .form .f{display:flex;flex-direction:column;gap:4px}
+  .form .f.full{grid-column:1 / -1}
+  .form label{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.2px}
+  .form input,.form textarea,.form select{background:#0c1118;border:1px solid var(--line2);color:var(--text);border-radius:10px;padding:9px 10px;font-size:14px;font-family:var(--sans);width:100%}
+  .form textarea{min-height:58px;resize:vertical}
+  .formact{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+  /* table */
+  .tbl{width:100%;border-collapse:collapse;font-size:13px}
+  .tbl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--faint);text-align:left;padding:7px 8px;border-bottom:1px solid var(--line2);font-weight:700}
+  .tbl td{padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  .tbl tr:last-child td{border-bottom:none}
+  .tag{font-size:10px;padding:1px 7px;border-radius:999px;border:1px solid var(--line2);color:var(--muted)}
+  .tag.ok{color:#7ee0ad;border-color:rgba(65,201,138,.4)} .tag.op{color:var(--amber);border-color:rgba(244,168,58,.4)}
+  .tag.src{color:var(--blue);border-color:rgba(90,162,230,.35)} .tag.man{color:var(--gold);border-color:rgba(233,197,107,.35)}
+  .flt{display:inline-flex;gap:3px}
+  .f-dot{width:16px;height:16px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;border:1px solid var(--line2);color:var(--faint)}
+  .f-dot.y{background:rgba(65,201,138,.18);color:#7ee0ad;border-color:rgba(65,201,138,.4)}
+  .empty-note{color:var(--faint);font-size:13px;padding:10px 2px;font-style:italic}
+  .delx{background:none;border:none;color:var(--faint);cursor:pointer;font-size:14px;padding:2px 6px}
+  .rowact{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#19222e;border:1px solid var(--line2);color:var(--text);padding:10px 16px;border-radius:12px;font-size:13px;font-weight:700;box-shadow:0 10px 30px -10px #000;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+  .toast.show{opacity:1}
+  @media(max-width:560px){ .stats{grid-template-columns:repeat(2,1fr)} .dl{grid-template-columns:1fr} .form{grid-template-columns:1fr} }
+  @media print{ body{color:#000;background:#fff;max-width:none;padding:0} .noprint{display:none!important} .panel{break-inside:avoid;border-color:#ccc} }
+</style>
+</head>
+<body>
+
+<div class="top noprint">
+  <a class="back" href="/menu">‹ Menu</a>
+  <div><h1>Generator <span class="em">History</span></h1><div class="sub">Full life record of each generator — services, breakdowns, purchase &amp; serials</div></div>
+</div>
+
+<!-- picker -->
+<div class="panel noprint" id="pickPanel">
+  <div class="picker">
+    <input id="dgInput" list="dgList" placeholder="Type a DG number, e.g. DG-841" autocomplete="off" spellcheck="false">
+    <datalist id="dgList"></datalist>
+    <button class="btn gold" id="loadBtn">Open record</button>
+  </div>
+  <div class="faint" style="font-size:12px;margin-top:9px" id="pickHint">Loading generator list…</div>
+  <div class="rowact">
+    <button class="btn ghost sm" id="backupBtn">⬇️ Download backup (all records)</button>
+    <button class="btn ghost sm" id="printBtn">🖨️ Print this record</button>
+  </div>
+</div>
+
+<div id="profile" class="hidden">
+  <!-- header -->
+  <div class="panel">
+    <div class="ghead">
+      <span class="dg" id="pDg">—</span>
+      <span class="chip" id="pStatus"></span>
+      <span class="chip co" id="pCo"></span>
+      <span class="meta" id="pMeta"></span>
+    </div>
+    <div class="stats" style="margin-top:12px">
+      <div class="stat svc"><div class="top"></div><div class="n" id="sSvc">0</div><div class="l">Services</div></div>
+      <div class="stat bd"><div class="top"></div><div class="n" id="sBd">0</div><div class="l">Breakdowns</div></div>
+      <div class="stat open"><div class="top"></div><div class="n" id="sOpen">0</div><div class="l">Open now</div></div>
+      <div class="stat hrs"><div class="top"></div><div class="n" id="sHrs">—</div><div class="l">Current hours</div></div>
+      <div class="stat last"><div class="top"></div><div class="n" id="sLast">—</div><div class="l">Last service</div></div>
+      <div class="stat due"><div class="top"></div><div class="n" id="sDue">—</div><div class="l">Next service</div></div>
+    </div>
+  </div>
+
+  <!-- identity -->
+  <div class="panel">
+    <div class="sh"><h2><span class="ic">🔩</span>Identity &amp; Serial Numbers</h2><button class="btn ghost sm noprint" data-edit="id">✎ Edit</button></div>
+    <div class="accent"></div>
+    <div class="dl" id="idView"></div>
+    <div id="idForm" class="hidden"></div>
+  </div>
+
+  <!-- purchase -->
+  <div class="panel">
+    <div class="sh"><h2><span class="ic">🧾</span>Purchase &amp; Warranty</h2><button class="btn ghost sm noprint" data-edit="pur">✎ Edit</button></div>
+    <div class="accent"></div>
+    <div class="dl" id="purView"></div>
+    <div id="purForm" class="hidden"></div>
+  </div>
+
+  <!-- service history -->
+  <div class="panel">
+    <div class="sh"><h2><span class="ic">🔧</span>Service History</h2><button class="btn ghost sm noprint" data-add="services">＋ Add past service</button></div>
+    <div class="accent"></div>
+    <div id="svcAdd" class="hidden"></div>
+    <div id="svcList"></div>
+  </div>
+
+  <!-- breakdown history -->
+  <div class="panel">
+    <div class="sh"><h2><span class="ic">🚨</span>Breakdown History</h2><button class="btn ghost sm noprint" data-add="breakdowns">＋ Add past breakdown</button></div>
+    <div class="accent"></div>
+    <div id="bdAdd" class="hidden"></div>
+    <div id="bdList"></div>
+    <div class="faint noprint" style="font-size:12px;margin-top:10px">New / live breakdowns are managed in the <a href="/breakdowns" style="color:var(--blue)">Breakdown Log</a> — they appear here automatically.</div>
+  </div>
+
+  <!-- purchase/parts history -->
+  <div class="panel">
+    <div class="sh"><h2><span class="ic">📦</span>Purchases &amp; Major Parts</h2><button class="btn ghost sm noprint" data-add="purchases">＋ Add purchase</button></div>
+    <div class="accent"></div>
+    <div id="purchAdd" class="hidden"></div>
+    <div id="purchList"></div>
+  </div>
+
+  <!-- notes -->
+  <div class="panel">
+    <div class="sh"><h2><span class="ic">📝</span>Notes</h2><button class="btn ghost sm noprint" data-edit="notes">✎ Edit</button></div>
+    <div class="accent"></div>
+    <div id="notesView" class="muted" style="font-size:14px;white-space:pre-wrap"></div>
+    <div id="notesForm" class="hidden"></div>
+  </div>
+
+  <div class="rowact noprint" style="margin-bottom:30px">
+    <button class="btn ghost sm" id="printBtn2">🖨️ Print this record</button>
+    <button class="btn ghost sm" id="otherBtn">↩ Open another generator</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  var $=function(id){return document.getElementById(id)};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  var state={dg:null,data:null};
+  function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},1800)}
+  function fmtH(v){return (v==null||v==='')?'—':Number(v).toLocaleString()+' h'}
+  function fmtD(s){if(!s)return '—';var d=new Date(s);if(isNaN(d))return esc(s);return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}
+  function v(x){return (x==null||x==='')?'<span class="v empty">—</span>':'<span class="v">'+esc(x)+'</span>'}
+
+  // ---- load list for the picker ----
+  fetch('/api/genset/list',{cache:'no-store'}).then(function(r){
+    if(r.status===401){ location.href='/fleet'; return Promise.reject(); } return r.json();
+  }).then(function(d){
+    var dl=$('dgList'); dl.innerHTML=(d.gensets||[]).map(function(g){
+      return '<option value="'+esc(g.dg)+'">'+esc(g.kva?g.kva+' kVA':'')+(g.brand?' · '+esc(g.brand):'')+(g.customer?' · '+esc(g.customer):'')+'</option>';
+    }).join('');
+    $('pickHint').textContent=(d.gensets||[]).length+' generators. Type the number or pick from the list.';
+  }).catch(function(){});
+
+  // preselect from ?dg=
+  var q=new URLSearchParams(location.search); if(q.get('dg')){ $('dgInput').value=q.get('dg').toUpperCase(); }
+
+  function load(dg){
+    dg=String(dg||'').trim().toUpperCase(); if(!dg){toast('Type a DG number');return;}
+    fetch('/api/genset?dg='+encodeURIComponent(dg),{cache:'no-store'}).then(function(r){
+      if(r.status===401){ location.href='/fleet'; return Promise.reject(); } return r.json();
+    }).then(function(d){ state.dg=dg; state.data=d; render(d); history.replaceState(null,'','/genset?dg='+encodeURIComponent(dg)); window.scrollTo(0,0); });
+  }
+
+  function render(d){
+    $('profile').classList.remove('hidden');
+    var h=d.header||{}, s=d.stats||{}, p=d.profile||{};
+    $('pDg').textContent=d.dg;
+    var st=(h.status||'').toLowerCase(), cls=st.indexOf('hire')>=0&&st.indexOf('off')<0?'on':(st.indexOf('yard')>=0||st.indexOf('avail')>=0?'yard':(st?'off':''));
+    var se=$('pStatus'); if(h.status){se.className='chip '+cls;se.textContent=h.status;se.style.display='';}else{se.style.display='none';}
+    var ce=$('pCo'); if(h.company){ce.textContent=h.company;ce.style.display='';}else{ce.style.display='none';}
+    $('pMeta').innerHTML=[h.kva?esc(h.kva)+' kVA':'',h.brand?esc(h.brand):'',h.customer?('👤 '+esc(h.customer)):'',h.location?('📍 '+esc(h.location)):''].filter(Boolean).join(' &nbsp;·&nbsp; ');
+    $('sSvc').textContent=s.totalServices||0;
+    $('sBd').textContent=s.totalBreakdowns||0;
+    $('sOpen').textContent=s.openBreakdowns||0; $('sOpen').style.color=(s.openBreakdowns>0)?'var(--red)':'';
+    $('sHrs').textContent=s.currentHours!=null?Number(s.currentHours).toLocaleString():'—';
+    $('sLast').textContent=s.lastServiceDate?fmtD(s.lastServiceDate):'—';
+    $('sLast').style.fontSize='15px';
+    $('sDue').textContent=(s.nextService!=null?Number(s.nextService).toLocaleString()+'h':(s.nextServiceDate?fmtD(s.nextServiceDate):'—'));
+    $('sDue').style.fontSize='15px';
+    renderIdentity(p); renderPurchase(p); renderServices(d); renderBreakdowns(d); renderPurchases(p); renderNotes(p);
+  }
+
+  var ID_FIELDS=[['make','Make'],['model','Model'],['kva','kVA'],['yearMake','Year of make'],['serialNo','Serial no.'],['engineMake','Engine make'],['engineModel','Engine model'],['engineSerial','Engine serial'],['altMake','Alternator make'],['altModel','Alternator model'],['altSerial','Alternator serial'],['controller','Controller'],['chassisNo','Chassis / VIN']];
+  var PUR_FIELDS=[['purchaseDate','Purchase date','date'],['supplier','Supplier / vendor'],['purchaseCost','Purchase cost (AED)'],['invoiceNo','Invoice / LPO no.'],['warrantyUntil','Warranty until','date'],['inServiceSince','In service since','date']];
+
+  function detail(fields,p){return fields.map(function(f){return '<div class="row"><div class="k">'+esc(f[1])+'</div>'+v(p[f[0]])+'</div>'}).join('')}
+  function renderIdentity(p){ $('idView').innerHTML=detail(ID_FIELDS,p); }
+  function renderPurchase(p){ $('purView').innerHTML=detail(PUR_FIELDS,p); }
+
+  function formFields(fields,p){return fields.map(function(f){
+    var t=f[2]||'text';
+    return '<div class="f'+(f[2]==='area'?' full':'')+'"><label>'+esc(f[1])+'</label>'+
+      (f[2]==='area'?'<textarea name="'+f[0]+'">'+esc(p[f[0]]||'')+'</textarea>':'<input type="'+t+'" name="'+f[0]+'" value="'+esc(p[f[0]]||'')+'">')+'</div>';
+  }).join('')}
+
+  function openEdit(kind){
+    var p=state.data.profile||{};
+    if(kind==='id'){ $('idView').classList.add('hidden'); var el=$('idForm'); el.className='';
+      el.innerHTML='<div class="form">'+formFields(ID_FIELDS,p)+'</div><div class="formact"><button class="btn ghost sm" data-cancel="id">Cancel</button><button class="btn gold sm" data-save="id">Save</button></div>'; }
+    if(kind==='pur'){ $('purView').classList.add('hidden'); var e2=$('purForm'); e2.className='';
+      e2.innerHTML='<div class="form">'+formFields(PUR_FIELDS,p)+'</div><div class="formact"><button class="btn ghost sm" data-cancel="pur">Cancel</button><button class="btn gold sm" data-save="pur">Save</button></div>'; }
+    if(kind==='notes'){ $('notesView').classList.add('hidden'); var e3=$('notesForm'); e3.className='';
+      e3.innerHTML='<div class="form"><div class="f full"><label>Notes</label><textarea name="notes">'+esc(p.notes||'')+'</textarea></div></div><div class="formact"><button class="btn ghost sm" data-cancel="notes">Cancel</button><button class="btn gold sm" data-save="notes">Save</button></div>'; }
+  }
+  function saveEdit(kind){
+    var el=kind==='id'?$('idForm'):kind==='pur'?$('purForm'):$('notesForm');
+    var body={dg:state.dg}; el.querySelectorAll('input,textarea').forEach(function(i){body[i.name]=i.value});
+    fetch('/api/genset/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(res){
+      if(!res.ok){toast(res.error||'Save failed');return;} state.data.profile=res.profile; toast('Saved ✓');
+      if(kind==='id'){renderIdentity(res.profile);$('idForm').className='hidden';$('idView').classList.remove('hidden');}
+      if(kind==='pur'){renderPurchase(res.profile);$('purForm').className='hidden';$('purView').classList.remove('hidden');}
+      if(kind==='notes'){renderNotes(res.profile);$('notesForm').className='hidden';$('notesView').classList.remove('hidden');}
+    });
+  }
+
+  function renderNotes(p){ $('notesView').innerHTML=p.notes?esc(p.notes):'<span class="faint" style="font-style:italic">No notes yet.</span>'; }
+
+  // ---- service history (live log + manual) ----
+  function flt(c){c=c||{};function d(on,t){return '<span class="f-dot'+(on?' y':'')+'">'+t+'</span>'}return '<span class="flt">'+d(c.oil,'O')+d(c.oilFilter,'OF')+d(c.fuelFilter,'FF')+d(c.airFilter,'AF')+'</span>'}
+  function renderServices(d){
+    var rows=[];
+    (d.liveServices||[]).forEach(function(x){rows.push({date:x.date,hours:x.hours,by:x.by,checks:x.checks,src:'log'})});
+    (d.profile&&d.profile.services||[]).forEach(function(x){rows.push({date:x.date,hours:x.hours,by:x.by,work:x.work,id:x.id,src:'man'})});
+    rows.sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''))});
+    if(!rows.length){$('svcList').innerHTML='<div class="empty-note">No services recorded yet.</div>';return;}
+    $('svcList').innerHTML='<table class="tbl"><thead><tr><th>Date</th><th>Hours</th><th>By</th><th>Filters / work</th><th></th></tr></thead><tbody>'+
+      rows.map(function(r){return '<tr><td>'+fmtD(r.date)+'</td><td>'+(r.hours!=null?Number(r.hours).toLocaleString():'—')+'</td><td>'+esc(r.by||'—')+'</td>'+
+        '<td>'+(r.src==='log'?flt(r.checks):esc(r.work||'—'))+' <span class="tag '+(r.src==='log'?'src':'man')+'">'+(r.src==='log'?'logged':'manual')+'</span></td>'+
+        '<td class="noprint">'+(r.src==='man'?'<button class="delx" data-del="services:'+esc(r.id)+'">✕</button>':'')+'</td></tr>'}).join('')+'</tbody></table>';
+  }
+  // ---- breakdown history (live + manual) ----
+  function renderBreakdowns(d){
+    var rows=[];
+    (d.liveBreakdowns||[]).forEach(function(x){rows.push({date:x.date,issue:x.issue,cause:x.cause,status:x.status,id:x.id,src:'log'})});
+    (d.profile&&d.profile.breakdowns||[]).forEach(function(x){rows.push({date:x.date,issue:x.issue,cause:x.cause,fix:x.fix,downtime:x.downtime,id:x.id,src:'man'})});
+    rows.sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''))});
+    if(!rows.length){$('bdList').innerHTML='<div class="empty-note">No breakdowns recorded. 👍</div>';return;}
+    $('bdList').innerHTML='<table class="tbl"><thead><tr><th>Date</th><th>Problem</th><th>Cause / fix</th><th>Status</th><th></th></tr></thead><tbody>'+
+      rows.map(function(r){var ok=(r.src==='man')||r.status==='Resolved';
+        return '<tr><td>'+fmtD(r.date)+'</td><td>'+esc(r.issue||'—')+'</td><td>'+esc([r.cause,r.fix].filter(Boolean).join(' → ')||'—')+(r.downtime?' <span class="faint">('+esc(r.downtime)+')</span>':'')+'</td>'+
+        '<td><span class="tag '+(ok?'ok':'op')+'">'+(r.src==='man'?'past':(r.status||'—'))+'</span></td>'+
+        '<td class="noprint">'+(r.src==='man'?'<button class="delx" data-del="breakdowns:'+esc(r.id)+'">✕</button>':'')+'</td></tr>'}).join('')+'</tbody></table>';
+  }
+  function renderPurchases(p){
+    var rows=(p.purchases||[]).slice().sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''))});
+    if(!rows.length){$('purchList').innerHTML='<div class="empty-note">No purchases recorded yet.</div>';return;}
+    $('purchList').innerHTML='<table class="tbl"><thead><tr><th>Date</th><th>Item</th><th>Supplier</th><th>Cost</th><th>Invoice</th><th></th></tr></thead><tbody>'+
+      rows.map(function(r){return '<tr><td>'+fmtD(r.date)+'</td><td>'+esc(r.item||'—')+'</td><td>'+esc(r.supplier||'—')+'</td><td>'+(r.cost!=null?'AED '+Number(r.cost).toLocaleString():'—')+'</td><td>'+esc(r.invoiceNo||'—')+'</td>'+
+      '<td class="noprint"><button class="delx" data-del="purchases:'+esc(r.id)+'">✕</button></td></tr>'}).join('')+'</tbody></table>';
+  }
+
+  // ---- add-record forms ----
+  var ADD={
+    services:{el:'svcAdd',title:'Add a past service',fields:[['date','Date','date'],['hours','Hours'],['by','Done by'],['cost','Cost (AED)'],['work','Work done / filters','area']]},
+    breakdowns:{el:'bdAdd',title:'Add a past breakdown',fields:[['date','Date','date'],['issue','Problem'],['cause','Cause'],['fix','Fix / action'],['downtime','Downtime'],['cost','Cost (AED)'],['by','Attended by']]},
+    purchases:{el:'purchAdd',title:'Add a purchase / major part',fields:[['date','Date','date'],['item','Item'],['supplier','Supplier'],['cost','Cost (AED)'],['invoiceNo','Invoice / LPO no.']]}
+  };
+  function openAdd(list){
+    var c=ADD[list],el=$(c.el); if(!el.classList.contains('hidden')){el.classList.add('hidden');el.innerHTML='';return;}
+    el.classList.remove('hidden');
+    el.innerHTML='<div class="form">'+c.fields.map(function(f){var t=f[2]||'text';
+      return '<div class="f'+(f[2]==='area'?' full':'')+'"><label>'+esc(f[1])+'</label>'+(f[2]==='area'?'<textarea name="'+f[0]+'"></textarea>':'<input type="'+t+'" name="'+f[0]+'">')+'</div>';
+    }).join('')+'</div><div class="formact"><button class="btn ghost sm" data-addcancel="'+list+'">Cancel</button><button class="btn gold sm" data-addsave="'+list+'">Add record</button></div>';
+  }
+  function saveAdd(list){
+    var el=$(ADD[list].el),rec={}; el.querySelectorAll('input,textarea').forEach(function(i){rec[i.name]=i.value});
+    fetch('/api/genset/add',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dg:state.dg,list:list,rec:rec})}).then(function(r){return r.json()}).then(function(res){
+      if(!res.ok){toast(res.error||'Failed');return;} toast('Added ✓'); el.classList.add('hidden');el.innerHTML=''; load(state.dg);
+    });
+  }
+  function delRec(list,id){ if(!confirm('Delete this record?'))return;
+    fetch('/api/genset/remove',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dg:state.dg,list:list,id:id})}).then(function(r){return r.json()}).then(function(){toast('Deleted');load(state.dg)});
+  }
+
+  // ---- events ----
+  $('loadBtn').addEventListener('click',function(){load($('dgInput').value)});
+  $('dgInput').addEventListener('keydown',function(e){if(e.key==='Enter')load(this.value)});
+  document.addEventListener('click',function(e){
+    var t=e.target.closest('[data-edit],[data-add],[data-save],[data-cancel],[data-addsave],[data-addcancel],[data-del]'); if(!t)return;
+    if(t.dataset.edit)openEdit(t.dataset.edit);
+    else if(t.dataset.save)saveEdit(t.dataset.save);
+    else if(t.dataset.cancel){var k=t.dataset.cancel;(k==='id'?$('idForm'):k==='pur'?$('purForm'):$('notesForm')).className='hidden';(k==='id'?$('idView'):k==='pur'?$('purView'):$('notesView')).classList.remove('hidden');}
+    else if(t.dataset.add)openAdd(t.dataset.add);
+    else if(t.dataset.addsave)saveAdd(t.dataset.addsave);
+    else if(t.dataset.addcancel){$(ADD[t.dataset.addcancel].el).classList.add('hidden');}
+    else if(t.dataset.del){var parts=t.dataset.del.split(':');delRec(parts[0],parts[1]);}
+  });
+  $('backupBtn').addEventListener('click',function(){
+    var b=this,o=b.textContent;b.textContent='Preparing…';
+    fetch('/api/genset/backup',{cache:'no-store'}).then(function(r){return r.blob()}).then(function(blob){
+      var cd='deluxe-generator-profiles-'+new Date().toISOString().slice(0,10)+'.json';
+      var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=cd;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},2000);
+      b.textContent='✓ Saved';setTimeout(function(){b.textContent=o},2000);
+    }).catch(function(){b.textContent='Failed';setTimeout(function(){b.textContent=o},2000)});
+  });
+  function doPrint(){window.print()}
+  $('printBtn').addEventListener('click',doPrint); $('printBtn2').addEventListener('click',doPrint);
+  $('otherBtn').addEventListener('click',function(){$('profile').classList.add('hidden');$('dgInput').value='';$('dgInput').focus();history.replaceState(null,'','/genset');window.scrollTo(0,0)});
+
+  if(q.get('dg')) load(q.get('dg'));
+</script>
+</body>
+</html>
