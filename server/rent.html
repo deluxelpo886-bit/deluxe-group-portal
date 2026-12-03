@@ -4,8 +4,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Deluxe Generators for Rent — Abu Dhabi</title>
-<meta name="description" content="Diesel generators for rent in Abu Dhabi — 20 to 800+ kVA. Delivery, installation, full service and 24/7 support. Deluxe Heavy Equipment Rental & Deluxe Energy Solutions.">
+<title>Deluxe Heavy Equipment Rental & Energy Solutions — Abu Dhabi</title>
+<meta name="description" content="Diesel generator rental, power solutions, repair, annual maintenance contracts (AMC) and 24/7 breakdown & recovery in Abu Dhabi & Al Ain — 20 to 800+ kVA. Deluxe Heavy Equipment Rental & Deluxe Energy Solutions.">
 <link rel="manifest" href="/manifest-rent.json">
 <meta name="theme-color" content="#0e1216">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -60,8 +60,33 @@
   .installbar{display:none;position:sticky;bottom:0;background:var(--amber);color:#231500;padding:12px 18px;align-items:center;gap:12px;z-index:30;}
   .installbar b{font-size:14px;}
   .installbar button{margin-left:auto;background:#231500;color:#ffd890;border:none;border-radius:9px;padding:9px 15px;font-weight:800;font-family:var(--sans);cursor:pointer;}
+  /* top nav links (desktop) */
+  .navlinks{display:flex;gap:22px;align-items:center;margin-left:auto;}
+  .navlinks a{color:var(--muted);font-size:13.5px;font-weight:700;letter-spacing:.3px;}
+  .navlinks a:hover{color:var(--ink);}
+  .navlinks .btn{color:#231500;}
+  .top .inst{display:none;}
+  /* services */
+  .services{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  .svc{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;position:relative;overflow:hidden;transition:transform .14s ease,border-color .14s ease,box-shadow .16s ease;}
+  .svc::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--amber);}
+  .svc:hover{transform:translateY(-3px);border-color:rgba(232,161,58,.45);box-shadow:0 18px 36px -20px rgba(0,0,0,.7);}
+  .svc .i{font-size:30px;}
+  .svc h3{font-size:16.5px;margin:10px 0 6px;}
+  .svc p{color:var(--muted);font-size:13.5px;line-height:1.55;}
+  .svc .tags{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;}
+  .svc .tags span{font-size:11px;font-weight:700;color:#f2d8a6;background:rgba(232,161,58,.12);border:1px solid rgba(232,161,58,.25);border-radius:20px;padding:3px 9px;}
+  /* trust stats strip */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+  .stbox{background:linear-gradient(160deg,#141c26,#10161e);border:1px solid var(--line);border-radius:16px;padding:18px 10px;text-align:center;}
+  .stbox .n{font-size:30px;font-weight:900;color:var(--amber);line-height:1;}
+  .stbox .l{font-size:12px;color:var(--muted);margin-top:6px;font-weight:600;}
+  .about{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;text-align:center;}
+  .about p{color:var(--muted);font-size:15px;max-width:720px;margin:8px auto 0;line-height:1.6;}
+  @media(max-width:860px){ .services{grid-template-columns:1fr 1fr;} .stats{grid-template-columns:1fr 1fr;} }
   @media(max-width:640px){
     .hero h1{font-size:31px;} .kva{grid-template-columns:1fr 1fr;} .feats{grid-template-columns:1fr;} .form .grid{grid-template-columns:1fr;}
+    .services{grid-template-columns:1fr;} .navlinks{display:none;} .top .inst{display:block;}
   }
 </style>
   <link rel="stylesheet" href="/portal-polish.css?v=3">
@@ -70,23 +95,43 @@
   <div class="top">
     <div class="logo"><img src="/logo-emblem.png?v=7" alt="Deluxe"></div>
     <div class="nm">DELUXE HEAVY EQUIPMENT RENTAL<small>DELUXE ENERGY SOLUTIONS · ABU DHABI</small></div>
+    <nav class="navlinks">
+      <a href="#services">Services</a>
+      <a href="#sizes">Generators</a>
+      <a href="#about">About</a>
+      <a href="#enquiry">Contact</a>
+      <a class="btn sm" href="#enquiry">Get a quote</a>
+    </nav>
     <div class="inst"><a class="btn ghost sm" href="#enquiry">Get a quote</a></div>
   </div>
 
   <section class="hero">
     <div class="stripe"></div>
     <div class="wrap">
-      <div class="k">DIESEL GENERATORS</div>
-      <h1>For Rent in Abu Dhabi</h1>
-      <p>Reliable diesel generators from 20 to 800+ kVA — delivered, installed and serviced. Short or long term. Ready now.</p>
+      <div class="k">POWER SOLUTIONS · ABU DHABI &amp; AL AIN</div>
+      <h1>Generator Power — Rent, Repair &amp; Maintain</h1>
+      <p>Diesel generators from 20 to 800+ kVA — rental, installation, servicing, annual maintenance contracts and 24/7 breakdown &amp; recovery. One team for all your power needs.</p>
       <div class="cta">
-        <a class="btn" href="#enquiry">Request a Generator</a>
+        <a class="btn" href="#enquiry">Request a Quote</a>
         <a class="btn wa" id="waBtn" href="https://wa.me/971549985441" target="_blank" rel="noopener">💬 WhatsApp Us</a>
       </div>
     </div>
   </section>
 
-  <section class="sec wrap">
+  <section class="sec wrap" id="services">
+    <h2>Our Services</h2>
+    <div class="lead">Complete diesel-generator power solutions, under one roof</div>
+    <div class="services">
+      <div class="svc"><div class="i">🔌</div><h3>Generator Rental</h3><p>Short or long-term hire from 20 to 800+ kVA — delivered, positioned and commissioned on your site.</p><div class="tags"><span>Delivery</span><span>Install</span><span>Short &amp; long term</span></div></div>
+      <div class="svc"><div class="i">🛠️</div><h3>Power Solution &amp; Repair</h3><p>Our repair division overhauls and fixes generators — engine, alternator, AVR, control panel and wiring — for customers and our own fleet.</p><div class="tags"><span>Overhaul</span><span>Electrical</span><span>Mechanical</span></div></div>
+      <div class="svc"><div class="i">📑</div><h3>AMC — Maintenance Contracts</h3><p>Annual Maintenance Contracts with scheduled servicing and priority breakdown cover, priced to your kVA. Keep your genset reliable year-round.</p><div class="tags"><span>Scheduled service</span><span>Priority cover</span></div></div>
+      <div class="svc"><div class="i">⏱️</div><h3>24/7 Breakdown Response</h3><p>Day or night breakdown response across Abu Dhabi &amp; Al Ain, with the right parts carried for a first-visit fix wherever we can.</p><div class="tags"><span>Day &amp; night</span><span>Fast response</span></div></div>
+      <div class="svc"><div class="i">🚛</div><h3>Transport &amp; Recovery</h3><p>Pick-up, delivery and recovery of generators and equipment — safely moved and re-commissioned on site.</p><div class="tags"><span>Pick-up</span><span>Recovery</span></div></div>
+      <div class="svc"><div class="i">🧩</div><h3>Spares &amp; Consumables</h3><p>Genuine filters, oil, AVRs, batteries and spare parts for most generator makes — supplied with every service.</p><div class="tags"><span>Filters &amp; oil</span><span>Genuine parts</span></div></div>
+    </div>
+  </section>
+
+  <section class="sec wrap" id="sizes">
     <h2>Available Now</h2>
     <div class="lead">Popular sizes ready to deliver</div>
     <div class="kva">
@@ -107,14 +152,39 @@
     </div>
   </section>
 
+  <section class="sec wrap" id="about">
+    <h2>Why Deluxe</h2>
+    <div class="lead">A trusted power partner for sites across Abu Dhabi &amp; Al Ain</div>
+    <div class="stats" style="margin-bottom:18px;">
+      <div class="stbox"><div class="n">130+</div><div class="l">Generators in fleet</div></div>
+      <div class="stbox"><div class="n">20–800<span style="font-size:14px;">+</span></div><div class="l">kVA range</div></div>
+      <div class="stbox"><div class="n">24/7</div><div class="l">Breakdown cover</div></div>
+      <div class="stbox"><div class="n">2</div><div class="l">Emirates covered</div></div>
+    </div>
+    <div class="about">
+      <p>Deluxe Heavy Equipment Rental L.L.C and Deluxe Energy Solutions L.L.C provide diesel-generator power across Abu Dhabi and Al Ain — rental, installation, servicing, repair, annual maintenance contracts and round-the-clock breakdown support. From a single villa genset to large project power, our own fleet, technicians and transport mean one accountable team from delivery to recovery.</p>
+    </div>
+  </section>
+
   <section class="sec wrap" id="enquiry">
-    <h2>Request a Generator</h2>
+    <h2>Request a Quote</h2>
     <div class="lead">Tell us what you need — we'll call you back fast.</div>
     <div class="form">
       <div class="grid">
         <div><label>Your name</label><input id="f_name" placeholder="Name" autocomplete="name"></div>
         <div><label>Phone / WhatsApp</label><input id="f_phone" placeholder="05x xxx xxxx" autocomplete="tel" inputmode="tel"></div>
-        <div><label>Company (optional)</label><input id="f_company" placeholder="Company"></div>
+        <div><label>What do you need?</label>
+          <select id="f_service">
+            <option value="">Choose a service</option>
+            <option>Generator rental</option>
+            <option>Repair / overhaul</option>
+            <option>Maintenance contract (AMC)</option>
+            <option>Breakdown — urgent</option>
+            <option>Transport / recovery</option>
+            <option>Spares / parts</option>
+            <option>Not sure — advise me</option>
+          </select>
+        </div>
         <div><label>Size needed</label>
           <select id="f_kva">
             <option value="">Not sure — advise me</option>
@@ -122,6 +192,7 @@
             <option>400–630 kVA</option><option>800 kVA +</option>
           </select>
         </div>
+        <div><label>Company (optional)</label><input id="f_company" placeholder="Company"></div>
         <div class="full"><label>Details (site, duration, load)</label><textarea id="f_msg" rows="3" placeholder="e.g. 200 kVA for a villa project in Mussafah, 2 months"></textarea></div>
       </div>
       <button class="btn full" id="sendBtn" style="width:100%;margin-top:12px;">Send Request</button>
@@ -157,8 +228,11 @@
     if(!name && !phone){ m.className='msg err'; m.textContent='Please enter your name or phone.'; return; }
     $('sendBtn').disabled=true; $('sendBtn').textContent='Sending…';
     try{
+      var svc=$('f_service').value;
+      var details=$('f_msg').value.trim();
       var r=await fetch('/api/enquiry',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-        name:name, phone:phone, company:$('f_company').value.trim(), kva:$('f_kva').value, message:$('f_msg').value.trim()
+        name:name, phone:phone, company:$('f_company').value.trim(), kva:$('f_kva').value, service:svc,
+        message:(svc?('['+svc+'] '):'')+details
       })});
       var d=await r.json();
       if(!r.ok){ m.className='msg err'; m.textContent=d.error||'Could not send. Please call us.'; $('sendBtn').disabled=false; $('sendBtn').textContent='Send Request'; return; }

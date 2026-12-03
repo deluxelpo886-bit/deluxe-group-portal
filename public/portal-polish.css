@@ -112,3 +112,46 @@
 @media (prefers-reduced-motion: reduce) {
   .card:active, .tile:active, .kpi:active, .panel:hover { transform: none !important; }
 }
+
+/* ============================================================
+   DESKTOP / WEB LAYER v4 — make the portal feel designed for a
+   computer screen, not just a phone held up to a wide monitor.
+   Additive and print-safe: it centers content, keeps text readable,
+   turns the mobile bottom tab-bar into a tidy floating dock, and
+   lets grids breathe — without overriding any page's own width.
+   ============================================================ */
+@media screen and (min-width: 1024px) {
+  /* Readable measure: stop intro/help text running the full width */
+  p.sub, .sub p, .lede, .intro p, .help-text { max-width: 80ch; }
+
+  /* Always center the main content column (some pages forget margin:auto) */
+  .wrap, .container, main { margin-left: auto; margin-right: auto; }
+
+  /* Mobile bottom tab-bar -> centered floating dock on desktop.
+     (On phones it stays a full-width bar; this only applies ≥1024px.) */
+  .apptabbar:not([style*="display:none"]):not([style*="display: none"]) {
+    left: 50% !important; right: auto !important;
+    transform: translateX(-50%);
+    width: -moz-max-content !important; width: max-content !important;
+    max-width: calc(100vw - 32px);
+    bottom: 16px !important;
+    padding: 6px 8px !important;
+    gap: 4px;
+    border-radius: 20px !important;
+    border: 1px solid rgba(255,255,255,.10) !important;
+    box-shadow: 0 20px 46px -18px rgba(0,0,0,.72) !important;
+    -webkit-backdrop-filter: saturate(1.3) blur(14px);
+    backdrop-filter: saturate(1.3) blur(14px);
+  }
+  .apptabbar a { min-width: 94px; border-radius: 13px; padding-top: 8px; padding-bottom: 8px; }
+  .apptabbar a:hover { background: rgba(255,255,255,.07); }
+
+  /* Give the main action buttons a real pointer */
+  .btn { cursor: pointer; }
+}
+
+/* Ultra-wide screens: let opted-in dashboards use more room, and keep
+   everything else from drifting to one side. */
+@media screen and (min-width: 1500px) {
+  .wrap.wide, .container.wide, body.wide { max-width: 1340px; }
+}
