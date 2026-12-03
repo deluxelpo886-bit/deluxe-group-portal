@@ -4,6 +4,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="/manifest-portal.json">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=7">
+<meta name="theme-color" content="#0a0e13">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Deluxe Ops">
 <title>Service Plan — by Area</title>
 <style>
   :root{ --navy:#17304f; --gold:#b8860b; --red:#8a1c1c; --ink:#1c2733; --mut:#5b6b7b; --line:#e3e9ef; }
@@ -44,6 +51,8 @@
   }
 </style>
   <link rel="stylesheet" href="/portal-polish.css?v=3">
+
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("/portal-sw.js").catch(function(){});});}</script>
 </head>
 <body>
   <div class="bar">

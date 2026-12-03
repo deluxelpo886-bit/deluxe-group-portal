@@ -1,6 +1,13 @@
 <!doctype html><html lang="en"><head>
 <!-- Deluxe Fleet & Operations Portal — © 2026 Deluxe Heavy Equipment Rental L.L.C & Deluxe Energy Solutions L.L.C. All rights reserved. Proprietary & confidential. -->
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="manifest" href="/manifest-portal.json">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=7">
+<meta name="theme-color" content="#0a0e13">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Deluxe Ops">
 <title>Deluxe Live Map</title>
 <link rel="stylesheet" href="/vendor/leaflet.css"/>
 <script src="/vendor/leaflet.js"></script>
@@ -20,6 +27,8 @@ body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#0c14
 .gm{display:inline-block;margin-top:7px;background:#0b3d6e;color:#fff !important;text-decoration:none;padding:6px 10px;border-radius:6px;font-weight:700;font-size:12px}
 .truck{font-size:20px;line-height:20px;text-align:center;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
 </style>  <link rel="stylesheet" href="/portal-polish.css?v=3">
+
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("/portal-sw.js").catch(function(){});});}</script>
 </head><body>
 <div id="bar"><a href="/menu" style="text-decoration:none;color:#e8a13a;font-size:18px;padding:2px 4px">ð </a><b>Deluxe Live Map</b><span class="c" id="cnt"></span>
 <input id="find" placeholder="DG number e.g. 844" inputmode="numeric"><button id="go">Find</button><a href="/fleet" style="text-decoration:none;background:#1b2a3a;border:1px solid #2c3e52;color:#e8ecef;padding:8px 10px;border-radius:8px;font-size:12px">⚙ Tools</a></div>

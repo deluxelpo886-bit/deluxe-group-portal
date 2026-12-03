@@ -5,6 +5,12 @@
 <meta charset="UTF-8">
 <title>Vehicle Tracking</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/manifest-portal.json">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Deluxe Ops">
 <meta name="theme-color" content="#0a0e13">
 <style>
   :root{
@@ -70,6 +76,8 @@
     display:grid;place-items:center;font-size:12px;font-weight:800;}
 </style>
   <link rel="stylesheet" href="/portal-polish.css?v=3">
+
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("/portal-sw.js").catch(function(){});});}</script>
 </head>
 <body>
 <div class="wrap">
