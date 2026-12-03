@@ -2193,10 +2193,14 @@ app.get('/api/genset', fleetProtect, (req, res) => {
     id: b.id, date: (b.reportedAt || b.createdAt || '').slice(0, 10), issue: b.symptom || b.notes || '', category: b.category || '',
     cause: b.cause || '', status: b.status, priority: b.priority, resolvedAt: b.resolvedAt, source: 'log',
   }));
+  const repairJobs = repairdiv.forDg(dg).map((j) => ({
+    jobNo: j.jobNo, date: j.dateIn, fault: j.fault, workDone: j.workDone, status: j.status, total: j.total, technician: j.technician,
+  }));
   const stats = {
     totalServices: liveServices.length + (profile.services || []).length,
     totalBreakdowns: liveBreakdowns.length + (profile.breakdowns || []).length,
     openBreakdowns: liveBreakdowns.filter((b) => b.status !== 'Resolved').length,
+    totalRepairs: repairJobs.length,
     currentHours: svc.currentHours != null ? svc.currentHours : (svc.hours != null ? svc.hours : null),
     lastServiceDate: svc.date || null,
     nextService: svc.nextService != null ? svc.nextService : null,
@@ -2205,7 +2209,7 @@ app.get('/api/genset', fleetProtect, (req, res) => {
   res.json({
     dg,
     header: { kva: dir.kva || profile.kva || '', brand: dir.brand || profile.make || '', company: dir.company || '', status: dir.status || '', customer: dir.customer || '', location: dir.location || '' },
-    profile, liveServices, liveBreakdowns, stats,
+    profile, liveServices, liveBreakdowns, repairJobs, stats,
   });
 });
 app.post('/api/genset/save', fleetProtect, (req, res) => {
