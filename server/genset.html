@@ -221,6 +221,13 @@
     <div class="faint noprint" style="font-size:12px;margin-top:10px"><b>Report breakdown now</b> sends it straight to the live <a href="/breakdowns" style="color:var(--blue)">Breakdown Log</a> (office is alerted); <b>Add past</b> is only for old breakdowns already fixed. Both show here automatically.</div>
   </div>
 
+  <!-- repair division jobs -->
+  <div class="panel">
+    <div class="sh"><h2><span class="ic">🛠️</span>Repair Jobs</h2><a class="btn ghost sm noprint" href="/repair-division" style="text-decoration:none">Open Repair Division ›</a></div>
+    <div class="accent"></div>
+    <div id="repairList"></div>
+  </div>
+
   <!-- purchase/parts history -->
   <div class="panel">
     <div class="sh"><h2><span class="ic">📦</span>Purchases &amp; Major Parts</h2><button class="btn ghost sm noprint" data-add="purchases">＋ Add purchase</button></div>
@@ -313,7 +320,7 @@
     $('sLast').style.fontSize='15px';
     $('sDue').textContent=(s.nextService!=null?Number(s.nextService).toLocaleString()+'h':(s.nextServiceDate?fmtD(s.nextServiceDate):'—'));
     $('sDue').style.fontSize='15px';
-    renderIdentity(p); renderPurchase(p); renderServices(d); renderBreakdowns(d); renderPurchases(p); renderNotes(p);
+    renderIdentity(p); renderPurchase(p); renderServices(d); renderBreakdowns(d); renderRepairs(d); renderPurchases(p); renderNotes(p);
   }
 
   var ID_FIELDS=[['make','Make'],['model','Model'],['kva','kVA'],['yearMake','Year of make'],['serialNo','Serial no.'],['engineMake','Engine make'],['engineModel','Engine model'],['engineSerial','Engine serial'],['altMake','Alternator make'],['altModel','Alternator model'],['altSerial','Alternator serial'],['controller','Controller'],['chassisNo','Chassis / VIN']];
@@ -376,6 +383,15 @@
         return '<tr><td>'+fmtD(r.date)+'</td><td>'+esc(r.issue||'—')+'</td><td>'+esc([r.cause,r.fix].filter(Boolean).join(' → ')||'—')+(r.downtime?' <span class="faint">('+esc(r.downtime)+')</span>':'')+'</td>'+
         '<td><span class="tag '+(ok?'ok':'op')+'">'+(r.src==='man'?'past':(r.status||'—'))+'</span></td>'+
         '<td class="noprint">'+(r.src==='man'?'<button class="delx" data-del="breakdowns:'+esc(r.id)+'">✕</button>':'')+'</td></tr>'}).join('')+'</tbody></table>';
+  }
+  function renderRepairs(d){
+    var rows=(d.repairJobs||[]).slice().sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''))});
+    if(!rows.length){$('repairList').innerHTML='<div class="empty-note">No repair-division jobs for this unit.</div>';return;}
+    $('repairList').innerHTML='<table class="tbl"><thead><tr><th>Job</th><th>Date</th><th>Fault / work</th><th>Status</th><th>Cost</th></tr></thead><tbody>'+
+      rows.map(function(r){var ok=r.status==='Delivered'||r.status==='Ready';
+        return '<tr><td><b>'+esc(r.jobNo)+'</b></td><td>'+fmtD(r.date)+'</td><td>'+esc(r.fault||r.workDone||'—')+'</td>'+
+        '<td><span class="tag '+(ok?'ok':'op')+'">'+esc(r.status||'—')+'</span></td>'+
+        '<td class="k">'+(r.total?'AED '+Number(r.total).toLocaleString():'—')+'</td></tr>';}).join('')+'</tbody></table>';
   }
   function renderPurchases(p){
     var rows=(p.purchases||[]).slice().sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''))});
