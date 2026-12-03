@@ -75,6 +75,9 @@ function add(rec) {
   const it = {
     id: 'BD' + Date.now().toString(36) + Math.floor(Math.random() * 1000),
     dg,
+    // Generator serial number - captured for EVERY breakdown so the exact unit
+    // is identified beyond doubt (two units can share a DG sticker after a swap).
+    serial: String((rec && rec.serial) || '').trim().toUpperCase(),
     // How urgent: Critical (down, on-hire customer) / High / Normal.
     priority: normPriority(rec && rec.priority) || 'Normal',
     location: String((rec && rec.location) || '').trim(),
@@ -92,9 +95,15 @@ function add(rec) {
     nextService: String((rec && rec.nextService) || '').trim(),
     reportedBy: String((rec && rec.reportedBy) || '').trim(),
     reportedAt: (rec && rec.reportedAt) ? new Date(rec.reportedAt).toISOString() : new Date().toISOString(),
+    // Parts the office/technician expects to need BEFORE attending, so the team
+    // carries the right spares on the first trip (saves a second long drive).
+    partsNeeded: String((rec && rec.partsNeeded) || '').trim(),
     // Optional photo of the fault / machine, resized to a small JPEG data URL on
     // the client. Rejected if not an image or unreasonably large.
     photo: (typeof (rec && rec.photo) === 'string' && rec.photo.slice(0, 11) === 'data:image/' && rec.photo.length < 3000000) ? rec.photo : null,
+    // The customer's control-panel ALARM photo (the fault/alarm screen they sent
+    // in) - kept with the record so the reported alarm is always on file.
+    alarmPhoto: (typeof (rec && rec.alarmPhoto) === 'string' && rec.alarmPhoto.slice(0, 11) === 'data:image/' && rec.alarmPhoto.length < 3000000) ? rec.alarmPhoto : null,
     status: 'Open',
     resolvedAt: null,
     // Timeline of status changes (customer tracker). First entry is "Open".
@@ -147,10 +156,13 @@ function reopen(id) {
 function update(id, fields) {
   const it = items.find((x) => x.id === id);
   if (!it) throw new Error('Breakdown not found');
-  ['location', 'truck', 'notes', 'reportedBy', 'symptom', 'category', 'cause', 'nextService'].forEach((k) => {
+  ['location', 'truck', 'notes', 'reportedBy', 'symptom', 'category', 'cause', 'nextService', 'partsNeeded'].forEach((k) => {
     if (fields && fields[k] != null) it[k] = String(fields[k]).trim();
   });
   if (fields && fields.dg) it.dg = String(fields.dg).trim().toUpperCase();
+  if (fields && fields.serial != null) it.serial = String(fields.serial).trim().toUpperCase();
+  // Allow attaching / replacing the customer alarm photo after the fact.
+  if (fields && typeof fields.alarmPhoto === 'string' && fields.alarmPhoto.slice(0, 11) === 'data:image/' && fields.alarmPhoto.length < 3000000) it.alarmPhoto = fields.alarmPhoto;
   // Priority change (Critical / High / Normal).
   if (fields && fields.priority != null) {
     const p = normPriority(fields.priority);
@@ -219,6 +231,7 @@ function getPublic(token) {
     .map((h) => ({ status: h.status, label: PUBLIC_STAGE[h.status] || h.status, at: h.at }));
   return {
     dg: it.dg,
+    serial: it.serial || '',
     location: it.location || '',
     status: it.status,
     statusLabel: PUBLIC_STAGE[it.status] || it.status,
@@ -312,7 +325,11 @@ function stats() {
     .map((k) => ({ category: k, count: cat[k] }))
     .sort((a, b) => b.count - a.count);
 
-  return { total: items.length, open: open.length, critical, resolved: resolved.length, thisMonth, avgHours, repeat, byCategory };
+  // How many logged breakdowns are still missing a serial number - so the
+  // office can chase a "perfect" serial on every record.
+  const missingSerial = items.filter((x) => !String(x.serial || '').trim()).length;
+
+  return { total: items.length, open: open.length, critical, resolved: resolved.length, thisMonth, avgHours, repeat, byCategory, missingSerial };
 }
 
 // One-time, versioned import of breakdowns reported to the office (e.g. by
@@ -340,10 +357,12 @@ function applySeed(records, version) {
       id: 'BD' + Date.now().toString(36) + Math.floor(Math.random() * 1000) + n,
       seedKey: sk,
       dg,
+      serial: String((r && r.serial) || '').trim().toUpperCase(),
       priority: normPriority(r && r.priority) || 'Normal',
       location: String((r && r.location) || '').trim(),
       truck: String((r && r.truck) || '').trim(),
       notes: String((r && r.notes) || '').trim(),
+      partsNeeded: String((r && r.partsNeeded) || '').trim(),
       symptom: String((r && r.symptom) || '').trim(),
       category: String((r && r.category) || '').trim(),
       cause: String((r && r.cause) || '').trim(),
