@@ -194,8 +194,23 @@
       <div class="field"><label>Reported by</label><input type="text" id="reportedBy" placeholder="e.g. TK" autocomplete="off"></div>
     </div>
     <div class="row">
-      <div class="field" style="flex:2;"><label>Problem / notes</label><input type="text" id="notes" placeholder="e.g. Not starting — battery / fuel issue"></div>
+      <div class="field"><label>Serial number <span style="color:#ff8a75;">*required</span></label><input type="text" id="serial" placeholder="unit nameplate serial — auto-fills if on record" autocomplete="off"></div>
+      <div class="field" style="flex:2;"><label>Parts likely needed — carry before attending</label><input type="text" id="partsNeeded" placeholder="e.g. AVR, fuel filter, 2× batteries, radiator hose"></div>
+    </div>
+    <div class="row">
+      <div class="field" style="flex:2;"><label>Why it broke down — problem / notes</label><input type="text" id="notes" placeholder="e.g. Not starting — battery / fuel issue"></div>
       <div class="field"><label>When reported</label><input type="datetime-local" id="reportedAt"></div>
+    </div>
+    <div class="field" style="margin-top:2px;">
+      <label>Customer alarm photo — the panel / fault screen they sent</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <input type="file" accept="image/*" capture="environment" id="alarmCam" style="display:none;">
+        <label for="alarmCam" class="btn sec" style="cursor:pointer;display:inline-block;">📷 Attach alarm photo</label>
+        <span class="muted" id="alarmName" style="font-size:12.5px;">No alarm photo yet</span>
+        <button type="button" class="btn sec" id="alarmClear" style="display:none;padding:7px 12px;">Remove</button>
+      </div>
+      <img id="alarmThumb" alt="customer alarm" style="display:none;max-width:170px;max-height:130px;border-radius:8px;border:1px solid var(--line);margin-top:8px;">
+      <div class="muted" style="font-size:11.5px;margin-top:5px;">Tip: the control-panel photo you read at the top is saved here automatically.</div>
     </div>
     <input type="hidden" id="symptom">
     <button class="btn" id="add">🚨 Log breakdown</button>
@@ -435,6 +450,7 @@
       +'<div class="stat'+(s.critical?' alert':'')+'"><div class="big"'+(s.critical?' style="color:#e0644a;"':'')+'>'+(s.critical||0)+'</div><div class="lbl">🔴 Critical</div></div>'
       +'<div class="stat"><div class="big">'+(s.avgHours!=null?s.avgHours+'h':'—')+'</div><div class="lbl">Avg fix time</div></div>'
       +'<div class="stat"><div class="big">'+(s.total||0)+'</div><div class="lbl">Total logged</div></div>'
+      +(s.missingSerial?('<div class="stat alert" style="grid-column:1/-1;background:#2a1614;border-color:#5a2a22;"><div class="lbl" style="color:#ff9a86;margin:0 0 3px;">⚠ '+s.missingSerial+' record'+(s.missingSerial!==1?'s':'')+' missing a serial number</div><div class="muted" style="font-size:12px;">Open each one and add the unit serial so every breakdown is traceable to the exact machine.</div></div>'):'')
       +((s.byCategory&&s.byCategory.length)?('<div class="stat" style="grid-column:1/-1;"><div class="lbl" style="margin:0 0 8px;">📊 Breakdowns by cause</div>'
          +s.byCategory.map(function(c){var col=(CATCOL[c.category]||'#8b95a1');return '<span class="chip" style="background:'+col+'22;color:'+col+';">'+esc(c.category)+' · '+c.count+'×</span>';}).join('')+'</div>'):'')
       +((s.repeat&&s.repeat.length)?('<div class="stat" style="grid-column:1/-1;"><div class="lbl" style="margin:0 0 8px;">⚠ Repeat-offender generators</div>'
@@ -496,13 +512,13 @@
       var clk = isActive ? openClock(it) : null;
       var timer = isActive ? ('<div style="font-size:11px;margin-top:3px;font-weight:700;color:'+(clk.over?'#e0644a':'#8b95a1')+';">'+(clk.over?'⏰ ':'⏱ ')+'open '+clk.txt+(clk.over?(' · over '+clk.target+'h target'):(' / '+clk.target+'h'))+'</div>') : '';
       return '<tr'+(isActive?'':' style="opacity:.7;"')+'>'
-        +'<td class="dg">'+esc(it.dg)+(it.location?'<div class="muted" style="font-size:12px;">'+esc(it.location)+'</div>':'')+'</td>'
+        +'<td class="dg">'+esc(it.dg)+(it.serial?'<div class="muted" style="font-size:11px;font-family:monospace;letter-spacing:.3px;">SN '+esc(it.serial)+'</div>':'<div style="font-size:10.5px;color:#ff8a75;font-weight:700;">⚠ no serial</div>')+(it.location?'<div class="muted" style="font-size:12px;">'+esc(it.location)+'</div>':'')+'</td>'
         +'<td><span class="badge b-'+esc(String(it.status).replace(/ /g,"-"))+'">'+esc(it.status)+'</span>'
           +(isActive?('<div style="font-size:11px;font-weight:700;color:'+pr.color+';margin-top:4px;">'+pr.label+(oh===true?' · 🔴 customer down':'')+'</div>'):'')
           +timer+'</td>'
         +'<td class="muted">'+fmt(it.reportedAt)+(it.reportedBy?'<br>by '+esc(it.reportedBy):'')+'</td>'
         +'<td class="muted">'+(it.truck?esc(it.truck):'—')+'</td>'
-        +'<td class="muted">'+(it.category?('<span class="badge" style="background:'+((CATCOL[it.category]||"#8b95a1"))+'22;color:'+((CATCOL[it.category]||"#8b95a1"))+';margin-bottom:4px;">'+esc(it.category)+'</span><br>'):'')+(it.notes?esc(it.notes):'—')+(it.cause?'<div style="font-size:11.5px;margin-top:3px;">✔ cause: '+esc(it.cause)+'</div>':'')+'</td>'
+        +'<td class="muted">'+(it.category?('<span class="badge" style="background:'+((CATCOL[it.category]||"#8b95a1"))+'22;color:'+((CATCOL[it.category]||"#8b95a1"))+';margin-bottom:4px;">'+esc(it.category)+'</span><br>'):'')+(it.notes?esc(it.notes):'—')+(it.cause?'<div style="font-size:11.5px;margin-top:3px;">✔ cause: '+esc(it.cause)+'</div>':'')+(it.partsNeeded?'<div style="font-size:11.5px;margin-top:3px;">🧩 parts: '+esc(it.partsNeeded)+'</div>':'')+(it.alarmPhoto?'<div style="margin-top:6px;"><img src="'+it.alarmPhoto+'" alt="customer alarm" title="Customer alarm photo" style="max-width:130px;max-height:100px;border-radius:6px;border:1px solid var(--line);"></div>':'')+'</td>'
         +'<td class="muted">'+(it.resolvedAt?(fmt(it.resolvedAt)+'<br><span style="color:var(--green)">'+since(it.reportedAt,it.resolvedAt)+'</span>'):'—')+'</td>'
         +'<td style="white-space:nowrap;">'+action+' <button class="x" data-rm="'+esc(it.id)+'" title="Delete">✕</button></td>'
         +'</tr>';
@@ -559,16 +575,36 @@
     }catch(e){ $('body').innerHTML='<tr><td colspan="7" class="muted" style="padding:14px;">Could not load.</td></tr>'; }
   }
 
+  // --- Customer alarm photo (saved with the record) -------------------------
+  var alarmPhotoData=null;
+  function setAlarmPhoto(dataUrl,name){
+    alarmPhotoData=dataUrl||null;
+    if(alarmPhotoData){ $('alarmThumb').src=alarmPhotoData; $('alarmThumb').style.display='block'; $('alarmName').textContent=(name||'alarm photo')+' ✓ attached'; $('alarmClear').style.display='inline-block'; }
+    else { $('alarmThumb').style.display='none'; $('alarmName').textContent='No alarm photo yet'; $('alarmClear').style.display='none'; }
+  }
+  $('alarmCam').addEventListener('change',function(){ var f=this.files&&this.files[0]; this.value=''; if(!f)return; resizeToBlob(f,1100,function(blob,dataUrl){ if(dataUrl) setAlarmPhoto(dataUrl,f.name); }); });
+  $('alarmClear').addEventListener('click',function(){ setAlarmPhoto(null); });
+
+  // --- Serial auto-fill from the generator profile -------------------------
+  $('dg').addEventListener('blur',function(){
+    var dg=$('dg').value.trim(); if(!dg||$('serial').value.trim()) return;
+    fetch('/api/genset?dg='+encodeURIComponent(dg),{headers:authHeaders()}).then(function(r){return r.ok?r.json():null;}).then(function(d){
+      var s=d&&d.profile&&d.profile.serialNo; if(s&&!$('serial').value.trim()){ $('serial').value=s; $('serial').style.borderColor='#5fce8f'; setTimeout(function(){$('serial').style.borderColor='';},1500); }
+    }).catch(function(){});
+  });
+
   $('add').addEventListener('click',async function(){
     $('err').textContent='';
-    if(!$('dg').value.trim()){ $('err').textContent='Generator (DG) number is required'; return; }
+    if(!$('dg').value.trim()){ $('err').textContent='Generator (DG) number is required'; $('dg').focus(); return; }
+    if(!$('serial').value.trim()){ $('err').textContent='Serial number is required — read it off the unit nameplate so every breakdown has the exact unit on record.'; $('serial').focus(); return; }
     $('add').disabled=true;
-    var body={dg:$('dg').value,priority:$('priority').value,location:$('location').value,truck:$('truck').value,reportedBy:$('reportedBy').value,notes:$('notes').value,category:$('category').value,symptom:$('symptom').value};
+    var body={dg:$('dg').value,serial:$('serial').value,priority:$('priority').value,location:$('location').value,truck:$('truck').value,reportedBy:$('reportedBy').value,notes:$('notes').value,partsNeeded:$('partsNeeded').value,category:$('category').value,symptom:$('symptom').value};
+    if(alarmPhotoData) body.alarmPhoto=alarmPhotoData;
     if($('reportedAt').value) body.reportedAt=new Date($('reportedAt').value).toISOString();
     var d=await post('/api/breakdowns/add',body);
     $('add').disabled=false;
     if(d && d.error){ $('err').textContent=d.error; return; }
-    if(d && d.ok){ $('dg').value=''; $('location').value=''; $('truck').value=''; $('notes').value=''; $('reportedAt').value=''; $('category').value=''; $('symptom').value=''; $('priority').value='Normal'; }
+    if(d && d.ok){ $('dg').value=''; $('serial').value=''; $('location').value=''; $('truck').value=''; $('notes').value=''; $('partsNeeded').value=''; $('reportedAt').value=''; $('category').value=''; $('symptom').value=''; $('priority').value='Normal'; setAlarmPhoto(null); }
   });
 
   // ---- Control-panel photo diagnosis (AI vision) ----
@@ -643,7 +679,7 @@
     $('diagStatus').style.display='block'; $('diagStatus').textContent='Reading the panel…';
     resizeToBlob(f,1400,function(blob,dataUrl){
       if(!blob){ $('diagStatus').textContent='Could not read that image. Try another photo.'; return; }
-      if(dataUrl){ $('diagPreview').src=dataUrl; $('diagPreviewWrap').style.display='block'; }
+      if(dataUrl){ $('diagPreview').src=dataUrl; $('diagPreviewWrap').style.display='block'; setAlarmPhoto(dataUrl, f.name||'panel photo'); }
       var qs=[]; if($('dg').value.trim()) qs.push('dg='+encodeURIComponent($('dg').value.trim())); if($('location').value.trim()) qs.push('location='+encodeURIComponent($('location').value.trim()));
       fetch('/api/breakdowns/diagnose'+(qs.length?('?'+qs.join('&')):''),{method:'POST',headers:{'Authorization':'Bearer '+TOKEN,'Content-Type':'image/jpeg'},body:blob})
         .then(function(r){ if(r.status===401){ showLogin(); throw new Error('auth'); } return r.json(); })
