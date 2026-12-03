@@ -80,7 +80,35 @@
   #overlay button{background:var(--amber);color:#1a1200;border:none;border-radius:9px;padding:12px;width:100%;font-weight:800;font-size:15px;cursor:pointer;}
   #lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:120;padding:14px;}
   #lightbox img{max-width:100%;max-height:100%;border-radius:10px;}
+
+  /* ===== PREMIUM FIELD-APP LAYER — depth, glow & tactile feedback ===== */
+  body{background:
+    radial-gradient(120% 48% at 100% -4%,rgba(232,161,58,.11),transparent 55%),
+    radial-gradient(120% 48% at 0% 102%,rgba(90,162,230,.10),transparent 55%),
+    var(--bg);min-height:100dvh;}
+  .sheet{box-shadow:0 22px 50px -26px rgba(0,0,0,.8);}
+  .head{position:relative;overflow:hidden;}
+  .head::after{content:"";position:absolute;right:-30px;top:-34px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 40% 40%,rgba(255,255,255,.14),transparent 65%);}
+  .tabs button{transition:color .14s ease,background .14s ease;}
+  .tabs button.on{background:rgba(232,161,58,.06);}
+  input,select,textarea{transition:border-color .14s ease,box-shadow .14s ease;}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(232,161,58,.16);}
+  .seg button,.capbtn{transition:transform .1s ease,border-color .14s ease,background .14s ease;}
+  .seg button:active,.capbtn:active{transform:scale(.98);}
+  .capbtn{box-shadow:0 8px 18px -14px rgba(0,0,0,.7);}
+  .capbtn.done{box-shadow:0 0 0 1px rgba(65,201,138,.25),0 8px 18px -14px rgba(65,201,138,.4);}
+  .gps .big{box-shadow:0 10px 22px -12px rgba(65,201,138,.5);transition:transform .1s ease,filter .14s ease;}
+  .gps .big:active{transform:translateY(1px) scale(.99);filter:brightness(1.06);}
+  .eidbox{box-shadow:0 10px 24px -18px rgba(232,161,58,.5);}
+  .submit{background:linear-gradient(180deg,#f4b14a,#e79a2a);box-shadow:0 12px 28px -12px rgba(232,161,58,.55);transition:transform .1s ease,filter .14s ease;}
+  .submit:active{transform:translateY(1px) scale(.99);filter:brightness(1.05);}
+  .card{box-shadow:0 12px 26px -20px rgba(0,0,0,.7);transition:transform .12s ease,border-color .14s ease;}
+  .card:hover{border-color:rgba(255,255,255,.16);}
+  #overlay button{background:linear-gradient(180deg,#f4b14a,#e79a2a);box-shadow:0 12px 28px -12px rgba(232,161,58,.55);transition:transform .1s ease,filter .14s ease;}
+  #overlay button:active{transform:translateY(1px) scale(.99);filter:brightness(1.05);}
+  #overlay .sheet,#overlay>div{box-shadow:0 28px 60px -24px rgba(0,0,0,.85);}
 </style>
+<link rel="stylesheet" href="/portal-polish.css?v=3">
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/portal-sw.js').catch(function(){});});}</script>
 </head>
 <body>

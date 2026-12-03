@@ -73,6 +73,42 @@
   .pinwrap{max-width:280px;margin:0 auto;}
   .pindots{display:flex;justify-content:center;gap:12px;margin:14px 0 20px;}
   .pindots i{width:16px;height:16px;border-radius:50%;background:var(--card2);border:1px solid var(--line);}
+
+  /* ===== PREMIUM FIELD-APP LAYER — depth, glow & tactile feedback ===== */
+  body{background:
+    radial-gradient(120% 50% at 100% -4%,rgba(245,158,11,.10),transparent 55%),
+    radial-gradient(120% 50% at 0% 102%,rgba(59,130,246,.12),transparent 55%),
+    var(--bg);min-height:100dvh;}
+  .bar{box-shadow:0 10px 26px -18px rgba(0,0,0,.9);border-bottom:1px solid rgba(255,255,255,.06);}
+  .job,.parts,.steps,.banner-info{box-shadow:0 14px 30px -22px rgba(0,0,0,.75);transition:transform .13s ease,box-shadow .16s ease,border-color .16s ease;}
+  .job{position:relative;overflow:hidden;}
+  .job::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line);}
+  .job.svc::before{background:linear-gradient(180deg,#4ade80,#16a34a);}
+  .job.bd::before{background:linear-gradient(180deg,#f87171,#b91c1c);}
+  .job.other::before{background:linear-gradient(180deg,#93c5fd,#2563eb);}
+  .job:active{transform:scale(.985);}
+  .job:hover{border-color:rgba(255,255,255,.18);}
+  .job .go2{background:linear-gradient(180deg,#243344,#1a2634);box-shadow:0 8px 18px -12px rgba(0,0,0,.7);}
+  .banner{box-shadow:0 16px 34px -20px rgba(0,0,0,.8);}
+  .act{box-shadow:0 10px 24px -14px rgba(0,0,0,.7);transition:transform .12s ease,filter .14s ease,box-shadow .16s ease;}
+  .act:active{transform:translateY(1px) scale(.98);filter:brightness(1.06);}
+  .act.map{background:linear-gradient(180deg,#4a90e8,#2f6fd0)!important;}
+  .act.call{background:linear-gradient(180deg,#1fbf62,#128a45)!important;}
+  .step{transition:transform .1s ease,background .14s ease;}
+  .step:active{transform:scale(.99);}
+  .step.next{box-shadow:0 0 0 1px rgba(245,158,11,.25),0 10px 24px -16px rgba(245,158,11,.5);}
+  .part:active{background:rgba(255,255,255,.04);}
+  /* technician picker -> premium avatar cards with chevron */
+  .who-pick button{position:relative;justify-content:flex-start;padding:16px 46px 16px 16px;text-align:left;
+    background:linear-gradient(160deg,var(--card2),var(--card));box-shadow:0 12px 26px -20px rgba(0,0,0,.8);transition:transform .12s ease,border-color .14s ease,box-shadow .16s ease;}
+  .who-pick button::after{content:"›";position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--amber);font-size:26px;font-weight:700;line-height:1;}
+  .who-pick button:hover{border-color:rgba(245,158,11,.5);}
+  .who-pick button:active{transform:scale(.985);}
+  .login .logoBig{box-shadow:0 14px 30px -14px rgba(0,0,0,.6);}
+  /* primary buttons (pin / save) get a gold gradient + glow where used */
+  .pinbtn,button.primary,.bigbtn{box-shadow:0 10px 24px -12px rgba(245,158,11,.5);}
+  input,select,textarea{transition:border-color .14s ease,box-shadow .14s ease;}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(245,158,11,.18);}
   .pindots i.on{background:var(--amber);border-color:var(--amber);}
   .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;}
   .pad button{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:18px;font-size:24px;font-weight:800;cursor:pointer;}
