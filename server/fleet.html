@@ -1039,7 +1039,7 @@ function rebuildMap(){
     const contactLine = (r.contact && String(r.contact).trim()) ? `<br><a href="tel:${String(r.contact).replace(/[^+0-9]/g,'')}" style="color:#4caf7d;text-decoration:none;">📞 ${r.contact}</a>` : '';
     const gateLine = r.gatePass ? `<br><b style="color:#e8a13a;">🎫 GATE PASS REQUIRED — arrange before visiting</b>` : '';
     const siteLine = (r._mates && r._mates.length) ? `<br><span style="color:#5b9bd5;">📌 Same site — ${r._mates.length+1} gensets here: <b>${r.dg}, ${r._mates.join(', ')}</b></span>` : '';
-    m.bindPopup(`<b>${r.dg}</b> — ${r.kva} KVA — ${r.brand||''} — <span style="color:${r.company==='Energy'?'#5b9bd5':'#e8a13a'};">${r.company}</span><br>${r.status}${r.customer&&r.customer!=='-'?' — '+r.customer:''}<br>${r.location}${contactLine}${gateLine}${siteLine}<br><small>next service ${r.next_service||'—'}</small>${hoursLine}${utilLine}${r.maps_link?`<br><a href="${r.maps_link}" target="_blank" style="color:#5b9bd5;">📍 Open exact location in Google Maps</a>`:''}${svcLine}${genShare}${contractBtn}${endBtn}`);
+    m.bindPopup(`<b>${r.dg}</b> — ${r.kva} KVA — ${r.brand||''} — <span style="color:${r.company==='Energy'?'#5b9bd5':'#e8a13a'};">${r.company}</span><br>${r.status}${r.customer&&r.customer!=='-'?' — '+r.customer:''}<br>${r.location}${contactLine}${gateLine}${siteLine}<br><small>next service ${r.next_service||'—'}</small>${hoursLine}${utilLine}${r.maps_link?`<br><a href="${r.maps_link}" target="_blank" style="color:#5b9bd5;">📍 Open exact location in Google Maps</a>`:''}${svcLine}${genShare}${contractBtn}${endBtn}<br><a class="dg-pop-hist" href="/genset?dg=${encodeURIComponent(r.dg)}">📖 Full history</a>`);
     var svcH = (svc && svc.hours!=null) ? svc.hours : (r.last_service_hours!=null ? r.last_service_hours : null);
     var labelTxt = (availOn && svcH!=null) ? (r.dg + ' · ' + svcH + 'h') : r.dg;
     m.bindTooltip(labelTxt, { permanent: true, direction: 'top', offset: [0,-13], className: 'dg-label' });
@@ -2221,7 +2221,18 @@ refreshAll();
   (function(){ var st=document.createElement('style'); st.textContent='.hide-map-labels .dg-label,.hide-map-labels .site-label{display:none !important;}'
     +'.leaflet-tooltip.veh-off{display:none !important;}'
     +'.site-label{background:#14181c;color:#e8a13a;border:1px solid #3a3320;border-radius:5px;padding:1px 6px;font-family:Inter,-apple-system,Segoe UI,sans-serif;font-size:11px;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.5);}'
-    +'.site-label:before{display:none;}'; document.head.appendChild(st); })();
+    +'.site-label:before{display:none;}'
+    // Premium dark popups for pins (replaces Leaflet's default white box)
+    +'.leaflet-popup-content-wrapper{background:linear-gradient(160deg,#1a222c,#131a23)!important;color:#dfe6ec!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:15px!important;box-shadow:0 22px 54px -22px rgba(0,0,0,.85)!important;}'
+    +'.leaflet-popup-content{color:#cbd5df!important;font-family:Inter,-apple-system,Segoe UI,sans-serif!important;font-size:13px!important;line-height:1.6!important;margin:14px 16px!important;}'
+    +'.leaflet-popup-content b{color:#fff!important;font-weight:800;}'
+    +'.leaflet-popup-content small{color:#93a1b0!important;}'
+    +'.leaflet-popup-content a{color:#7cb6ef!important;font-weight:700;}'
+    +'.leaflet-popup-tip{background:#17202b!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:none!important;}'
+    +'.leaflet-popup-close-button{color:#8b95a1!important;font-size:20px!important;padding:8px 9px 0 0!important;}'
+    +'.leaflet-popup-close-button:hover{color:#fff!important;}'
+    +'.dg-pop-hist{display:inline-block;margin-top:9px;background:linear-gradient(180deg,#f4b14a,#e79a2a);color:#1a1300!important;text-decoration:none;font-weight:800;font-size:12px;padding:7px 12px;border-radius:9px;box-shadow:0 7px 16px -8px rgba(244,168,58,.6);}'
+    ; document.head.appendChild(st); })();
   function updateLabelVisibility(){ if(map && map.getContainer) map.getContainer().classList.toggle('hide-map-labels', map.getZoom() < LABEL_MIN_ZOOM); }
   map.on('zoomend', updateLabelVisibility);
   updateLabelVisibility();
