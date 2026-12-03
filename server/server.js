@@ -3103,6 +3103,17 @@ app.get(['/menu', '/home'], (req, res) => {
   res.sendFile(path.join(__dirname, 'menu.html'), { cacheControl: false });
 });
 
+// Public "how to install the app" guide (no login) - shareable with staff.
+app.get('/install', (req, res) => {
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+      + "img-src 'self' data:; connect-src 'self'; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self';"
+  );
+  res.set('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'install.html'), { cacheControl: false });
+});
+
 // ---------- Serve the frontends ----------
 app.use(express.static(path.join(__dirname, '..', 'public')));
 // Deluxe Ops ships as two installable apps sharing one codebase:
