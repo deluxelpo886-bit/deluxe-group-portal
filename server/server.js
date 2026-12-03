@@ -55,6 +55,7 @@ const hire = require('./hire');
 const serviceAlert = require('./service-alert');
 const breakdowns = require('./breakdowns');
 const gensets = require('./gensets');
+const repairdiv = require('./repairdiv');
 const reminders = require('./reminders');
 const preventive = require('./preventive');
 const leads = require('./leads');
@@ -983,6 +984,7 @@ const GATED_PAGES = new Set([
   '/vehicles', '/cars', '/tracking',
   '/genset', '/history', '/profile',
   '/promote', '/rentout', '/marketing',
+  '/repair-division', '/repairdiv', '/repairs-division',
 ]);
 app.use((req, res, next) => {
   if (req.method !== 'GET' || FLEET_PAGE_OPEN) return next();
@@ -2735,6 +2737,27 @@ app.post('/api/repairs/remove', fleetProtect, (req, res) => {
   res.json({ ok: true });
 });
 
+// ---------- Repair Division (customer & own-fleet repair job cards) ----------
+app.get('/api/repairdiv', fleetProtect, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ jobs: repairdiv.all(req.query || {}), stats: repairdiv.stats(), statuses: repairdiv.STATUSES });
+});
+app.post('/api/repairdiv/save', fleetProtect, (req, res) => {
+  try { res.json({ ok: true, job: repairdiv.save(req.body || {}, 'office') }); }
+  catch (e) { res.status(400).json({ ok: false, error: (e && e.message) || 'Invalid' }); }
+});
+app.post('/api/repairdiv/remove', fleetProtect, (req, res) => {
+  repairdiv.remove((req.body || {}).id);
+  res.json({ ok: true });
+});
+app.get('/api/repairdiv/backup', fleetProtect, (req, res) => {
+  const stamp = new Date().toISOString().slice(0, 10);
+  res.set('Cache-Control', 'no-store');
+  res.set('Content-Type', 'application/json; charset=utf-8');
+  res.set('Content-Disposition', 'attachment; filename="deluxe-repair-division-' + stamp + '.json"');
+  res.send(JSON.stringify(Object.assign({ exportedAt: new Date().toISOString() }, repairdiv.dump()), null, 2));
+});
+
 // ---------- Data flags (in-app "to resolve" notifications) ----------
 // Cross-check findings (missing map pins, meter/hours to confirm, filters
 // pending, contract to confirm) that the office clears from the app once
@@ -2958,6 +2981,17 @@ app.get(['/genset', '/history', '/profile'], (req, res) => {
   );
   res.set('Cache-Control', 'no-cache');
   res.sendFile(path.join(__dirname, 'genset.html'), { cacheControl: false });
+});
+
+// Repair Division — customer & own-fleet repair job cards (manual entry, print).
+app.get(['/repair-division', '/repairdiv', '/repairs-division'], (req, res) => {
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+      + "img-src 'self' data:; connect-src 'self'; font-src 'self' data:; manifest-src 'self';"
+  );
+  res.set('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'repairdiv.html'), { cacheControl: false });
 });
 
 // Rent-Out & Marketing — surfaces idle units and builds a shareable flyer.

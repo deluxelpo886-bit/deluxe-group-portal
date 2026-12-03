@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<!-- Deluxe Fleet & Operations Portal — © 2026 Deluxe Heavy Equipment Rental L.L.C & Deluxe Energy Solutions L.L.C. All rights reserved. Proprietary & confidential. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Repair Division — Deluxe</title>
+<link rel="icon" href="/icon-192.png?v=7">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=7">
+<meta name="theme-color" content="#0a0e13">
+<link rel="stylesheet" href="/portal-polish.css?v=3">
+<style>
+  :root{
+    --bg:#0a0e13; --card:#141b24; --card2:#171f29; --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.13);
+    --text:#eef3f7; --muted:#93a1b0; --faint:#5f6b78;
+    --amber:#f4a83a; --teal:#33c6c0; --green:#41c98a; --blue:#5aa2e6; --red:#f0655a; --gold:#e9c56b; --violet:#a98be6;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--sans);color:var(--text);min-height:100vh;padding:14px 14px 60px;max-width:900px;margin:0 auto;-webkit-font-smoothing:antialiased;
+    background:radial-gradient(120% 60% at 100% -8%,rgba(244,168,58,.10),transparent 55%),radial-gradient(120% 60% at -10% 108%,rgba(51,198,192,.08),transparent 55%),linear-gradient(180deg,#0e141c,#0a0e13 60%);}
+  a{color:inherit}
+  .top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;font-size:13px;font-weight:700;border:1px solid var(--line2);padding:7px 12px;border-radius:12px;background:rgba(23,31,41,.6)}
+  h1{font-size:19px;letter-spacing:.3px} h1 .em{color:var(--amber)}
+  .sub{color:var(--faint);font-size:12px;margin-top:2px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:13px;box-shadow:0 10px 26px -18px rgba(0,0,0,.7)}
+  .btn{background:linear-gradient(180deg,#223042,#19222e);border:1px solid var(--line2);color:var(--text);border-radius:12px;padding:11px 15px;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+  .btn.gold{background:linear-gradient(180deg,#f4b14a,#e79a2a);border-color:#caa23e;color:#20160a}
+  .btn.ghost{background:none}.btn.sm{padding:7px 11px;font-size:12.5px;border-radius:10px}
+  .btn:active{transform:translateY(1px)}
+  .muted{color:var(--muted)} .faint{color:var(--faint)} .hidden{display:none!important}
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}
+  .stat{position:relative;overflow:hidden;background:linear-gradient(150deg,var(--card2),var(--card) 64%);border:1px solid var(--line);border-radius:15px;padding:12px;--ac:var(--blue)}
+  .stat>*{position:relative;z-index:1}
+  .stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ac)}
+  .stat::after{content:"";position:absolute;right:-24px;top:-26px;width:94px;height:94px;border-radius:50%;z-index:0;opacity:.5;background:radial-gradient(circle at 40% 40%,color-mix(in srgb,var(--ac) 22%,transparent),transparent 66%)}
+  .stat .n{font-size:22px;font-weight:800;font-family:var(--mono);line-height:1;color:var(--ac)}
+  .stat .l{font-size:10px;color:var(--muted);margin-top:5px;text-transform:uppercase;letter-spacing:.3px;font-weight:700}
+  .stat.active{--ac:var(--amber)} .stat.parts{--ac:var(--violet)} .stat.ready{--ac:var(--green)}
+  .stat.del{--ac:var(--blue)} .stat.rev{--ac:var(--gold)} .stat.revm{--ac:var(--teal)}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .acts{display:flex;gap:9px;flex-wrap:wrap}
+  /* filters */
+  .filters{display:flex;gap:7px;flex-wrap:wrap;margin:4px 0 10px}
+  .chip{background:var(--card2);border:1px solid var(--line2);color:var(--muted);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer}
+  .chip.on{background:rgba(244,168,58,.16);border-color:rgba(244,168,58,.5);color:var(--amber)}
+  /* job cards */
+  .job{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:13px 14px;margin-bottom:10px}
+  .job .jh{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .job .jno{font-family:var(--mono);font-weight:800;font-size:15px}
+  .job .who{font-size:12px;color:var(--muted)}
+  .tag{font-size:10.5px;padding:2px 9px;border-radius:999px;font-weight:800;border:1px solid var(--line2);white-space:nowrap}
+  .st-Received{color:#a9cff2;border-color:rgba(90,162,230,.4)} .st-Diagnosing{color:var(--gold);border-color:rgba(233,197,107,.4)}
+  .st-Awaiting.Parts,.st-AwaitingParts{color:var(--violet);border-color:rgba(169,139,230,.4)}
+  .st-Repairing{color:var(--amber);border-color:rgba(244,168,58,.4)} .st-Ready{color:#7ee0ad;border-color:rgba(65,201,138,.45)}
+  .st-Delivered{color:var(--faint);border-color:var(--line2)}
+  .owner-c{color:var(--teal);border-color:rgba(51,198,192,.4)} .owner-f{color:var(--amber);border-color:rgba(244,168,58,.4)}
+  .job .meta{color:var(--muted);font-size:13px;margin-top:6px;line-height:1.5}
+  .job .meta b{color:var(--text)}
+  .job .total{margin-left:auto;font-weight:800;color:var(--gold);font-family:var(--mono)}
+  .job .rowact{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+  .lnk{font-size:12px;color:var(--blue);text-decoration:none;font-weight:700;border:1px solid var(--line2);border-radius:9px;padding:5px 9px}
+  .delx{background:none;border:1px solid var(--line2);color:var(--faint);border-radius:9px;padding:5px 9px;font-size:12px;cursor:pointer}
+  .empty{color:var(--faint);font-size:13px;padding:14px 2px;font-style:italic}
+  /* form */
+  .form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+  .form .f{display:flex;flex-direction:column;gap:4px}.form .f.full{grid-column:1/-1}
+  .form label{font-size:11px;color:var(--muted);font-weight:700}
+  .form input,.form select,.form textarea{background:#0c1118;border:1px solid var(--line2);color:var(--text);border-radius:10px;padding:9px 10px;font-size:14px;font-family:var(--sans);width:100%}
+  .form textarea{min-height:52px;resize:vertical}
+  .seg{display:flex;gap:6px}.seg button{flex:1;background:#0c1118;border:1px solid var(--line2);color:var(--muted);border-radius:10px;padding:9px;font-weight:700;font-size:13px;cursor:pointer}
+  .seg button.on{background:rgba(244,168,58,.16);border-color:rgba(244,168,58,.5);color:var(--amber)}
+  .totbox{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;background:var(--card2);border:1px solid var(--line2);border-radius:12px;padding:11px 14px;margin-top:2px}
+  .totbox .tl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;font-weight:700}
+  .totbox .tv{font-size:22px;font-weight:800;color:var(--gold);font-family:var(--mono)}
+  .chk{display:flex;align-items:center;gap:9px;grid-column:1/-1;background:var(--card2);border:1px solid var(--line2);border-radius:12px;padding:10px 13px;cursor:pointer;font-size:13.5px}
+  .chk input{width:19px;height:19px}
+  .formact{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;grid-column:1/-1}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#19222e;border:1px solid var(--line2);color:var(--text);padding:10px 16px;border-radius:12px;font-size:13px;font-weight:700;box-shadow:0 10px 30px -10px #000;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+  .toast.show{opacity:1}
+  .connect{font-size:12px;color:var(--faint);margin-top:8px;line-height:1.6}
+  .connect a{color:var(--blue);font-weight:700}
+  @media(max-width:560px){.form{grid-template-columns:1fr}}
+  /* ---- print job card ---- */
+  #printArea{display:none}
+  @media print{
+    body{all:unset}
+    body *{visibility:hidden}
+    #printArea,#printArea *{visibility:visible}
+    #printArea{display:block;position:absolute;inset:0;width:100%;padding:16mm;color:#111;font-family:Arial,sans-serif;background:#fff}
+  }
+</style>
+</head>
+<body>
+
+<div class="top noprint">
+  <a class="back" href="/menu">‹ Menu</a>
+  <div><h1>Repair <span class="em">Division</span></h1><div class="sub">Power Solution &amp; Repairing Services — job cards, costs &amp; print</div></div>
+</div>
+
+<div class="stats noprint" id="stats"></div>
+
+<div class="panel noprint">
+  <div class="acts">
+    <button class="btn gold" id="newBtn">＋ New repair job</button>
+    <button class="btn ghost sm" id="backupBtn">⬇️ Download backup</button>
+  </div>
+  <div class="connect">🔗 <b>Connected:</b> own-fleet jobs link to each generator's <a href="/genset">History</a> (services + breakdowns); repaired units can be sent to <a href="/promote">Rent-Out &amp; Marketing</a>; customer repairs are a tracked revenue stream.</div>
+</div>
+
+<!-- form (hidden until +New / Edit) -->
+<div class="panel noprint hidden" id="formPanel">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+    <h1 style="font-size:16px" id="formTitle">New repair job</h1>
+    <button class="btn ghost sm" id="formClose">✕ Close</button>
+  </div>
+  <div class="form" id="form">
+    <div class="f full"><label>This generator belongs to</label>
+      <div class="seg" id="ownerSeg"><button type="button" data-owner="Customer" class="on">👤 Customer</button><button type="button" data-owner="Own fleet">🏭 Own fleet</button></div>
+    </div>
+    <div class="f" id="custWrap"><label>Customer name</label><input name="customer" placeholder="e.g. Trojan Holding"></div>
+    <div class="f" id="contactWrap"><label>Contact number</label><input name="contact" inputmode="tel" placeholder="05x xxx xxxx"></div>
+    <div class="f hidden" id="dgWrap"><label>DG number (own fleet)</label><input name="dg" list="dgList" placeholder="e.g. DG-842" autocomplete="off"><datalist id="dgList"></datalist></div>
+    <div class="f"><label>Make</label><input name="make" placeholder="e.g. Kirloskar"></div>
+    <div class="f"><label>Model</label><input name="model" placeholder="e.g. KG1-250"></div>
+    <div class="f"><label>kVA</label><input name="kva" inputmode="numeric" placeholder="e.g. 250"></div>
+    <div class="f"><label>Serial no.</label><input name="serial" placeholder="engine / alternator serial"></div>
+    <div class="f"><label>Date in</label><input name="dateIn" type="date"></div>
+    <div class="f"><label>Date out</label><input name="dateOut" type="date"></div>
+    <div class="f full"><label>Reported fault / complaint</label><textarea name="fault" placeholder="What the customer reported / symptom"></textarea></div>
+    <div class="f full"><label>Diagnosis</label><textarea name="diagnosis" placeholder="Root cause found"></textarea></div>
+    <div class="f full"><label>Work done</label><textarea name="workDone" placeholder="Repairs carried out"></textarea></div>
+    <div class="f full"><label>Parts used</label><textarea name="parts" placeholder="Parts fitted (one per line)"></textarea></div>
+    <div class="f"><label>Parts cost (AED)</label><input name="partsCost" inputmode="decimal" class="cost"></div>
+    <div class="f"><label>Labour (AED)</label><input name="labourCost" inputmode="decimal" class="cost"></div>
+    <div class="f"><label>Other (AED)</label><input name="otherCost" inputmode="decimal" class="cost"></div>
+    <div class="f"><label>Technician</label><input name="technician" placeholder="who did it"></div>
+    <div class="totbox"><span class="tl">Total</span><span class="tv" id="totView">AED 0</span></div>
+    <div class="f"><label>Status</label><select name="status" id="statusSel"></select></div>
+    <div class="f"><label>Warranty</label><input name="warranty" placeholder="e.g. 3 months on repair"></div>
+    <div class="f full"><label>Notes</label><textarea name="notes"></textarea></div>
+    <label class="chk" id="rentWrap"><input type="checkbox" name="availableToRent"> <span>✅ Repaired &amp; ready to rent out — flag it for the Rent-Out &amp; Marketing list</span></label>
+    <input type="hidden" name="id">
+    <div class="formact"><button class="btn ghost sm" id="formCancel">Cancel</button><button class="btn gold sm" id="formSave">Save job</button></div>
+  </div>
+</div>
+
+<div class="filters noprint" id="filters"></div>
+<div id="list" class="noprint"><div class="empty">Loading…</div></div>
+
+<div id="printArea"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+  var $=function(id){return document.getElementById(id)};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  var state={jobs:[],stats:{},statuses:[],filter:'',owner:'Customer',dir:{}};
+  function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},1900)}
+  function money(v){return (v==null||v==='')?'AED 0':'AED '+Number(v).toLocaleString()}
+  function fmtD(s){if(!s)return '—';var d=new Date(s);if(isNaN(d))return esc(s);return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}
+
+  fetch('/api/fleet/directory',{cache:'no-store'}).then(function(r){return r.ok?r.json():{};}).then(function(d){
+    state.dir=d.directory||{};
+    $('dgList').innerHTML=Object.keys(state.dir).map(function(k){var u=state.dir[k];return '<option value="'+esc(k)+'">'+esc(u.kva?u.kva+' kVA':'')+(u.brand?' · '+esc(u.brand):'')+'</option>';}).join('');
+  }).catch(function(){});
+
+  function load(){
+    fetch('/api/repairdiv',{cache:'no-store'}).then(function(r){ if(r.status===401){location.href='/fleet';return Promise.reject();} return r.json(); })
+      .then(function(d){ state.jobs=d.jobs||[]; state.stats=d.stats||{}; state.statuses=d.statuses||[]; render(); });
+  }
+  function render(){
+    var s=state.stats;
+    $('stats').innerHTML=
+      stat('active',s.active||0,'Active jobs')+stat('parts',s.awaitingParts||0,'Awaiting parts')+stat('ready',s.ready||0,'Ready')
+      +stat('del',s.deliveredThisMonth||0,'Delivered (month)')+stat('revm',money(s.revenueThisMonth),'Revenue (month)')+stat('rev',money(s.revenueTotal),'Revenue (total)');
+    // status select + filters
+    if(!$('statusSel').options.length){ $('statusSel').innerHTML=state.statuses.map(function(x){return '<option>'+esc(x)+'</option>';}).join(''); }
+    var fl=['','Received','Diagnosing','Awaiting Parts','Repairing','Ready','Delivered'];
+    $('filters').innerHTML=fl.map(function(f){return '<span class="chip'+(state.filter===f?' on':'')+'" data-f="'+esc(f)+'">'+(f||'All')+'</span>';}).join('');
+    var jobs=state.jobs.filter(function(j){return !state.filter||j.status===state.filter;});
+    $('list').innerHTML = jobs.length ? jobs.map(jobCard).join('') : '<div class="empty">No repair jobs yet. Tap “＋ New repair job”.</div>';
+  }
+  function stat(c,n,l){return '<div class="stat '+c+'"><div class="n">'+esc(n)+'</div><div class="l">'+esc(l)+'</div></div>';}
+  function jobCard(j){
+    var who = j.owner==='Own fleet' ? ('<span class="tag owner-f">🏭 '+esc(j.dg||'Own fleet')+'</span>') : ('<span class="tag owner-c">👤 '+esc(j.customer||'Customer')+'</span>');
+    var gen=[j.make,j.model,(j.kva?j.kva+' kVA':'')].filter(Boolean).join(' · ');
+    return '<div class="job">'+
+      '<div class="jh"><span class="jno">'+esc(j.jobNo)+'</span>'+who+'<span class="tag st-'+esc((j.status||'').replace(/ /g,''))+'">'+esc(j.status)+'</span>'+(j.total?'<span class="total">'+money(j.total)+'</span>':'')+'</div>'+
+      (gen?'<div class="meta"><b>'+esc(gen)+'</b>'+(j.serial?' · '+esc(j.serial):'')+'</div>':'')+
+      (j.fault?'<div class="meta">🛠️ '+esc(j.fault)+'</div>':'')+
+      '<div class="meta faint">In '+fmtD(j.dateIn)+(j.dateOut?' · Out '+fmtD(j.dateOut):'')+(j.technician?' · '+esc(j.technician):'')+'</div>'+
+      '<div class="rowact">'+
+        '<button class="btn ghost sm" data-edit="'+esc(j.id)+'">✎ Edit</button>'+
+        '<button class="btn ghost sm" data-print="'+esc(j.id)+'">🖨️ Print job card</button>'+
+        (j.owner==='Own fleet'&&j.dg?'<a class="lnk" href="/genset?dg='+encodeURIComponent(j.dg)+'">📖 History</a>':'')+
+        ((j.status==='Ready'||j.availableToRent)&&j.owner==='Own fleet'?'<a class="lnk" style="color:var(--amber);border-color:rgba(244,168,58,.4)" href="/promote">📣 Rent out</a>':'')+
+        '<button class="delx" data-del="'+esc(j.id)+'">Delete</button>'+
+      '</div></div>';
+  }
+
+  // ---- form ----
+  function setOwner(o){ state.owner=o; Array.prototype.forEach.call($('ownerSeg').children,function(b){b.classList.toggle('on',b.dataset.owner===o);});
+    $('custWrap').classList.toggle('hidden',o!=='Customer'); $('contactWrap').classList.toggle('hidden',o!=='Customer');
+    $('dgWrap').classList.toggle('hidden',o!=='Own fleet'); $('rentWrap').classList.toggle('hidden',o!=='Own fleet'); }
+  function recalcTotal(){ var t=0; ['partsCost','labourCost','otherCost'].forEach(function(n){ var v=Number(($('form').querySelector('[name='+n+']').value||'').replace(/[^0-9.]/g,'')); if(isFinite(v))t+=v; }); $('totView').textContent=money(t); }
+  function openForm(job){
+    $('formPanel').classList.remove('hidden'); $('formTitle').textContent=job?('Edit '+job.jobNo):'New repair job';
+    var f=$('form'); f.querySelectorAll('input,select,textarea').forEach(function(i){ if(i.type==='checkbox')i.checked=false; else i.value=''; });
+    setOwner(job?job.owner:'Customer');
+    if(job){ Object.keys(job).forEach(function(k){ var el=f.querySelector('[name='+k+']'); if(el){ if(el.type==='checkbox')el.checked=!!job[k]; else el.value=job[k]==null?'':job[k]; } }); }
+    else { f.querySelector('[name=dateIn]').value=new Date().toISOString().slice(0,10); }
+    recalcTotal(); $('formPanel').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function closeForm(){ $('formPanel').classList.add('hidden'); }
+  function saveJob(){
+    var f=$('form'),body={};
+    f.querySelectorAll('input,select,textarea').forEach(function(i){ body[i.name]= i.type==='checkbox'? i.checked : i.value; });
+    body.owner=state.owner;
+    fetch('/api/repairdiv/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json();}).then(function(res){
+      if(!res.ok){toast(res.error||'Save failed');return;} toast('Saved ✓'); closeForm(); load();
+    });
+  }
+  function delJob(id){ if(!confirm('Delete this repair job?'))return; fetch('/api/repairdiv/remove',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id})}).then(function(){toast('Deleted');load();}); }
+
+  // ---- print job card ----
+  function printJob(j){
+    var gen=[j.make,j.model,(j.kva?j.kva+' kVA':''),j.serial].filter(Boolean).join(' · ');
+    var row=function(k,v){return v?('<tr><td style="padding:5px 8px;color:#666;width:34%;vertical-align:top">'+k+'</td><td style="padding:5px 8px;color:#111;font-weight:600">'+esc(v)+'</td></tr>'):'';};
+    var costRow=function(k,v){return '<tr><td style="padding:4px 8px;color:#666">'+k+'</td><td style="padding:4px 8px;text-align:right;color:#111;font-weight:700">'+money(v)+'</td></tr>';};
+    $('printArea').innerHTML=
+      '<div style="display:flex;align-items:center;gap:14px;border-bottom:3px solid #0b3d6e;padding-bottom:10px">'+
+        '<img src="/logo-emblem.png?v=7" style="height:66px">'+
+        '<div style="flex:1"><div style="font-size:15px;font-weight:800;color:#0b3d6e">DELUXE HEAVY EQUIPMENT RENTAL L.L.C</div>'+
+        '<div style="font-size:11px;color:#444">Power Solution &amp; Repairing Services · Abu Dhabi, UAE · 055 335 6428 / 02 554 5718</div></div>'+
+        '<div style="text-align:right"><div style="font-size:19px;font-weight:800;color:#111">REPAIR JOB CARD</div><div style="font-family:monospace;font-size:14px;color:#0b3d6e;font-weight:700">'+esc(j.jobNo)+'</div></div>'+
+      '</div>'+
+      '<table style="width:100%;border-collapse:collapse;margin-top:12px;font-size:13px">'+
+        row('Owner', j.owner==='Own fleet'?('Own fleet'+(j.dg?' — '+j.dg:'')):('Customer'+(j.customer?' — '+j.customer:'')))+
+        row('Contact', j.contact)+ row('Generator', gen)+
+        row('Date in', fmtD(j.dateIn))+ row('Date out', fmtD(j.dateOut))+ row('Technician', j.technician)+ row('Status', j.status)+
+      '</table>'+
+      '<div style="margin-top:12px;font-size:13px">'+
+        (j.fault?'<p style="margin:6px 0"><b style="color:#0b3d6e">Reported fault:</b> '+esc(j.fault)+'</p>':'')+
+        (j.diagnosis?'<p style="margin:6px 0"><b style="color:#0b3d6e">Diagnosis:</b> '+esc(j.diagnosis)+'</p>':'')+
+        (j.workDone?'<p style="margin:6px 0"><b style="color:#0b3d6e">Work done:</b> '+esc(j.workDone)+'</p>':'')+
+        (j.parts?'<p style="margin:6px 0"><b style="color:#0b3d6e">Parts used:</b> '+esc(j.parts).replace(/\n/g,', ')+'</p>':'')+
+      '</div>'+
+      '<table style="width:46%;border-collapse:collapse;margin:14px 0 0 auto;border:1px solid #ddd;font-size:13px">'+
+        costRow('Parts', j.partsCost)+ costRow('Labour', j.labourCost)+ costRow('Other', j.otherCost)+
+        '<tr style="border-top:2px solid #0b3d6e"><td style="padding:7px 8px;font-weight:800;color:#0b3d6e">TOTAL</td><td style="padding:7px 8px;text-align:right;font-weight:800;color:#0b3d6e;font-size:16px">'+money(j.total)+'</td></tr>'+
+      '</table>'+
+      (j.warranty?'<p style="font-size:12px;color:#444;margin-top:12px"><b>Warranty:</b> '+esc(j.warranty)+'</p>':'')+
+      '<div style="display:flex;justify-content:space-between;margin-top:34px;font-size:12px;color:#444">'+
+        '<div>Customer signature: _______________</div><div>For Deluxe: _______________</div></div>'+
+      '<div style="margin-top:16px;font-size:10px;color:#999;text-align:center">© 2026 Deluxe Heavy Equipment Rental L.L.C &amp; Deluxe Energy Solutions L.L.C · Confidential</div>';
+    window.print();
+  }
+
+  // ---- events ----
+  $('newBtn').addEventListener('click',function(){openForm(null);});
+  $('formClose').addEventListener('click',closeForm); $('formCancel').addEventListener('click',closeForm);
+  $('formSave').addEventListener('click',saveJob);
+  $('ownerSeg').addEventListener('click',function(e){var b=e.target.closest('[data-owner]');if(b)setOwner(b.dataset.owner);});
+  $('form').addEventListener('input',function(e){ if(e.target.classList.contains('cost'))recalcTotal();
+    if(e.target.name==='dg'){ var u=state.dir[(e.target.value||'').toUpperCase()]; if(u){ var mk=$('form').querySelector('[name=make]'),kv=$('form').querySelector('[name=kva]'); if(u.brand&&!mk.value)mk.value=u.brand; if(u.kva&&!kv.value)kv.value=u.kva; } } });
+  $('backupBtn').addEventListener('click',function(){
+    fetch('/api/repairdiv/backup',{cache:'no-store'}).then(function(r){return r.blob();}).then(function(b){
+      var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='deluxe-repair-division-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},2000);toast('Backup saved');
+    });
+  });
+  document.addEventListener('click',function(e){
+    var t=e.target.closest('[data-edit],[data-del],[data-print],[data-f]'); if(!t)return;
+    if(t.dataset.f!=null){ state.filter=t.dataset.f; render(); }
+    else if(t.dataset.edit){ var j=state.jobs.find(function(x){return x.id===t.dataset.edit;}); if(j)openForm(j); }
+    else if(t.dataset.del){ delJob(t.dataset.del); }
+    else if(t.dataset.print){ var jp=state.jobs.find(function(x){return x.id===t.dataset.print;}); if(jp)printJob(jp); }
+  });
+  load();
+</script>
+</body>
+</html>
