@@ -4,6 +4,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/manifest-portal.json">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=7">
+<meta name="theme-color" content="#0a0e13">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Deluxe Ops">
 <title>Rental Enquiries</title>
 <style>
   :root{--bg:#0e1116;--panel:#161c25;--line:#273141;--ink:#eaf0f7;--muted:#8da2b8;--amber:#e8a13a;--green:#39b36a;--red:#e0644a;--sans:'Trebuchet MS','Segoe UI',system-ui,sans-serif;}
@@ -37,6 +44,8 @@
   #overlay input{width:100%;border:1px solid #ccc;border-radius:8px;padding:9px 11px;margin-bottom:10px;font-size:14px;color:#111;}
 </style>
   <link rel="stylesheet" href="/portal-polish.css?v=3">
+
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("/portal-sw.js").catch(function(){});});}</script>
 </head>
 <body>
 <div class="wrap">

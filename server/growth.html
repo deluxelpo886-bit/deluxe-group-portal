@@ -2,6 +2,13 @@
 <!-- Deluxe Fleet & Operations Portal — © 2026 Deluxe Heavy Equipment Rental L.L.C & Deluxe Energy Solutions L.L.C. All rights reserved. Proprietary & confidential. -->
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="/manifest-portal.json">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=7">
+<meta name="theme-color" content="#0a0e13">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Deluxe Ops">
 <title>Growth & Direct Sales — Deluxe</title>
 <style>
 :root{--bg:#0f1419;--panel:#171d24;--panel2:#1c232b;--line:#2c333a;--text:#e8ecef;--muted:#8b95a1;--amber:#e8a13a;--green:#2ec27e;--red:#e0644a;--blue:#4a90d9;}
@@ -36,6 +43,8 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04
 .filters button{background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:16px;padding:5px 12px;font-size:12px;cursor:pointer}
 .filters button.on{background:var(--amber);color:#1a1300;border-color:var(--amber);font-weight:700}
 </style>  <link rel="stylesheet" href="/portal-polish.css?v=3">
+
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("/portal-sw.js").catch(function(){});});}</script>
 </head>
 <body>
 <div id="overlay"><div class="box">
