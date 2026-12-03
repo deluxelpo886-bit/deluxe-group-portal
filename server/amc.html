@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<!-- Deluxe Fleet & Operations Portal — © 2026 Deluxe Heavy Equipment Rental L.L.C & Deluxe Energy Solutions L.L.C. All rights reserved. Proprietary & confidential. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AMC Contracts — Deluxe</title>
+<link rel="icon" href="/icon-192.png?v=7">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=7">
+<meta name="theme-color" content="#0a0e13">
+<link rel="stylesheet" href="/portal-polish.css?v=3">
+<style>
+  :root{--bg:#0a0e13;--card:#141b24;--card2:#171f29;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.13);
+    --text:#eef3f7;--muted:#93a1b0;--faint:#5f6b78;--amber:#f4a83a;--teal:#33c6c0;--green:#41c98a;--blue:#5aa2e6;--red:#f0655a;--gold:#e9c56b;--violet:#a98be6;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--sans);color:var(--text);min-height:100vh;padding:14px 14px 60px;max-width:900px;margin:0 auto;-webkit-font-smoothing:antialiased;
+    background:radial-gradient(120% 60% at 100% -8%,rgba(244,168,58,.10),transparent 55%),radial-gradient(120% 60% at -10% 108%,rgba(51,198,192,.08),transparent 55%),linear-gradient(180deg,#0e141c,#0a0e13 60%);}
+  a{color:inherit}
+  .top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;font-size:13px;font-weight:700;border:1px solid var(--line2);padding:7px 12px;border-radius:12px;background:rgba(23,31,41,.6)}
+  h1{font-size:19px;letter-spacing:.3px} h1 .em{color:var(--amber)}
+  .sub{color:var(--faint);font-size:12px;margin-top:2px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:13px;box-shadow:0 10px 26px -18px rgba(0,0,0,.7)}
+  .btn{background:linear-gradient(180deg,#223042,#19222e);border:1px solid var(--line2);color:var(--text);border-radius:12px;padding:11px 15px;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+  .btn.gold{background:linear-gradient(180deg,#f4b14a,#e79a2a);border-color:#caa23e;color:#20160a}
+  .btn.ghost{background:none}.btn.sm{padding:7px 11px;font-size:12.5px;border-radius:10px}
+  .btn:active{transform:translateY(1px)}
+  .muted{color:var(--muted)}.faint{color:var(--faint)}.hidden{display:none!important}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}
+  .stat{position:relative;overflow:hidden;background:linear-gradient(150deg,var(--card2),var(--card) 64%);border:1px solid var(--line);border-radius:15px;padding:12px;--ac:var(--blue)}
+  .stat>*{position:relative;z-index:1}.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ac)}
+  .stat::after{content:"";position:absolute;right:-24px;top:-26px;width:94px;height:94px;border-radius:50%;z-index:0;opacity:.5;background:radial-gradient(circle at 40% 40%,color-mix(in srgb,var(--ac) 22%,transparent),transparent 66%)}
+  .stat .n{font-size:21px;font-weight:800;font-family:var(--mono);line-height:1;color:var(--ac)}
+  .stat .l{font-size:10px;color:var(--muted);margin-top:5px;text-transform:uppercase;letter-spacing:.3px;font-weight:700}
+  .stat.q{--ac:var(--amber)}.stat.a{--ac:var(--green)}.stat.r{--ac:var(--red)}.stat.v{--ac:var(--gold)}.stat.qv{--ac:var(--teal)}.stat.t{--ac:var(--blue)}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .form .f{display:flex;flex-direction:column;gap:4px}.form .f.full{grid-column:1/-1}
+  .form label{font-size:11px;color:var(--muted);font-weight:700}
+  .form input,.form select,.form textarea{background:#0c1118;border:1px solid var(--line2);color:var(--text);border-radius:10px;padding:9px 10px;font-size:14px;width:100%;font-family:var(--sans)}
+  .form textarea{min-height:46px;resize:vertical}
+  .seg{display:flex;gap:6px}.seg button{flex:1;background:#0c1118;border:1px solid var(--line2);color:var(--muted);border-radius:10px;padding:9px;font-weight:700;font-size:13px;cursor:pointer}
+  .seg button.on{background:rgba(65,201,138,.16);border-color:rgba(65,201,138,.5);color:var(--green)}
+  /* live quote box */
+  .quote{grid-column:1/-1;background:linear-gradient(160deg,#17241c,#121a16);border:1px solid rgba(65,201,138,.3);border-radius:16px;padding:16px;margin-top:4px}
+  .quote .big{font-size:30px;font-weight:800;font-family:var(--mono);color:var(--green);line-height:1}
+  .quote .big small{font-size:14px;color:var(--muted);font-weight:600;font-family:var(--sans)}
+  .quote .mo{font-size:13px;color:var(--muted);margin-top:3px}
+  .quote .band{font-size:11.5px;color:var(--teal);margin-top:7px;font-weight:700}
+  .quote .lines{margin-top:10px;border-top:1px solid rgba(255,255,255,.08);padding-top:9px}
+  .quote .ln{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);padding:3px 0}
+  .quote .ln b{color:var(--text)}
+  .quote .tot{display:flex;justify-content:space-between;font-size:14px;font-weight:800;color:var(--text);border-top:1px solid rgba(255,255,255,.1);margin-top:6px;padding-top:7px}
+  .formact{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;grid-column:1/-1}
+  /* contract list */
+  .filters{display:flex;gap:7px;flex-wrap:wrap;margin:4px 0 10px}
+  .chip{background:var(--card2);border:1px solid var(--line2);color:var(--muted);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer}
+  .chip.on{background:rgba(244,168,58,.16);border-color:rgba(244,168,58,.5);color:var(--amber)}
+  .ct{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:13px 14px;margin-bottom:10px}
+  .ct .h{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .ct .no{font-family:var(--mono);font-weight:800;font-size:15px}
+  .tag{font-size:10.5px;padding:2px 9px;border-radius:999px;font-weight:800;border:1px solid var(--line2);white-space:nowrap}
+  .st-Quoted{color:var(--amber);border-color:rgba(244,168,58,.4)}.st-Active{color:#7ee0ad;border-color:rgba(65,201,138,.45)}
+  .st-Expired{color:var(--faint);border-color:var(--line2)}.st-Declined{color:var(--red);border-color:rgba(240,101,90,.4)}
+  .ct .val{margin-left:auto;font-weight:800;color:var(--gold);font-family:var(--mono)}
+  .ct .meta{color:var(--muted);font-size:13px;margin-top:6px;line-height:1.5}.ct .meta b{color:var(--text)}
+  .ct .rowact{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+  .delx{background:none;border:1px solid var(--line2);color:var(--faint);border-radius:9px;padding:5px 9px;font-size:12px;cursor:pointer}
+  .empty{color:var(--faint);font-size:13px;padding:14px 2px;font-style:italic}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#19222e;border:1px solid var(--line2);color:var(--text);padding:10px 16px;border-radius:12px;font-size:13px;font-weight:700;box-shadow:0 10px 30px -10px #000;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+  .toast.show{opacity:1}
+  @media(max-width:560px){.form{grid-template-columns:1fr}}
+  #printArea{display:none}
+  @media print{body{all:unset}body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{display:block;position:absolute;inset:0;width:100%;padding:16mm;color:#111;font-family:Arial,sans-serif;background:#fff}}
+</style>
+</head>
+<body>
+
+<div class="top noprint">
+  <a class="back" href="/menu">‹ Menu</a>
+  <div><h1>AMC <span class="em">Contracts</span></h1><div class="sub">Annual Maintenance Contracts — automatic quotation &amp; tracking</div></div>
+</div>
+
+<div class="stats noprint" id="stats"></div>
+
+<div class="panel noprint">
+  <div style="display:flex;gap:9px;flex-wrap:wrap">
+    <button class="btn gold" id="newBtn">＋ New AMC quote</button>
+    <button class="btn ghost sm" id="backupBtn">⬇️ Download backup</button>
+  </div>
+  <div class="faint" style="font-size:12px;margin-top:9px">Prices auto-calculate from a market rate card by generator kVA, visits/year and coverage. You can override the final price before sending, and print a branded quotation.</div>
+</div>
+
+<div class="panel noprint hidden" id="formPanel">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+    <h1 style="font-size:16px" id="formTitle">New AMC quote</h1>
+    <button class="btn ghost sm" id="formClose">✕ Close</button>
+  </div>
+  <div class="form" id="form">
+    <div class="f"><label>Customer</label><input name="customer" placeholder="e.g. Al Reem Facilities"></div>
+    <div class="f"><label>Contact</label><input name="contact" inputmode="tel" placeholder="05x xxx xxxx"></div>
+    <div class="f full"><label>Site / location</label><input name="location" placeholder="e.g. Al Reem Island, Abu Dhabi"></div>
+    <div class="f"><label>Generator make</label><input name="make" placeholder="e.g. Perkins"></div>
+    <div class="f"><label>Generator kVA</label><input name="kva" inputmode="numeric" placeholder="e.g. 250" class="live"></div>
+    <div class="f"><label>Number of generators</label><input name="qty" inputmode="numeric" value="1" class="live"></div>
+    <div class="f"><label>Service visits / year</label><select name="servicesPerYear" class="live"><option value="2">2 — half-yearly</option><option value="4" selected>4 — quarterly</option><option value="6">6 — bi-monthly</option><option value="12">12 — monthly</option></select></div>
+    <div class="f full"><label>Coverage</label>
+      <div class="seg" id="covSeg"><button type="button" data-comp="0" class="on">🔧 Labour only</button><button type="button" data-comp="1">🛢️ Comprehensive (+ oil &amp; filters)</button></div>
+    </div>
+    <div class="f"><label>Contract length (months)</label><input name="months" inputmode="numeric" value="12"></div>
+    <div class="f"><label>Start date</label><input name="startDate" type="date"></div>
+
+    <!-- live auto quote -->
+    <div class="quote" id="quoteBox"></div>
+
+    <div class="f"><label>Override price / year (AED, pre-VAT) — optional</label><input name="overrideSubtotal" inputmode="decimal" placeholder="leave blank to use auto price" class="live"></div>
+    <div class="f"><label>Status</label><select name="status" id="statusSel"></select></div>
+    <div class="f full"><label>Notes</label><textarea name="notes"></textarea></div>
+    <input type="hidden" name="id">
+    <div class="formact"><button class="btn ghost sm" id="formCancel">Cancel</button><button class="btn gold sm" id="formSave">Save quote</button></div>
+  </div>
+</div>
+
+<div class="filters noprint" id="filters"></div>
+<div id="list" class="noprint"><div class="empty">Loading…</div></div>
+
+<div id="printArea"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+  var $=function(id){return document.getElementById(id)};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  var state={contracts:[],stats:{},bands:[],statuses:[],vat:0.05,filter:'',comp:false};
+  function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},1900)}
+  function money(v){return 'AED '+Number(v||0).toLocaleString()}
+  function fmtD(s){if(!s)return '—';var d=new Date(s);if(isNaN(d))return esc(s);return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}
+
+  function band(kva){kva=Number(kva)||0;return state.bands.find(function(b){return b.max==null||kva<=b.max;})||state.bands[state.bands.length-1];}
+  function calc(o){
+    var b=band(o.kva); if(!b) return null;
+    var qty=Math.max(1,Number(o.qty)||1), spy=Math.max(1,Number(o.spy)||4), comp=!!o.comp;
+    var visitYear=b.visit*spy, partsYear=comp?b.parts*spy:0, perGen=visitYear+partsYear;
+    var disc=qty>=5?0.10:(qty>=2?0.05:0);
+    var sub=Math.round(perGen*qty*(1-disc)), vat=Math.round(sub*state.vat), total=sub+vat;
+    return {b:b,qty:qty,spy:spy,comp:comp,visitYear:visitYear,partsYear:partsYear,disc:disc,sub:sub,vat:vat,total:total,monthly:Math.round(total/12)};
+  }
+  function liveQuote(){
+    var f=$('form');
+    var o={kva:f.querySelector('[name=kva]').value,qty:f.querySelector('[name=qty]').value,spy:f.querySelector('[name=servicesPerYear]').value,comp:state.comp};
+    var q=calc(o); var ov=Number((f.querySelector('[name=overrideSubtotal]').value||'').replace(/[^0-9.]/g,''));
+    if(!q || !o.kva){ $('quoteBox').innerHTML='<div class="faint" style="font-size:13px">Enter the generator kVA to see the automatic price.</div>'; return; }
+    var sub=(isFinite(ov)&&ov>0)?ov:q.sub, vat=Math.round(sub*state.vat), total=sub+vat;
+    $('quoteBox').innerHTML=
+      '<div class="big">'+money(sub)+' <small>/ year'+((isFinite(ov)&&ov>0)?' (override)':'')+'</small></div>'+
+      '<div class="mo">≈ '+money(Math.round(total/12))+' / month · incl. VAT</div>'+
+      '<div class="band">📊 '+esc(q.b.label)+' · '+q.spy+' visits/yr · '+(q.comp?'comprehensive':'labour only')+(q.qty>1?(' · ×'+q.qty+(q.disc?(' (−'+(q.disc*100)+'% multi-unit)'):'')):'')+'</div>'+
+      '<div class="lines">'+
+        '<div class="ln"><span>Service visits '+q.spy+'/yr × AED '+q.b.visit.toLocaleString()+'</span><b>'+money(q.visitYear)+'</b></div>'+
+        (q.comp?'<div class="ln"><span>Consumables (oil &amp; filters) '+q.spy+'/yr × AED '+q.b.parts.toLocaleString()+'</span><b>'+money(q.partsYear)+'</b></div>':'')+
+        (q.qty>1?'<div class="ln"><span>× '+q.qty+' generators'+(q.disc?' (−'+(q.disc*100)+'%)':'')+'</span><b>'+money(sub)+'</b></div>':'')+
+        '<div class="ln"><span>VAT 5%</span><b>'+money(vat)+'</b></div>'+
+        '<div class="tot"><span>Total / year</span><span>'+money(total)+'</span></div>'+
+      '</div>';
+  }
+
+  function load(){
+    fetch('/api/amc',{cache:'no-store'}).then(function(r){ if(r.status===401){location.href='/fleet';return Promise.reject();} return r.json(); })
+      .then(function(d){ state.contracts=d.contracts||[]; state.stats=d.stats||{}; state.bands=d.bands||[]; state.statuses=d.statuses||[]; state.vat=d.vat||0.05; render(); });
+  }
+  function render(){
+    var s=state.stats;
+    $('stats').innerHTML=stat('t',s.total||0,'Quotes/contracts')+stat('q',s.quoted||0,'Open quotes')+stat('a',s.active||0,'Active AMC')
+      +stat('r',s.renewalsDue||0,'Renewals (45d)')+stat('v',money(s.annualValue),'Active value/yr')+stat('qv',money(s.quotedValue),'Quoted value');
+    if(!$('statusSel').options.length){ $('statusSel').innerHTML=state.statuses.map(function(x){return '<option>'+esc(x)+'</option>';}).join(''); }
+    var fl=['','Quoted','Active','Expired','Declined'];
+    $('filters').innerHTML=fl.map(function(f){return '<span class="chip'+(state.filter===f?' on':'')+'" data-f="'+esc(f)+'">'+(f||'All')+'</span>';}).join('');
+    var list=state.contracts.filter(function(c){return !state.filter||c.status===state.filter;});
+    $('list').innerHTML=list.length?list.map(card).join(''):'<div class="empty">No AMC quotes yet. Tap “＋ New AMC quote”.</div>';
+  }
+  function stat(c,n,l){return '<div class="stat '+c+'"><div class="n">'+esc(n)+'</div><div class="l">'+esc(l)+'</div></div>';}
+  function card(c){
+    var gen=[c.make,(c.kva?c.kva+' kVA':''),(c.qty>1?'×'+c.qty:'')].filter(Boolean).join(' · ');
+    return '<div class="ct"><div class="h"><span class="no">'+esc(c.quoteNo)+'</span>'+
+      '<span class="tag st-'+esc(c.status)+'">'+esc(c.status)+'</span>'+
+      '<span class="val">'+money(c.finalTotal)+'/yr</span></div>'+
+      '<div class="meta"><b>'+esc(c.customer||'—')+'</b>'+(gen?' · '+esc(gen):'')+(c.location?' · '+esc(c.location):'')+'</div>'+
+      '<div class="meta faint">'+(c.comprehensive?'Comprehensive':'Labour only')+' · '+(c.servicesPerYear||4)+' visits/yr · '+fmtD(c.startDate)+' → '+fmtD(c.endDate)+' · ≈ '+money(c.monthly)+'/mo</div>'+
+      '<div class="rowact">'+
+        '<button class="btn ghost sm" data-edit="'+esc(c.id)+'">✎ Edit</button>'+
+        '<button class="btn ghost sm" data-print="'+esc(c.id)+'">🖨️ Print quotation</button>'+
+        '<button class="delx" data-del="'+esc(c.id)+'">Delete</button>'+
+      '</div></div>';
+  }
+
+  function setComp(v){ state.comp=!!v; Array.prototype.forEach.call($('covSeg').children,function(b){b.classList.toggle('on',(b.dataset.comp==='1')===!!v);}); liveQuote(); }
+  function openForm(c){
+    $('formPanel').classList.remove('hidden'); $('formTitle').textContent=c?('Edit '+c.quoteNo):'New AMC quote';
+    var f=$('form'); f.querySelectorAll('input,select,textarea').forEach(function(i){ if(i.name==='qty')i.value='1'; else if(i.name==='months')i.value='12'; else if(i.name==='servicesPerYear')i.value='4'; else i.value=''; });
+    setComp(c?c.comprehensive:false);
+    if(c){ Object.keys(c).forEach(function(k){ var el=f.querySelector('[name='+k+']'); if(el&&el.type!=='checkbox') el.value=c[k]==null?'':c[k]; }); f.querySelector('[name=overrideSubtotal]').value=c.overrideSubtotal||''; }
+    else { f.querySelector('[name=startDate]').value=new Date().toISOString().slice(0,10); }
+    liveQuote(); $('formPanel').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function closeForm(){ $('formPanel').classList.add('hidden'); }
+  function saveC(){
+    var f=$('form'),body={};
+    f.querySelectorAll('input,select,textarea').forEach(function(i){ body[i.name]=i.value; });
+    body.comprehensive=state.comp;
+    fetch('/api/amc/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json();}).then(function(res){
+      if(!res.ok){toast(res.error||'Save failed');return;} toast('Saved ✓'); closeForm(); load();
+    });
+  }
+  function delC(id){ if(!confirm('Delete this AMC quote?'))return; fetch('/api/amc/remove',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id})}).then(function(){toast('Deleted');load();}); }
+
+  function printQuote(c){
+    var row=function(k,v){return v?('<tr><td style="padding:5px 8px;color:#666;width:34%">'+k+'</td><td style="padding:5px 8px;color:#111;font-weight:600">'+esc(v)+'</td></tr>'):'';};
+    var gen=[c.make,(c.kva?c.kva+' kVA':''),(c.qty>1?('× '+c.qty+' units'):'')].filter(Boolean).join(' · ');
+    var cov=c.comprehensive?'Comprehensive — labour + consumables (engine oil &amp; filters)':'Non-comprehensive — labour &amp; scheduled visits only';
+    $('printArea').innerHTML=
+      '<div style="display:flex;align-items:center;gap:14px;border-bottom:3px solid #0b3d6e;padding-bottom:10px">'+
+        '<img src="/logo-emblem.png?v=7" style="height:66px">'+
+        '<div style="flex:1"><div style="font-size:15px;font-weight:800;color:#0b3d6e">DELUXE HEAVY EQUIPMENT RENTAL L.L.C</div>'+
+        '<div style="font-size:11px;color:#444">Power Solution &amp; Repairing Services · Abu Dhabi, UAE · 055 335 6428 / 02 554 5718</div></div>'+
+        '<div style="text-align:right"><div style="font-size:18px;font-weight:800;color:#111">AMC QUOTATION</div>'+
+          '<div style="font-family:monospace;font-size:13px;color:#0b3d6e;font-weight:700">'+esc(c.quoteNo)+'</div>'+
+          '<div style="font-size:11px;color:#666">'+fmtD(c.createdAt||new Date().toISOString())+'</div></div></div>'+
+      '<p style="font-size:14px;font-weight:700;color:#0b3d6e;margin-top:12px">Annual Maintenance Contract — Diesel Generator</p>'+
+      '<table style="width:100%;border-collapse:collapse;margin-top:6px;font-size:13px">'+
+        row('Client', c.customer)+ row('Contact', c.contact)+ row('Site', c.location)+ row('Generator', gen)+
+        row('Coverage', cov)+ row('Service visits', (c.servicesPerYear||4)+' per year')+
+        row('Contract period', fmtD(c.startDate)+' → '+fmtD(c.endDate)+' ('+(c.months||12)+' months)')+
+      '</table>'+
+      '<table style="width:60%;border-collapse:collapse;margin:16px 0 0 auto;border:1px solid #ddd;font-size:13px">'+
+        '<tr style="background:#0b3d6e;color:#fff"><th style="padding:8px 10px;text-align:left">Annual charge</th><th style="padding:8px 10px;text-align:right">Amount</th></tr>'+
+        '<tr><td style="padding:7px 10px;border-bottom:1px solid #eee">AMC fee — '+(c.qty>1?c.qty+' generators':'1 generator')+'</td><td style="padding:7px 10px;border-bottom:1px solid #eee;text-align:right">'+money(c.finalSubtotal)+'</td></tr>'+
+        '<tr><td style="padding:6px 10px;text-align:right;color:#444">VAT 5%</td><td style="padding:6px 10px;text-align:right">'+money(c.finalVat)+'</td></tr>'+
+        '<tr style="border-top:2px solid #0b3d6e"><td style="padding:9px 10px;font-weight:800;color:#0b3d6e">TOTAL / YEAR</td><td style="padding:9px 10px;text-align:right;font-weight:800;color:#0b3d6e;font-size:16px">'+money(c.finalTotal)+'</td></tr>'+
+        '<tr><td style="padding:5px 10px;color:#666;font-size:12px">Equivalent per month</td><td style="padding:5px 10px;text-align:right;color:#111;font-size:12px">'+money(c.monthly)+'</td></tr>'+
+      '</table>'+
+      '<div style="font-size:11.5px;color:#444;margin-top:14px;line-height:1.7">'+
+        '<b style="color:#0b3d6e">Scope &amp; terms</b><br>'+
+        '• '+(c.servicesPerYear||4)+' scheduled preventive-maintenance visits per year by qualified technicians.<br>'+
+        '• '+(c.comprehensive?'Engine oil, oil / fuel / air filters included at each service.':'Consumables (oil &amp; filters) billed separately at cost.')+'<br>'+
+        '• Breakdown response during the contract period; major spares &amp; overhauls quoted separately.<br>'+
+        '• Prices in AED, valid 15 days. Payment terms as agreed. 12-month contract unless stated.</div>'+
+      '<div style="display:flex;justify-content:space-between;margin-top:30px;font-size:12px;color:#444">'+
+        '<div>Client acceptance: _______________</div><div>For Deluxe: _______________</div></div>'+
+      '<div style="margin-top:16px;font-size:10px;color:#999;text-align:center">Deluxe Heavy Equipment Rental L.L.C &amp; Deluxe Energy Solutions L.L.C · © 2026</div>';
+    window.print();
+  }
+
+  // events
+  $('newBtn').addEventListener('click',function(){openForm(null);});
+  $('formClose').addEventListener('click',closeForm); $('formCancel').addEventListener('click',closeForm);
+  $('formSave').addEventListener('click',saveC);
+  $('covSeg').addEventListener('click',function(e){var b=e.target.closest('[data-comp]');if(b)setComp(b.dataset.comp==='1');});
+  $('form').addEventListener('input',function(e){ if(e.target.classList.contains('live'))liveQuote(); });
+  $('backupBtn').addEventListener('click',function(){
+    fetch('/api/amc/backup',{cache:'no-store'}).then(function(r){return r.blob();}).then(function(b){
+      var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='deluxe-amc-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},2000);toast('Backup saved');
+    });
+  });
+  document.addEventListener('click',function(e){
+    var t=e.target.closest('[data-edit],[data-del],[data-print],[data-f]'); if(!t)return;
+    if(t.dataset.f!=null){ state.filter=t.dataset.f; render(); }
+    else if(t.dataset.edit){ var c=state.contracts.find(function(x){return x.id===t.dataset.edit;}); if(c)openForm(c); }
+    else if(t.dataset.del){ delC(t.dataset.del); }
+    else if(t.dataset.print){ var cp=state.contracts.find(function(x){return x.id===t.dataset.print;}); if(cp)printQuote(cp); }
+  });
+  load();
+</script>
+</body>
+</html>

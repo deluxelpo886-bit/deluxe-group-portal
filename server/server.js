@@ -56,6 +56,7 @@ const serviceAlert = require('./service-alert');
 const breakdowns = require('./breakdowns');
 const gensets = require('./gensets');
 const repairdiv = require('./repairdiv');
+const amc = require('./amc');
 const reminders = require('./reminders');
 const preventive = require('./preventive');
 const leads = require('./leads');
@@ -985,6 +986,7 @@ const GATED_PAGES = new Set([
   '/genset', '/history', '/profile',
   '/promote', '/rentout', '/marketing',
   '/repair-division', '/repairdiv', '/repairs-division',
+  '/amc', '/contracts', '/maintenance-contract',
 ]);
 app.use((req, res, next) => {
   if (req.method !== 'GET' || FLEET_PAGE_OPEN) return next();
@@ -2762,6 +2764,32 @@ app.get('/api/repairdiv/backup', fleetProtect, (req, res) => {
   res.send(JSON.stringify(Object.assign({ exportedAt: new Date().toISOString() }, repairdiv.dump()), null, 2));
 });
 
+// ---------- AMC (Annual Maintenance Contracts) ----------
+app.get('/api/amc', fleetProtect, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ contracts: amc.all(), stats: amc.stats(), bands: amc.BANDS, statuses: amc.STATUSES, vat: amc.VAT });
+});
+// Live price calculator — the "automatic quotation".
+app.get('/api/amc/quote', fleetProtect, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json(amc.quote({
+    kva: req.query.kva, qty: req.query.qty, servicesPerYear: req.query.servicesPerYear,
+    comprehensive: /^(1|true|on|yes)$/i.test(String(req.query.comprehensive || '')),
+  }));
+});
+app.post('/api/amc/save', fleetProtect, (req, res) => {
+  try { res.json({ ok: true, contract: amc.save(req.body || {}, 'office') }); }
+  catch (e) { res.status(400).json({ ok: false, error: (e && e.message) || 'Invalid' }); }
+});
+app.post('/api/amc/remove', fleetProtect, (req, res) => { amc.remove((req.body || {}).id); res.json({ ok: true }); });
+app.get('/api/amc/backup', fleetProtect, (req, res) => {
+  const stamp = new Date().toISOString().slice(0, 10);
+  res.set('Cache-Control', 'no-store');
+  res.set('Content-Type', 'application/json; charset=utf-8');
+  res.set('Content-Disposition', 'attachment; filename="deluxe-amc-' + stamp + '.json"');
+  res.send(JSON.stringify(Object.assign({ exportedAt: new Date().toISOString() }, amc.dump()), null, 2));
+});
+
 // ---------- Data flags (in-app "to resolve" notifications) ----------
 // Cross-check findings (missing map pins, meter/hours to confirm, filters
 // pending, contract to confirm) that the office clears from the app once
@@ -2985,6 +3013,17 @@ app.get(['/genset', '/history', '/profile'], (req, res) => {
   );
   res.set('Cache-Control', 'no-cache');
   res.sendFile(path.join(__dirname, 'genset.html'), { cacheControl: false });
+});
+
+// AMC — Annual Maintenance Contracts with automatic quotation.
+app.get(['/amc', '/contracts', '/maintenance-contract'], (req, res) => {
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+      + "img-src 'self' data:; connect-src 'self'; font-src 'self' data:; manifest-src 'self';"
+  );
+  res.set('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'amc.html'), { cacheControl: false });
 });
 
 // Repair Division — customer & own-fleet repair job cards (manual entry, print).
