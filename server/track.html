@@ -133,7 +133,7 @@
     </div>
 
     <div class="maplive" id="mapLive" hidden>
-      <div class="mh"><span class="pulse"></span><b>Technician on the way — live</b><span class="ago" id="mapAgo"></span></div>
+      <div class="mh"><span class="pulse"></span><b id="mapTitle">Technician on the way — live</b><span class="ago" id="mapAgo"></span></div>
       <div id="map"></div>
     </div>
 
@@ -236,6 +236,8 @@
       }
       setTimeout(function(){ try{_map.invalidateSize();}catch(e){} },150);
     }catch(e){ box.hidden=true; return; }
+    var t=document.getElementById('mapTitle');
+    if(t) t.textContent=(d.techSource==='vehicle-lastknown')?'Team vehicle — last known location':'Technician on the way — live';
     _lastLocAt=d.techLocAt;
     updateAgo();
     if(!_agoTimer) _agoTimer=setInterval(updateAgo,10000);
@@ -243,7 +245,12 @@
   function updateAgo(){
     var el=document.getElementById('mapAgo'); if(!el||!_lastLocAt) return;
     var s=Math.max(0,Math.round((Date.now()-new Date(_lastLocAt).getTime())/1000));
-    el.textContent='updated '+(s<60?(s+'s ago'):(Math.round(s/60)+' min ago'));
+    var txt;
+    if(s<60) txt=s+'s ago';
+    else if(s<3600) txt=Math.round(s/60)+' min ago';
+    else if(s<86400) txt=Math.round(s/3600)+' h ago';
+    else txt=Math.round(s/86400)+' d ago';
+    el.textContent='updated '+txt;
   }
 
   function load(){
