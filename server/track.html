@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="/vendor/leaflet.css">
 <style>
   :root{
     --ground:#eef0eb;--scr:#f4f5f0;--card:#ffffff;--ink:#18201a;--muted:#6b7268;--line:#e4e7df;
@@ -78,6 +79,21 @@
   .msg .big{font-size:40px;margin-bottom:10px;}
   .msg h2{margin:0 0 6px;font-size:18px;color:var(--ink);}
   .msg p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.5;}
+  /* live technician map */
+  .maplive{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:13px 13px 13px;margin-bottom:14px;overflow:hidden;}
+  .maplive .mh{display:flex;align-items:center;gap:8px;margin:0 2px 10px;}
+  .maplive .mh b{font-size:14px;color:var(--ink);}
+  .maplive .mh .pulse{width:9px;height:9px;border-radius:50%;background:var(--now);box-shadow:0 0 0 0 rgba(22,104,214,.5);animation:mp 1.6s infinite;}
+  @keyframes mp{0%{box-shadow:0 0 0 0 rgba(22,104,214,.45)}70%{box-shadow:0 0 0 9px rgba(22,104,214,0)}100%{box-shadow:0 0 0 0 rgba(22,104,214,0)}}
+  .maplive .ago{margin-left:auto;font-size:11px;color:var(--muted);font-weight:700;}
+  #map{height:210px;width:100%;border-radius:13px;background:#dfe3da;}
+  .leaflet-container{font-family:inherit;}
+  .techpin{width:26px;height:26px;border-radius:50% 50% 50% 0;background:var(--now);transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.4);display:grid;place-items:center;}
+  .techpin::after{content:"🚚";transform:rotate(45deg);font-size:12px;}
+  .techpin.ring{animation:tpr 1.8s infinite;}
+  @keyframes tpr{0%{box-shadow:0 3px 10px rgba(0,0,0,.4),0 0 0 0 rgba(22,104,214,.4)}70%{box-shadow:0 3px 10px rgba(0,0,0,.4),0 0 0 16px rgba(22,104,214,0)}100%{box-shadow:0 3px 10px rgba(0,0,0,.4),0 0 0 0 rgba(22,104,214,0)}}
+  .wa{margin-left:8px;background:#25D366;color:#063019;text-decoration:none;font-weight:800;font-size:13px;padding:11px 14px;border-radius:11px;display:flex;align-items:center;gap:6px;transition:transform .12s ease;}
+  .wa:active{transform:scale(.96);}
   [hidden]{display:none!important;}
   /* entrance & tactile polish (additive · motion-safe) */
   .call{transition:transform .12s ease, box-shadow .15s ease;}
@@ -116,6 +132,11 @@
       </div>
     </div>
 
+    <div class="maplive" id="mapLive" hidden>
+      <div class="mh"><span class="pulse"></span><b>Technician on the way — live</b><span class="ago" id="mapAgo"></span></div>
+      <div id="map"></div>
+    </div>
+
     <div class="tl-h">Progress</div>
     <div class="card"><div class="tl" id="tl"></div></div>
 
@@ -123,6 +144,7 @@
       <div class="av" id="teamAv">DE</div>
       <div class="who"><b id="teamName">Deluxe technician</b><small id="teamSub">Assigned team</small></div>
       <a class="call" id="callBtn" href="tel:0553356428">📞 Call</a>
+      <a class="wa" id="waBtn" hidden target="_blank" rel="noopener">💬</a>
     </div>
   </div>
 
@@ -132,6 +154,7 @@
   </div>
 </div>
 
+<script src="/vendor/leaflet.js"></script>
 <script>
   var STAGE_ICON={'Open':'📝','Assigned':'👷','On the way':'🚚','On site':'📍','Waiting parts':'🧩','Resolved':'✅'};
   var SUB={'Open':'We received your report','Assigned':'A technician has been assigned','On the way':'Technician is heading to your site','On site':'Technician is at your generator','Waiting parts':'Waiting for a spare part','Resolved':'Generator is back in service'};
@@ -180,10 +203,47 @@
       document.getElementById('teamAv').textContent=init;
       // Call button: the assigned technician's number when known, else the office.
       var call=document.getElementById('callBtn');
-      if(d.teamPhone){ call.href='tel:'+d.teamPhone; call.innerHTML='📞 Call '+(d.teamContact||'technician'); }
-      else { call.href='tel:0553356428'; call.innerHTML='📞 Call office'; }
+      var wa=document.getElementById('waBtn');
+      if(d.teamPhone){
+        call.href='tel:'+d.teamPhone; call.innerHTML='📞 Call '+(d.teamContact||'technician');
+        wa.hidden=false; wa.href='https://wa.me/'+String(d.teamPhone).replace(/[^0-9]/g,'')+'?text='+encodeURIComponent('Hello, regarding generator '+(d.dg||'')+(d.location?(' at '+d.location):''));
+      } else {
+        call.href='tel:0553356428'; call.innerHTML='📞 Call office';
+        wa.hidden=false; wa.href='https://wa.me/971553356428?text='+encodeURIComponent('Hello Deluxe, regarding generator '+(d.dg||''));
+      }
     }
+    renderMap(d);
     show('content');
+  }
+
+  // ----- Live technician map -----
+  var _map=null,_marker=null,_agoTimer=null,_lastLocAt=null;
+  function renderMap(d){
+    var box=document.getElementById('mapLive');
+    var hasLoc=(d.techLat!=null && d.techLng!=null && !d.resolved && typeof L!=='undefined');
+    if(!hasLoc){ box.hidden=true; if(_agoTimer){clearInterval(_agoTimer);_agoTimer=null;} return; }
+    box.hidden=false;
+    var lat=Number(d.techLat), lng=Number(d.techLng);
+    try{
+      if(!_map){
+        _map=L.map('map',{zoomControl:true,attributionControl:false}).setView([lat,lng],14);
+        L.tileLayer('/tiles/{z}/{x}/{y}.png',{maxZoom:19}).addTo(_map);
+        var icon=L.divIcon({className:'',html:'<div class="techpin ring"></div>',iconSize:[26,26],iconAnchor:[13,26]});
+        _marker=L.marker([lat,lng],{icon:icon}).addTo(_map);
+      } else {
+        _marker.setLatLng([lat,lng]);
+        _map.panTo([lat,lng]);
+      }
+      setTimeout(function(){ try{_map.invalidateSize();}catch(e){} },150);
+    }catch(e){ box.hidden=true; return; }
+    _lastLocAt=d.techLocAt;
+    updateAgo();
+    if(!_agoTimer) _agoTimer=setInterval(updateAgo,10000);
+  }
+  function updateAgo(){
+    var el=document.getElementById('mapAgo'); if(!el||!_lastLocAt) return;
+    var s=Math.max(0,Math.round((Date.now()-new Date(_lastLocAt).getTime())/1000));
+    el.textContent='updated '+(s<60?(s+'s ago'):(Math.round(s/60)+' min ago'));
   }
 
   function load(){
@@ -196,8 +256,8 @@
       .catch(function(){ show('notfound'); });
   }
   load();
-  // Auto-refresh every 30s so the customer always sees the latest stage.
-  setInterval(load, 30000);
+  // Auto-refresh every 15s so the status and the live technician pin stay current.
+  setInterval(load, 15000);
 </script>
 </body>
 </html>

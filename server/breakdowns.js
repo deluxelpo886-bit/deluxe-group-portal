@@ -106,6 +106,11 @@ function add(rec) {
     alarmPhoto: (typeof (rec && rec.alarmPhoto) === 'string' && rec.alarmPhoto.slice(0, 11) === 'data:image/' && rec.alarmPhoto.length < 3000000) ? rec.alarmPhoto : null,
     status: 'Open',
     resolvedAt: null,
+    // Live technician location (set by the field app while the tech is en route),
+    // shown on the customer tracker so the customer can see the team approaching.
+    techLat: null,
+    techLng: null,
+    techLocAt: null,
     // Timeline of status changes (customer tracker). First entry is "Open".
     history: [{ status: 'Open', at: new Date().toISOString() }],
     // Secret share token for the public customer tracker (null until shared).
@@ -204,6 +209,21 @@ const PUBLIC_STAGE = {
 };
 const STAGE_ORDER = ['Open', 'Assigned', 'On the way', 'On site', 'Resolved'];
 
+// Set the live technician location on the most recent ACTIVE breakdown for a DG
+// (called by the field app while the tech is en route). Returns the breakdown or
+// null. Ignored once the job is Resolved.
+function setTechLocationByDg(dg, lat, lng) {
+  const key = String(dg || '').trim().toUpperCase();
+  const la = Number(lat); const ln = Number(lng);
+  if (!key || !isFinite(la) || !isFinite(ln)) return null;
+  const it = items.find((x) => x.dg === key && x.status !== 'Resolved');
+  if (!it) return null;
+  it.techLat = la; it.techLng = ln; it.techLocAt = new Date().toISOString();
+  it.updatedAt = new Date().toISOString();
+  persist();
+  return it;
+}
+
 function ensureToken(id) {
   const it = items.find((x) => x.id === id);
   if (!it) throw new Error('Breakdown not found');
@@ -229,10 +249,17 @@ function getPublic(token) {
   }
   const hist = (Array.isArray(it.history) && it.history.length ? it.history : [{ status: 'Open', at: it.reportedAt }])
     .map((h) => ({ status: h.status, label: PUBLIC_STAGE[h.status] || h.status, at: h.at }));
+  // Show the live technician location only while the job is active and the fix
+  // is recent (within 30 min) so the customer never sees a stale pin.
+  const techFresh = it.status !== 'Resolved' && it.techLat != null && it.techLng != null
+    && it.techLocAt && (Date.now() - new Date(it.techLocAt).getTime() < 30 * 60 * 1000);
   return {
     dg: it.dg,
     serial: it.serial || '',
     location: it.location || '',
+    techLat: techFresh ? it.techLat : null,
+    techLng: techFresh ? it.techLng : null,
+    techLocAt: techFresh ? it.techLocAt : null,
     status: it.status,
     statusLabel: PUBLIC_STAGE[it.status] || it.status,
     priority: it.priority,
@@ -387,4 +414,4 @@ function applySeed(records, version) {
   return { applied: n, version };
 }
 
-module.exports = { add, resolve, reopen, update, remove, clearAll, wipeOnce, getAll, stats, applySeed, ensureToken, getPublic, STATUSES, PRIORITIES };
+module.exports = { add, resolve, reopen, update, remove, clearAll, wipeOnce, getAll, stats, applySeed, ensureToken, getPublic, setTechLocationByDg, STATUSES, PRIORITIES };
