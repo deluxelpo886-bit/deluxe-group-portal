@@ -508,7 +508,7 @@
 
   // ---------- App ----------
   function startApp(){ $('loginView').style.display='none'; $('appView').style.display='block'; unlockAudio(); registerSW(); load(); fetchDgIndex(); if(pollT) clearInterval(pollT); pollT=setInterval(load,20000); }
-  $('logout').addEventListener('click',function(){ if(confirm('Sign out? · साइन आउट?')){ try{localStorage.removeItem(TSTORE);}catch(e){} TOKEN=''; first=true; known={}; showLogin(); } });
+  $('logout').addEventListener('click',function(){ if(confirm('Sign out? · साइन आउट?')){ try{stopShareLoc();}catch(e){} try{localStorage.removeItem(TSTORE);}catch(e){} TOKEN=''; first=true; known={}; showLogin(); } });
 
   // ---------- DG lookup: show which company (Energy / Heavy) a DG belongs to ----------
   var DGX={};
@@ -599,6 +599,7 @@
       '<div class="two">'+
         '<a class="act map" href="'+(j.mapLink?esc(j.mapLink):('https://www.google.com/maps/search/'+encodeURIComponent(j.location||j.dg||'')))+'" target="_blank" rel="noopener"><span class="ic">🧭</span>Navigate<span class="hi">रास्ता देखें</span><span class="u">راستہ دیکھیں</span></a>'+
         '<a class="act call" href="tel:0553356428"><span class="ic">📞</span>Call office<span class="hi">ऑफिस कॉल</span><span class="u">آفس کو کال</span></a></div>'+
+      (tkey(j.type)==='bd' ? '<button class="hours-full" id="shareLocBtn" style="background:#1668d6;color:#fff;" onclick="toggleShareLoc(\''+esc(j.dg||'')+'\')">📍 Share live location with customer · लोकेशन भेजो · <span class="ur">لائیو لوکیشن</span></button>' : '')+
       '<button class="hours-full" onclick="openHoursFor(\''+esc(j.dg||'')+'\')">📷 Send current hours · अभी के घंटे भेजो · <span class="ur">گھنٹے بھیجیں</span></button>'+
       '<div class="two" style="margin-top:10px;">'+
         '<button class="act" style="background:#1f6b3b;" onclick="openService(\''+esc(j.dg||'')+'\')"><span class="ic">🔧</span>Log service<span class="hi">सर्विस दर्ज</span><span class="u">سروس درج کریں</span></button>'+
@@ -613,7 +614,26 @@
     $('screen').innerHTML=html;
     $('screen').querySelectorAll('.step').forEach(function(el){ el.addEventListener('click',function(){ var idx=+el.getAttribute('data-i'); if(idx!==si) return; setStatus(j.id, el.getAttribute('data-k')); }); });
   }
-  window.goList=function(){ renderList(); };
+  // ---------- Live location sharing (breakdown jobs) ----------
+  var _share={watch:null,dg:null,last:0};
+  window.toggleShareLoc=function(dg){
+    var btn=document.getElementById('shareLocBtn');
+    if(_share.watch!=null){ stopShareLoc(); if(btn){ btn.style.background='#1668d6'; btn.innerHTML='📍 Share live location with customer · लोकेशन भेजो · <span class="ur">لائیو لوکیشن</span>'; } return; }
+    if(!navigator.geolocation){ alert('Location not available on this phone.'); return; }
+    _share.dg=dg; _share.last=0;
+    if(btn){ btn.style.background='#1f9d57'; btn.innerHTML='📍 Sharing live location… tap to stop · <span class="ur">بند کریں</span>'; }
+    _share.watch=navigator.geolocation.watchPosition(function(pos){
+      var now=Date.now(); if(now-_share.last<20000) return; _share.last=now;
+      var body=JSON.stringify({dg:_share.dg,lat:pos.coords.latitude,lng:pos.coords.longitude});
+      fetch('/api/tech/'+encodeURIComponent(TOKEN)+'/locate',{method:'POST',headers:{'Content-Type':'application/json'},body:body}).catch(function(){});
+    },function(err){
+      if(btn){ btn.style.background='#b3261e'; btn.innerHTML='📍 Location blocked — enable GPS permission'; }
+      stopShareLoc();
+    },{enableHighAccuracy:true,maximumAge:15000,timeout:20000});
+  };
+  function stopShareLoc(){ if(_share.watch!=null){ try{navigator.geolocation.clearWatch(_share.watch);}catch(e){} } _share.watch=null; }
+
+  window.goList=function(){ stopShareLoc(); renderList(); };
   async function setStatus(id,status){ try{ var d=await api('/api/tech/'+encodeURIComponent(TOKEN)+'/status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id,status:status})});
       for(var i=0;i<JOBS.length;i++){ if(JOBS[i].id===id) JOBS[i]=d.item; }
       if(status==='done') $('doneOv').classList.add('on');

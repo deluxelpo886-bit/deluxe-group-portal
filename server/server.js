@@ -2608,6 +2608,16 @@ app.post('/api/tech/:token/status', (req, res) => {
     res.json({ ok: true, item: jobs.setStatus(b.id, b.status) });
   } catch (e) { res.status(400).json({ error: (e && e.message) || 'Invalid' }); }
 });
+// Field app shares the technician's live location for a generator's active
+// breakdown, so the customer tracker can show the team approaching. Token-gated
+// (a valid technician link) and attached to the open breakdown for that DG.
+app.post('/api/tech/:token/locate', (req, res) => {
+  const t = techFromToken(req);
+  if (!t) return res.status(404).json({ error: 'Unknown link' });
+  const b = req.body || {};
+  const it = breakdowns.setTechLocationByDg(b.dg, b.lat, b.lng);
+  res.json({ ok: !!it, tracked: !!it });
+});
 // Lightweight DG directory for the technician app: when a tech types a DG
 // number the app shows which company it belongs to (Energy vs Heavy) plus the
 // customer / kVA, so they can confirm the unit before submitting. Keyed by the
