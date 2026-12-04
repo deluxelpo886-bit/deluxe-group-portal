@@ -1919,7 +1919,9 @@
     "interval": 350,
     "currentHours": 85957,
     "currentHoursDate": "2026-11-18",
-    "notes": "Serviced 18/11/2026 @ 85957h by Miya Gulam - oil, oil filter, fuel filter done; AIR FILTER NOT done (card X). Next service 86307h (+350). Next-service DATE to be updated by office. NOTE: the controller/display on this unit was CHANGED, so the hour meter now reads 85957h and no longer matches the previously recorded ~8559h for DG-558 - logged as the current reading per ops-head."
+    "nextServiceDate": "2026-12-18",
+    "fixedDays": 30,
+    "notes": "Serviced 18/11/2026 @ 85957h by Miya Gulam - oil, oil filter, fuel filter done; AIR FILTER NOT done (card X). Next service 86307h (+350); next-service DATE pinned to 18/12/2026 per ops-head. NOTE: the controller/display on this unit was CHANGED, so the hour meter now reads 85957h and no longer matches the previously recorded ~8559h for DG-558 - logged as the current reading."
   },
   {
     "dg": "DG-804",
