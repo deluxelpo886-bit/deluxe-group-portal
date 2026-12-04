@@ -345,7 +345,8 @@
       +'<title>Return note</title><style>'+styles+'</style></head>'
       +'<body><div class="note">'+el.innerHTML+'</div>'
       +'<scr'+'ipt>window.onload=function(){setTimeout(function(){try{window.focus();window.print();}catch(e){}},500);};</scr'+'ipt>'
-      +'</body></html>');
+      +'  <script src="/idle-logout.js?v=1" defer></script>
+</body></html>');
     w.document.close();
   }
   $('printBtn').addEventListener('click', printNote);
