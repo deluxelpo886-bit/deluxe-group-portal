@@ -1907,6 +1907,21 @@
     "dailyHours": 7.0
   },
   {
+    "dg": "DG-558",
+    "hours": 85957,
+    "date": "2026-11-18",
+    "technician": "MIYA GULAM",
+    "oil": true,
+    "oilFilter": true,
+    "fuelFilter": true,
+    "airFilter": false,
+    "nextService": 86307,
+    "interval": 350,
+    "currentHours": 85957,
+    "currentHoursDate": "2026-11-18",
+    "notes": "Serviced 18/11/2026 @ 85957h by Miya Gulam - oil, oil filter, fuel filter done; AIR FILTER NOT done (card X). Next service 86307h (+350). Next-service DATE to be updated by office. NOTE: the controller/display on this unit was CHANGED, so the hour meter now reads 85957h and no longer matches the previously recorded ~8559h for DG-558 - logged as the current reading per ops-head."
+  },
+  {
     "dg": "DG-804",
     "hours": 11901,
     "date": "2026-08-08",
