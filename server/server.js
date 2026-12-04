@@ -2346,6 +2346,29 @@ app.get('/api/track/:token', (req, res) => {
   const view = breakdowns.getPublic(req.params.token);
   if (!view) return res.status(404).json({ error: 'not found' });
   if (view.expired) return res.status(410).json({ expired: true });
+  // Live tracking fallback via VEHICLE GPS: if the technician's phone isn't
+  // sharing a fresh location, and the breakdown is assigned to a team truck that
+  // we track (plate number appears in the assigned-team text), show that
+  // vehicle's live position so the customer still sees the team approaching.
+  try {
+    if (!view.resolved && view.techLat == null && view.team) {
+      const plates = String(view.team).match(/\d{3,}/g) || [];
+      if (plates.length) {
+        const snap = positions.getSnapshot() || {};
+        const veh = (snap.vehicles || []).find((v) => {
+          const vp = String(v.plate || '').replace(/\D/g, '');
+          return vp && plates.some((p) => p === vp || p.indexOf(vp) !== -1 || vp.indexOf(p) !== -1);
+        });
+        if (veh && typeof veh.lat === 'number' && typeof veh.lon === 'number') {
+          view.techLat = veh.lat;
+          view.techLng = veh.lon;
+          view.techLocAt = veh.lastUpdate || snap.updatedAt || new Date().toISOString();
+          view.techSource = (snap.live === false || veh.status === 'lastknown') ? 'vehicle-lastknown' : 'vehicle-live';
+          if (!view.teamContact && veh.driver) view.teamContact = veh.driver;
+        }
+      }
+    }
+  } catch (_) { /* best-effort: tracker still works without the vehicle pin */ }
   res.json(view);
 });
 
