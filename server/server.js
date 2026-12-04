@@ -284,6 +284,17 @@ try {
   }
 } catch (e) { console.warn('[seed] rentals import skipped:', e && e.message); }
 
+// Targeted rental updates (ops-head): record new hires without re-importing the
+// whole rental list. applySeed only rebuilds the DGs named here, so live edits to
+// every other unit are left untouched. Rate left 0 - office to fill the rate.
+try {
+  const r2 = rentals.applySeed([
+    { dg: 'DG-561', customer: 'BRIGHT ACCORD', rate: 0, startDate: '' },
+    { dg: 'DG-430', customer: 'HYDRO POWER', rate: 0, startDate: '' },
+  ], 'rentals-add-2026-12-04-561-430');
+  if (r2 && r2.applied) console.log('[seed] rental hires updated: ' + r2.applied + ' unit(s)');
+} catch (e) { console.warn('[seed] rental hires update skipped:', e && e.message); }
+
 // Pre-flag the portal customers' units (e.g. Trojan) in the LPO tracker so the
 // office just fills the PO number - customer + upload portal are seeded. Only
 // fills empty fields, so office edits are never overwritten.
