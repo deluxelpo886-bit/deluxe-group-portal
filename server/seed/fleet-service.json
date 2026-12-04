@@ -4827,6 +4827,23 @@
     "notes": "Serviced 04/11/2026 @ 12233h by Jayraj & Imran - oil, oil filter, fuel filter, air filter ALL done. Controller 12233h confirmed. Ran 380h since 05/10 (~12.7 h/day). Next 12583h (+350) -> due ~02/12/2026. 160 kVA FG Wilson, Bright Accord, Al Jubail Island."
   },
   {
+    "dg": "DG-803",
+    "hours": 12694,
+    "date": "2026-12-04",
+    "technician": "SONU HUSSAIN",
+    "oil": true,
+    "oilFilter": true,
+    "fuelFilter": true,
+    "airFilter": false,
+    "nextService": 13044,
+    "nextServiceDate": "2026-12-27",
+    "interval": 350,
+    "dailyHours": 15.4,
+    "currentHours": 12694,
+    "currentHoursDate": "2026-12-04",
+    "notes": "Serviced 04/12/2026 @ 12694h by Sonu Hussain - oil, oil filter, fuel filter done; AIR FILTER NOT done (card shows X) - fit at next visit. Controller 12694h confirmed. Ran 461h since 04/11 (~15.4 h/day). Next 13044h (+350) -> due ~27/12/2026. 160 kVA FG Wilson, Bright Accord, Al Jubail Island."
+  },
+  {
     "dg": "DG-857",
     "hours": 1889,
     "date": "2026-11-05",
