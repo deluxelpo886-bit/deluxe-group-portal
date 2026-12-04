@@ -2615,7 +2615,9 @@ app.post('/api/tech/:token/locate', (req, res) => {
   const t = techFromToken(req);
   if (!t) return res.status(404).json({ error: 'Unknown link' });
   const b = req.body || {};
-  const it = breakdowns.setTechLocationByDg(b.dg, b.lat, b.lng);
+  // Use the authenticated technician's own name/phone (not client-supplied) so
+  // the customer tracker shows the correct, verified contact.
+  const it = breakdowns.setTechLocationByDg(b.dg, b.lat, b.lng, t.name, t.phone);
   res.json({ ok: !!it, tracked: !!it });
 });
 // Lightweight DG directory for the technician app: when a tech types a DG

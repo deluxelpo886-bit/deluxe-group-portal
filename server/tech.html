@@ -612,7 +612,11 @@
       STEPS.map(function(s,i){ var idx=i+1; var cls=(idx<si)?'done':((idx===si)?'next':''); return '<div class="step '+cls+'" data-k="'+s.k+'" data-i="'+idx+'"><div class="n">'+s.ic+'</div><div class="tx"><b>'+s.en+'</b><span>'+s.hi+'</span><span class="u">'+s.ur+'</span></div><div class="chk">✔</div></div>'; }).join('')+
       '</div><div class="hint">Tap the yellow button when you do that step.<br>वो काम करने पर पीला बटन दबाओ।<br><span class="ur">وہ کام کرنے پر پیلا بٹن دبائیں۔</span></div>';
     $('screen').innerHTML=html;
-    $('screen').querySelectorAll('.step').forEach(function(el){ el.addEventListener('click',function(){ var idx=+el.getAttribute('data-i'); if(idx!==si) return; setStatus(j.id, el.getAttribute('data-k')); }); });
+    $('screen').querySelectorAll('.step').forEach(function(el){ el.addEventListener('click',function(){ var idx=+el.getAttribute('data-i'); if(idx!==si) return; var k=el.getAttribute('data-k'); setStatus(j.id, k);
+      // Auto live-location: start sharing with the customer the moment the tech
+      // marks "On the way" (breakdown jobs); stop when the job is done.
+      if(tkey(j.type)==='bd'){ if(k==='otw' && _share.watch==null){ toggleShareLoc(j.dg||''); } else if(k==='done'){ stopShareLoc(); var sb=document.getElementById('shareLocBtn'); if(sb){ sb.style.background='#1668d6'; sb.innerHTML='📍 Share live location with customer · लोकेशन भेजो · <span class="ur">لائیو لوکیشن</span>'; } } }
+    }); });
   }
   // ---------- Live location sharing (breakdown jobs) ----------
   var _share={watch:null,dg:null,last:0};

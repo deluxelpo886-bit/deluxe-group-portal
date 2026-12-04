@@ -212,13 +212,18 @@ const STAGE_ORDER = ['Open', 'Assigned', 'On the way', 'On site', 'Resolved'];
 // Set the live technician location on the most recent ACTIVE breakdown for a DG
 // (called by the field app while the tech is en route). Returns the breakdown or
 // null. Ignored once the job is Resolved.
-function setTechLocationByDg(dg, lat, lng) {
+function setTechLocationByDg(dg, lat, lng, name, phone) {
   const key = String(dg || '').trim().toUpperCase();
   const la = Number(lat); const ln = Number(lng);
   if (!key || !isFinite(la) || !isFinite(ln)) return null;
   const it = items.find((x) => x.dg === key && x.status !== 'Resolved');
   if (!it) return null;
   it.techLat = la; it.techLng = ln; it.techLocAt = new Date().toISOString();
+  // Capture the real technician name / phone from the field app, so the customer
+  // tracker can show "Call <technician>" with the correct number for ANY tech,
+  // not only the few in the static phone directory.
+  if (name != null && String(name).trim()) it.techName = String(name).trim();
+  if (phone != null && String(phone).trim()) it.techPhone = String(phone).trim();
   it.updatedAt = new Date().toISOString();
   persist();
   return it;
@@ -265,8 +270,10 @@ function getPublic(token) {
     priority: it.priority,
     symptom: it.symptom || '',
     team: it.truck || '',
-    teamContact: (phoneForTeam(it.truck) || {}).name || '',
-    teamPhone: (phoneForTeam(it.truck) || {}).phone || '',
+    // Prefer the real technician name/number captured from the field app; fall
+    // back to the static phone directory match on the assigned truck/team.
+    teamContact: it.techName || (phoneForTeam(it.truck) || {}).name || '',
+    teamPhone: it.techPhone || (phoneForTeam(it.truck) || {}).phone || '',
     reportedAt: it.reportedAt,
     resolvedAt: it.resolvedAt,
     history: hist,
