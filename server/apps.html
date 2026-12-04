@@ -1,0 +1,128 @@
+<!doctype html>
+<!-- Deluxe Fleet & Operations Portal — © 2026 Deluxe Heavy Equipment Rental L.L.C & Deluxe Energy Solutions L.L.C. All rights reserved. Proprietary & confidential. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deluxe Apps</title>
+<meta name="description" content="All Deluxe apps in one place — Staff Portal, Technician app, Recovery app and the public website. Works on laptop (web) and phone (install).">
+<link rel="icon" href="/icon-192.png?v=7">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=7">
+<link rel="manifest" href="/manifest-portal.json">
+<meta name="theme-color" content="#0a0e13">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Deluxe Apps">
+<link rel="stylesheet" href="/portal-polish.css?v=3">
+<style>
+  :root{--bg:#0a0e13;--panel:#141c26;--panel2:#171f29;--line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.16);
+    --ink:#eef3f9;--muted:#9fb0c3;--faint:#5f6b78;--gold:#e9c56b;--amber:#f4a83a;--teal:#33c6c0;--green:#41c98a;--blue:#5aa2e6;--violet:#a98be6;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{font-family:var(--sans);color:var(--ink);min-height:100dvh;padding:26px 16px 48px;-webkit-font-smoothing:antialiased;
+    background:radial-gradient(120% 55% at 50% -6%,rgba(244,168,58,.14),transparent 55%),radial-gradient(120% 50% at 0% 104%,rgba(51,198,192,.08),transparent 55%),linear-gradient(180deg,#0e141c,#0a0e13 70%);}
+  .wrap{max-width:860px;margin:0 auto;}
+  a{color:inherit;text-decoration:none;}
+  /* header */
+  .head{display:flex;align-items:center;gap:16px;margin-bottom:6px;}
+  .head img{width:66px;height:66px;border-radius:16px;box-shadow:0 10px 26px -12px rgba(0,0,0,.7),0 0 0 1px rgba(233,197,107,.25);}
+  .co{font-size:14px;font-weight:800;letter-spacing:.6px;color:var(--gold);line-height:1.3;}
+  .co small{display:block;font-size:10.5px;letter-spacing:1.6px;color:var(--muted);font-weight:600;margin-top:2px;}
+  h1{font-size:31px;font-weight:900;line-height:1.08;margin:20px 0 4px;letter-spacing:-.4px;}
+  h1 span{color:var(--amber);}
+  .sub{font-size:15px;color:var(--muted);margin-bottom:22px;}
+  .sub b{color:var(--ink);}
+  /* app grid */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .app{position:relative;overflow:hidden;background:linear-gradient(160deg,var(--panel2),var(--panel) 62%);border:1px solid var(--line);
+    border-radius:20px;padding:20px;display:flex;flex-direction:column;--ac:var(--amber);transition:transform .13s ease,border-color .14s ease,box-shadow .16s ease;}
+  .app::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ac);}
+  .app::after{content:"";position:absolute;right:-30px;top:-34px;width:120px;height:120px;border-radius:50%;z-index:0;
+    background:radial-gradient(circle at 40% 40%,color-mix(in srgb,var(--ac) 20%,transparent),transparent 66%);opacity:.6;}
+  .app>*{position:relative;z-index:1;}
+  .app:hover{transform:translateY(-3px);border-color:var(--line2);box-shadow:0 20px 40px -22px rgba(0,0,0,.8);}
+  .app .ico{width:52px;height:52px;border-radius:14px;background:#0c1118;border:1px solid var(--line);display:grid;place-items:center;font-size:27px;}
+  .app h2{font-size:19px;margin:12px 0 3px;}
+  .app .for{font-size:12px;color:var(--ac);font-weight:800;text-transform:uppercase;letter-spacing:.4px;}
+  .app .desc{font-size:13.5px;color:var(--muted);line-height:1.5;margin:8px 0 14px;flex:1;}
+  .app .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .open{background:linear-gradient(180deg,#f4b14a,#e79a2a);color:#20160a;border:none;border-radius:12px;padding:11px 18px;font-size:14.5px;font-weight:800;cursor:pointer;font-family:var(--sans);display:inline-flex;align-items:center;gap:7px;box-shadow:0 10px 22px -12px rgba(244,168,58,.5);}
+  .open.alt{background:linear-gradient(180deg,#223042,#19222e);color:var(--ink);border:1px solid var(--line2);box-shadow:none;}
+  .cp{background:#0c1118;border:1px solid var(--line2);color:var(--ink);border-radius:11px;padding:10px 13px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:var(--sans);}
+  .app .url{font-size:11.5px;color:var(--faint);font-family:var(--mono);margin-top:10px;word-break:break-all;}
+  /* install strip */
+  .install{display:flex;align-items:center;gap:13px;background:linear-gradient(180deg,#1c2735,#151e2a);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-top:16px;}
+  .install .ic{width:46px;height:46px;border-radius:13px;background:#0c1118;display:grid;place-items:center;font-size:23px;flex:0 0 auto;}
+  .install .t{font-size:13.5px;line-height:1.45;}
+  .install .t b{display:block;font-size:15px;}
+  .install .t span{color:var(--muted);font-size:12.5px;}
+  .install a{margin-left:auto;background:linear-gradient(180deg,#f4b14a,#e79a2a);color:#20160a;border-radius:12px;padding:11px 16px;font-weight:800;font-size:13.5px;flex:0 0 auto;white-space:nowrap;}
+  .foot{margin-top:22px;border-top:1px solid var(--line);padding-top:16px;text-align:center;color:var(--muted);font-size:12.5px;}
+  .foot b{color:var(--gold);}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#19222e;border:1px solid var(--line2);color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;box-shadow:0 12px 30px -10px #000;}
+  .toast.show{opacity:1;}
+  @media(max-width:620px){ .grid{grid-template-columns:1fr;} h1{font-size:26px;} .install{flex-wrap:wrap;} .install a{margin-left:0;width:100%;text-align:center;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <img src="/logo-emblem.png?v=7" alt="Deluxe">
+    <div class="co">DELUXE HEAVY EQUIPMENT RENTAL L.L.C<small>DELUXE ENERGY SOLUTIONS · ABU DHABI</small></div>
+  </div>
+
+  <h1>Deluxe <span>Apps</span></h1>
+  <div class="sub">All our apps in one place. Every app works on a <b>laptop (web)</b> and on your <b>phone (install it)</b>.</div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="install">
+    <div class="ic">📲</div>
+    <div class="t"><b>Install any app on your phone</b><span>Open it on your phone, then add it to your Home Screen — full guide inside.</span></div>
+    <a href="/install">How to install →</a>
+  </div>
+
+  <div class="foot"><b>Deluxe Operations</b> · Power Solution &amp; Repairing Services · Abu Dhabi &amp; Al Ain</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var O=location.origin;
+  function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},1800);}
+  var APPS=[
+    {ic:'📱',ac:'var(--amber)',name:'Staff Portal',forwho:'You &amp; the office',path:'/menu',
+      desc:'The main app — Fleet map, Service, Breakdowns, Spares, Schedule, Dashboard, AMC, Repair, Recovery and more. One login, everything inside.'},
+    {ic:'🔧',ac:'var(--green)',name:'Technician App',forwho:'Field technicians',path:'/tech',
+      desc:'Each technician’s jobs for the day — service & breakdown tasks, parts to carry, navigation and step-by-step close-out.'},
+    {ic:'🚚',ac:'var(--blue)',name:'Recovery / Handover',forwho:'Drivers',path:'/recovery',
+      desc:'Delivery & pickup handover — photos, GPS location and the customer’s Emirates ID, saved to the record.'},
+    {ic:'🌐',ac:'var(--teal)',name:'Public Website',forwho:'Customers (no login)',path:'/rent',
+      desc:'Your company website — services, generator sizes and a quote request form. Share this one with customers.'}
+  ];
+  $('grid').innerHTML=APPS.map(function(a){
+    var url=O+a.path;
+    return '<div class="app" style="--ac:'+a.ac+'">'+
+      '<div class="ico">'+a.ic+'</div>'+
+      '<div class="for">'+a.forwho+'</div>'+
+      '<h2>'+a.name+'</h2>'+
+      '<div class="desc">'+a.desc+'</div>'+
+      '<div class="row">'+
+        '<a class="open" href="'+a.path+'">Open ›</a>'+
+        '<button class="cp" data-url="'+url+'">🔗 Copy link</button>'+
+      '</div>'+
+      '<div class="url">'+url+'</div>'+
+    '</div>';
+  }).join('');
+  document.querySelectorAll('.cp').forEach(function(b){
+    b.addEventListener('click',function(){
+      var u=b.getAttribute('data-url');
+      (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast('Link copied ✓');}).catch(function(){ if(navigator.share){navigator.share({url:u}).catch(function(){});} else {toast(u);} });
+    });
+  });
+  if('serviceWorker' in navigator){ window.addEventListener('load',function(){ navigator.serviceWorker.register('/portal-sw.js').catch(function(){}); }); }
+})();
+</script>
+</body>
+</html>
