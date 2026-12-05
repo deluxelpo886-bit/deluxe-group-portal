@@ -147,6 +147,16 @@ try {
   if (h2 && h2.applied) console.log('[seed] hire status updated (05/12): ' + h2.applied + ' unit(s)');
 } catch (e) { console.warn('[seed] hire update 05/12 skipped:', e && e.message); }
 
+// Correction: the MAG Events (Liwa) unit is DG-834, not DG-837 — put DG-834 on
+// hire and DG-837 back in the yard (off-hire).
+try {
+  const h3 = hire.applySeed([
+    { dg: 'DG-834', offHire: false, note: 'On hire - MAG Events, Liwa (05/12/2026)' },
+    { dg: 'DG-837', offHire: true, note: 'Back in yard - correction (MAG Events was DG-834)' },
+  ], 'hire-fix-2026-12-05-834not837');
+  if (h3 && h3.applied) console.log('[seed] hire correction 834-not-837: ' + h3.applied + ' unit(s)');
+} catch (e) { console.warn('[seed] hire correction skipped:', e && e.message); }
+
 // Prune non-fleet units the office does not track. We only record DG- units, so
 // any stray non-DG asset (e.g. DC-804, G-54) is removed from the service and
 // hire stores on every boot. remove() is idempotent, so this guarantees they can
@@ -313,10 +323,22 @@ try {
 try {
   const r3 = rentals.applySeed([
     { dg: 'DG-871', customer: 'MAG EVENTS', rate: 0, startDate: '' },
-    { dg: 'DG-837', customer: 'MAG EVENTS', rate: 0, startDate: '' },
+    { dg: 'DG-834', customer: 'MAG EVENTS', rate: 0, startDate: '' },
     { dg: 'DG-850', customer: 'MOTHERSON', rate: 0, startDate: '' },
-  ], 'rentals-add-2026-12-05-871-837-850');
+  ], 'rentals-add-2026-12-05b-871-834-850');
   if (r3 && r3.applied) console.log('[seed] rental hires updated (05/12): ' + r3.applied + ' unit(s)');
+  // Correction: the MAG Events unit is DG-834, not DG-837. Remove DG-837's
+  // rental once (it was added by mistake). Guarded by a one-time marker.
+  try {
+    const dataDir = path.dirname(process.env.DB_PATH || path.join(__dirname, '..', 'data', 'deluxe.db'));
+    const mk = path.join(dataDir, 'rentals-fix-837.json');
+    if (!fs.existsSync(mk)) {
+      rentals.remove('DG-837');
+      if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
+      fs.writeFileSync(mk, JSON.stringify({ at: new Date().toISOString(), removed: 'DG-837' }));
+      console.log('[seed] corrected: removed DG-837 rental (MAG Events was DG-834)');
+    }
+  } catch (e) { console.warn('[seed] DG-837 rental fix skipped:', e && e.message); }
 } catch (e) { console.warn('[seed] rental hires 05/12 skipped:', e && e.message); }
 
 // Pre-flag the portal customers' units (e.g. Trojan) in the LPO tracker so the
