@@ -30,7 +30,8 @@
     "oilFilter": false,
     "fuelFilter": false,
     "airFilter": false,
-    "notes": "New yard stock - no service logged yet. 160 kVA CAT, available in the yard."
+    "notes": "New yard stock - no service logged yet. 160 kVA CAT, available in the yard.",
+    "snoozeUntil": "2026-12-11"
   },
   {
     "dg": "DG-872",
@@ -147,7 +148,7 @@
     "nextService": 7979,
     "nextServiceDate": "2026-11-20",
     "interval": 350,
-    "dailyHours": 11.0,
+    "dailyHours": 11,
     "currentHours": 7872,
     "currentHoursDate": "2026-11-10",
     "notes": "Serviced 19/10/2026 at 7629h by ROL & Adil - oil, oil filter & fuel filter done; AIR FILTER NOT done (card box blank) - pending, fit at next service. Previous service 23/09 @7229h; ran 400h since = ~15 h/day (heavy). Next 7979h (+350) -> ~11/11/2026. 40 kVA Kirloskar, E 20 Investment Ltd, Al Wathba. [10/11/2026 meter update: controller 7872h. Ran 243h since 19/10 (7629h) over 22 days = ~11 h/day. 107h to next (7979) -> due ~20/11/2026. AIR FILTER still pending from 19/10."
@@ -901,7 +902,7 @@
     "oilFilter": false,
     "fuelFilter": true,
     "airFilter": true,
-    "dailyHours": 1.0,
+    "dailyHours": 1,
     "currentHours": 9742,
     "currentHoursDate": "2026-10-23",
     "nextService": 9960,
@@ -1560,7 +1561,8 @@
     "currentHoursDate": "2026-10-02",
     "nextService": 6412,
     "interval": 450,
-    "notes": "Serviced 26/08/2026 at 5962h - oil, oil filter, fuel filter; AIR FILTER NOT done. OFF-HIRED 30/09 from Grand Falcon (Mussafah) - COLLECTED and returned to yard at 6286h. 320 kVA CAT. Service paused (off-hire); air filter pending before next hire."
+    "notes": "Serviced 26/08/2026 at 5962h - oil, oil filter, fuel filter; AIR FILTER NOT done. OFF-HIRED 30/09 from Grand Falcon (Mussafah) - COLLECTED and returned to yard at 6286h. 320 kVA CAT. Service paused (off-hire); air filter pending before next hire.",
+    "snoozeUntil": "2026-12-11"
   },
   {
     "dg": "DG-557",
@@ -1904,7 +1906,7 @@
     "currentHours": 8559,
     "currentHoursDate": "2026-11-14",
     "notes": "Serviced 22/09/2026 @8346h by IK & Jayraj - oil + oil/fuel filters (air pending). REDEPLOYED to AL REEM ISLAND - RS5 (Ad Dajaya St, The Gate District). Controller 8559h on 14/11/2026. Next service 8796h (~18/12/2026). 200 kVA Cummins.",
-    "dailyHours": 7.0
+    "dailyHours": 7
   },
   {
     "dg": "DG-558",
@@ -2260,7 +2262,8 @@
     "interval": 350,
     "currentHours": 25517,
     "currentHoursDate": "2026-12-01",
-    "notes": "Serviced 20/10/2026 at 25327h by Jayraj & Imran - oil, oil filter, fuel filter done; AIR FILTER STILL PENDING (X on card). Next 25677h (+350). [29/11/2026: RE-HIRED to Malik Al Ghabah Weddings & Events (MAG Events) under DELUXE ENERGY - deployed to Mahader Liwa, Mzeer'ah (Al Dhafra, Liwa). 01/12 controller 25517h, 4622 starts - ~160h to next service; fit the pending air filter at that service. 125 kVA Kirloskar.]"
+    "notes": "Serviced 20/10/2026 at 25327h by Jayraj & Imran - oil, oil filter, fuel filter done; AIR FILTER STILL PENDING (X on card). Next 25677h (+350). [29/11/2026: RE-HIRED to Malik Al Ghabah Weddings & Events (MAG Events) under DELUXE ENERGY - deployed to Mahader Liwa, Mzeer'ah (Al Dhafra, Liwa). 01/12 controller 25517h, 4622 starts - ~160h to next service; fit the pending air filter at that service. 125 kVA Kirloskar.]",
+    "snoozeUntil": "2026-12-11"
   },
   {
     "dg": "DG-854",
@@ -2457,7 +2460,7 @@
     "oilFilter": true,
     "fuelFilter": true,
     "airFilter": false,
-    "dailyHours": 13.0,
+    "dailyHours": 13,
     "currentHours": 32228,
     "currentHoursDate": "2026-10-27",
     "nextService": 32372,
@@ -2698,7 +2701,7 @@
     "nextService": 10051,
     "nextServiceDate": "2026-11-08",
     "interval": 350,
-    "dailyHours": 16.0,
+    "dailyHours": 16,
     "currentHours": 9973,
     "currentHoursDate": "2026-11-03",
     "notes": "350h service done 17/10/2026 at 9701h by ROL & Adeel - oil, oil filter & fuel filter done; AIR FILTER NOT done (card box blank) - pending, fit at next service. Ran 417h since the 23/09 service (9284h) = ~17.4 h/day (heavy). Next 10051h (+350); next date set by usage -> ~06/11/2026. 125 kVA Weichai, Trojan, Yas Island. (Was 46h overdue; now serviced - urgent/fixed-date cleared.) | Meter 9973h on 03/11/2026 - ran 272h in 17 days = ~16 h/day. Only 78h to next (10051h) -> due ~08/11/2026 (soon)."
@@ -2962,7 +2965,7 @@
     "oilFilter": true,
     "fuelFilter": true,
     "airFilter": false,
-    "dailyHours": 8.0,
+    "dailyHours": 8,
     "nextService": 34641,
     "nextServiceDate": "2027-01-04",
     "interval": 350,
@@ -4063,7 +4066,7 @@
     "oilFilter": true,
     "fuelFilter": true,
     "airFilter": true,
-    "dailyHours": 4.0,
+    "dailyHours": 4,
     "nextService": 4202,
     "interval": 350,
     "currentHours": 3929,
@@ -4392,7 +4395,7 @@
     "oilFilter": true,
     "fuelFilter": true,
     "airFilter": true,
-    "dailyHours": 9.0,
+    "dailyHours": 9,
     "nextService": 4874,
     "nextServiceDate": "2026-11-26",
     "interval": 350,
@@ -4740,7 +4743,7 @@
     "nextService": 5088,
     "nextServiceDate": "2026-12-05",
     "interval": 350,
-    "dailyHours": 11.0,
+    "dailyHours": 11,
     "currentHours": 4738,
     "currentHoursDate": "2026-11-03",
     "notes": "Serviced 03/11/2026 @ 4738h by Shafiullah - oil, oil filter, fuel filter done; AIR FILTER NOT done (card box blank) - pending, fit at next visit. Ran 341h since 03/10 service (4397h) = ~11 h/day. Next 5088h (+350) -> due ~05/12/2026. 160 kVA Kirloskar, Green Ston, Al Ain."
@@ -4757,7 +4760,7 @@
     "nextService": 2728,
     "nextServiceDate": "2026-11-30",
     "interval": 350,
-    "dailyHours": 13.0,
+    "dailyHours": 13,
     "notes": "Serviced 03/11/2026 @ 2378h by Jayraj & Imran - oil, oil filter, fuel filter, air filter ALL done. Next 2728h (+350). 100 kVA Perkins, Trojan, Yas Island. [Superseded by 25/11 service.]"
   },
   {
@@ -4772,7 +4775,7 @@
     "nextService": 3133,
     "nextServiceDate": "2026-12-14",
     "interval": 350,
-    "dailyHours": 18.0,
+    "dailyHours": 18,
     "currentHours": 2783,
     "currentHoursDate": "2026-11-25",
     "notes": "Serviced 25/11/2026 @ 2783h by Sonu & Hussain - oil, oil filter, fuel filter done; AIR FILTER NOT done (X on card - pending, fit next service). Controller 2783h. Ran 405h since 03/11 (22 days) = ~18 h/day (HEAVY, up from ~13). Was 55h past the 2728 target (slightly overdue when serviced). Next 3133h (+350) -> ~14/12/2026. NOTE: Jayraj had flagged a part to replace at this service - confirm if done. 100 kVA Perkins, Trojan, Yas Island."
@@ -4789,7 +4792,7 @@
     "nextService": 13734,
     "nextServiceDate": "2026-11-25",
     "interval": 350,
-    "dailyHours": 17.0,
+    "dailyHours": 17,
     "notes": "Serviced 04/11/2026 @ 13384h by Jayraj & Imran - oil, oil filter, fuel filter AND AIR FILTER all done (air filter was pending from 16/10 - now fitted). Ran 323h since 16/10 (~17 h/day, heavy). Next 13734h (+350) -> due ~25/11/2026. 160 kVA FG Wilson, Trojan, ICAD III. [Superseded by 25/11 service.]"
   },
   {
@@ -4804,7 +4807,7 @@
     "nextService": 14095,
     "nextServiceDate": "2026-12-16",
     "interval": 350,
-    "dailyHours": 17.0,
+    "dailyHours": 17,
     "currentHours": 13745,
     "currentHoursDate": "2026-11-25",
     "notes": "Serviced 25/11/2026 @ 13745h by Sonu & Hussain - oil, oil filter, fuel filter done. AIR FILTER NOT done (pending - to be fitted next visit). Was 11h past the 13734 target (slightly overdue when serviced). Ran 361h since 04/11 (~17 h/day, heavy 24h unit). Next 14095h (+350) -> ~16/12/2026. 160 kVA FG Wilson, Trojan, ICAD III."
@@ -4890,7 +4893,7 @@
     "nextService": 32776,
     "nextServiceDate": "2026-12-12",
     "interval": 450,
-    "dailyHours": 12.0,
+    "dailyHours": 12,
     "currentHours": 32326,
     "currentHoursDate": "2026-11-05",
     "notes": "Serviced 05/11/2026 @ 32326h by Jayraj & Imran - oil, oil filter, fuel filter, air filter ALL done. Next 32776h (+450), ~12 h/day -> due ~12/12/2026. 220 kVA Kirloskar, National Projects, Baniyas West."
@@ -4924,7 +4927,7 @@
     "nextService": 8753,
     "nextServiceDate": "2026-11-20",
     "interval": 350,
-    "dailyHours": 24.0,
+    "dailyHours": 24,
     "notes": "Serviced 05/11/2026 @ 8403h by Sonu & Hussain - oil + oil/fuel filters; air NOT. Ran overdue (24 h/day). Superseded by the 24/11/2026 service at 8858h. 160 kVA Kirloskar, KAT, Dubai Al Jadaf.",
     "fixedDays": 15
   },
@@ -4940,7 +4943,7 @@
     "nextService": 9208,
     "nextServiceDate": "2026-12-09",
     "interval": 350,
-    "dailyHours": 24.0,
+    "dailyHours": 24,
     "fixedDays": 15,
     "currentHours": 8858,
     "currentHoursDate": "2026-11-24",
@@ -4958,7 +4961,7 @@
     "nextService": 14773,
     "nextServiceDate": "2026-12-26",
     "interval": 350,
-    "dailyHours": 2.0,
+    "dailyHours": 2,
     "currentHours": 14423,
     "currentHoursDate": "2026-12-01",
     "notes": "Serviced 05/11/2026 @14423h by Adeel & Rol (oil, oil filter, fuel filter). [01/12/2026: controller 14423h 47m, 3681 starts - AIR FILTER now fitted (card tick, clears the pending). Meter STATIC - ran ~0h in 26 days (true standby unit). Per site: SKIP next service 25 days -> recheck ~26/12/2026. Hours target 14773h still far off at near-zero usage.] 100 kVA Kirloskar, Ramah, Al Ain (Airport St)."
@@ -5319,7 +5322,7 @@
     "oilFilter": true,
     "fuelFilter": true,
     "airFilter": false,
-    "dailyHours": 11.0,
+    "dailyHours": 11,
     "nextService": 8321,
     "nextServiceDate": "2026-12-20",
     "interval": 350,

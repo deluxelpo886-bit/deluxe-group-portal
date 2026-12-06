@@ -171,6 +171,10 @@ function logService(rec) {
     // plan regardless of the hours/date window (e.g. a far-site big set the office
     // wants serviced on the next trip no matter what).
     urgent: !!rec.urgent,
+    // Office "skip / snooze until" date (YYYY-MM-DD): the unit is held out of the
+    // due/overdue lists until this date, then resumes normally. Used to skip an
+    // area the team isn't visiting yet (e.g. a far site for a few days).
+    snoozeUntil: (rec.snoozeUntil && /^\d{4}-\d\d-\d\d/.test(String(rec.snoozeUntil))) ? String(rec.snoozeUntil).slice(0, 10) : ((prev && prev.snoozeUntil) || null),
     updatedAt: new Date().toISOString(),
   };
 
@@ -399,6 +403,11 @@ function classifyDue(g, todayStr, opts) {
   const windowDays = opts.windowDays > 0 ? opts.windowDays : 7;
   if (!g) return { state: 'ok', send: false, confirmed: false, label: '' };
   if (g.offHire) return { state: 'paused', send: false, confirmed: false, label: 'Paused (off-hire)' };
+  // Office "skip until" — hold this unit out of the due/overdue lists until the
+  // snooze date passes, then it resumes normally.
+  if (g.snoozeUntil && /^\d{4}-\d\d-\d\d/.test(String(g.snoozeUntil)) && String(g.snoozeUntil).slice(0, 10) >= todayStr) {
+    return { state: 'snoozed', send: false, confirmed: false, snoozeUntil: String(g.snoozeUntil).slice(0, 10), label: 'Skipped until ' + String(g.snoozeUntil).slice(0, 10) };
+  }
 
   const hasReading = g.currentHours != null && isFinite(Number(g.currentHours));
   if (hasReading) {
