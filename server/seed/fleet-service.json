@@ -5399,5 +5399,20 @@
     "currentHours": 9333,
     "currentHoursDate": "2026-11-20",
     "notes": "Serviced 20/11/2026 @9333h (controller 9333h58m) - oil + all filters done - before going on hire to Future Pipe Industries (Energy). Next 9533h (+200, re-hire check per card). 220 kVA Iveco."
+  },
+  {
+    "dg": "DG-730",
+    "hours": 450,
+    "date": "2026-12-06",
+    "technician": "ADEEL",
+    "oil": true,
+    "oilFilter": true,
+    "fuelFilter": true,
+    "airFilter": true,
+    "currentHours": 450,
+    "currentHoursDate": "2026-12-06",
+    "nextService": 1067,
+    "interval": 617,
+    "notes": "Serviced 06/12/2026 @ 450h by Adeel - oil, oil filter, fuel filter AND air filter all done (all four ticked on card). Next service due at 1067h per card (~617h run). NEW unit: DG-730 was not previously in the fleet master - added from this service card. kVA / brand / customer / location still TBC - please confirm so it shows on the map."
   }
 ]
