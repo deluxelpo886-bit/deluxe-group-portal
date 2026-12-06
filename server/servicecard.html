@@ -218,8 +218,7 @@
     document.querySelectorAll('style').forEach(function(s){ styles+=s.textContent; });
     var w=window.open('','_blank'); if(!w){ window.print(); return; }
     w.document.open();
-    w.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Service Card '+esc(CUR||'')+'</title><style>'+styles+'</style></head><body><div class="svc">'+el.innerHTML+'</div><scr'+'ipt>window.onload=function(){setTimeout(function(){try{window.focus();window.print();}catch(e){}},500);};</scr'+'ipt>  <script src="/idle-logout.js?v=1" defer></script>
-</body></html>');
+    w.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Service Card '+esc(CUR||'')+'</title><style>'+styles+'</style></head><body><div class="svc">'+el.innerHTML+'</div><scr'+'ipt>window.onload=function(){setTimeout(function(){try{window.focus();window.print();}catch(e){}},500);};</scr'+'ipt></body></html>');
     w.document.close();
   }
 
@@ -272,5 +271,6 @@
   if(TOKEN){ boot(); } else { showLogin(); }
 })();
 </script>
+<script src="/idle-logout.js?v=1" defer></script>
 </body>
 </html>
