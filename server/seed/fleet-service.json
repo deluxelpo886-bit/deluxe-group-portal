@@ -5401,18 +5401,20 @@
     "notes": "Serviced 20/11/2026 @9333h (controller 9333h58m) - oil + all filters done - before going on hire to Future Pipe Industries (Energy). Next 9533h (+200, re-hire check per card). 220 kVA Iveco."
   },
   {
-    "dg": "DG-730",
-    "hours": 450,
+    "dg": "DG-430",
+    "hours": 617,
     "date": "2026-12-06",
     "technician": "ADEEL",
     "oil": true,
     "oilFilter": true,
     "fuelFilter": true,
     "airFilter": true,
-    "currentHours": 450,
+    "dailyHours": 9.7,
+    "currentHours": 617,
     "currentHoursDate": "2026-12-06",
-    "nextService": 1067,
-    "interval": 617,
-    "notes": "Serviced 06/12/2026 @ 450h by Adeel - oil, oil filter, fuel filter AND air filter all done (all four ticked on card). Next service due at 1067h per card (~617h run). NEW unit: DG-730 was not previously in the fleet master - added from this service card. kVA / brand / customer / location still TBC - please confirm so it shows on the map."
+    "nextService": 967,
+    "nextServiceDate": "2027-01-11",
+    "interval": 350,
+    "notes": "Serviced 06/12/2026 @ 617h by Adeel - oil, oil filter, fuel filter AND air filter all done (all four this time, including the fuel + air filters pending from 03/11). Next 967h (+350). Card had +450 written (next 1067) in error - corrected to the standard +350 cycle = 967h. Running ~9.7 h/day (297->617h in 33 days) -> due ~11/01/2027. 150 kVA Kirloskar, Al Shuwaib (Hydro Power)."
   }
 ]
