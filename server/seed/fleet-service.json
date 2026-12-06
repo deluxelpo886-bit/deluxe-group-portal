@@ -3988,9 +3988,9 @@
     "dailyHours": 11.2,
     "nextService": 3167,
     "interval": 450,
-    "currentHours": 2717,
-    "currentHoursDate": "2026-10-23",
-    "notes": "Serviced 23/10/2026 at 2716.8h by Sonu & Hussain - oil, oil filter, fuel filter done; AIR FILTER NOT done (X on card - pending). Next 3166.8h (+450). 472h since 11/09 service = ~11.2 h/day -> on 12h plan due ~29/11. 440 kVA Cummins, Al Masriya, Khalifa Industrial City B (KIZAD)."
+    "currentHours": 2818.3,
+    "currentHoursDate": "2026-12-06",
+    "notes": "Serviced 23/10/2026 at 2716.8h by Sonu & Hussain - oil, oil filter, fuel filter done; AIR FILTER NOT done (X on card - pending). Next 3166.8h (+450). Current meter 2818.3h confirmed 06/12/2026 (controller shows tenths) -> 348h left to next service. Only ~101h run since 23/10 (~2.3 h/day) - light use / idle during move to Motherson KIZAD. 440 kVA Cummins, now on hire Motherson, KIZAD. AIR FILTER still pending from the last service."
   },
   {
     "dg": "DG-479",
@@ -5416,5 +5416,51 @@
     "nextServiceDate": "2027-01-11",
     "interval": 350,
     "notes": "Serviced 06/12/2026 @ 617h by Adeel - oil, oil filter, fuel filter AND air filter all done (all four this time, including the fuel + air filters pending from 03/11). Next 967h (+350). Card had +450 written (next 1067) in error - corrected to the standard +350 cycle = 967h. Running ~9.7 h/day (297->617h in 33 days) -> due ~11/01/2027. 150 kVA Kirloskar, Al Shuwaib (Hydro Power)."
+  },
+  {
+    "dg": "DG-871",
+    "hours": 250,
+    "date": "2026-12-05",
+    "technician": "BALA",
+    "oil": true,
+    "oilFilter": true,
+    "fuelFilter": true,
+    "airFilter": true,
+    "currentHours": 250,
+    "currentHoursDate": "2026-12-05",
+    "nextService": 600,
+    "interval": 350,
+    "notes": "Serviced 05/12/2026 @ 250h by Bala - oil, oil filter, fuel filter AND air filter all done (running-in / first service). Next 600h (+350 house interval for 160 kVA). NOTE: card wrote '250' in the next-service box - applied the standard +350 cycle (600h); tell me if a shorter running-in interval is wanted. 160 kVA CAT, on hire MAG Events, Liwa."
+  },
+  {
+    "dg": "DG-834",
+    "hours": 6288,
+    "date": "2026-12-05",
+    "technician": "MUKHTAR & JOHN",
+    "oil": true,
+    "oilFilter": true,
+    "fuelFilter": true,
+    "airFilter": false,
+    "currentHours": 6288,
+    "currentHoursDate": "2026-12-05",
+    "nextService": 6738,
+    "interval": 450,
+    "notes": "Serviced 05/12/2026 @ 6288h by Mukhtar & John - oil, oil filter, fuel filter done; AIR FILTER NOT done (not ticked on card - pending). Next 6738h (+450). Follows return to yard @6286h (02/10); now re-hired to MAG Events, Liwa. 320 kVA CAT."
+  },
+  {
+    "dg": "DG-864",
+    "hours": 2461,
+    "date": "2026-12-06",
+    "technician": "ADEEL & ROL",
+    "oil": true,
+    "oilFilter": true,
+    "fuelFilter": true,
+    "airFilter": true,
+    "dailyHours": 8,
+    "currentHours": 2461,
+    "currentHoursDate": "2026-12-06",
+    "nextService": 2811,
+    "interval": 350,
+    "notes": "Serviced 06/12/2026 @ 2461h by Adeel & Rol - oil, oil filter, fuel filter AND air filter all done. Next 2811h (+350). Follows 2144h service 27/10 (controller 2396h on 28/11) - running ~8 h/day. Serviced a little early (previous next was 2494h)."
   }
 ]
