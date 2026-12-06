@@ -5479,5 +5479,22 @@
     "nextServiceDate": "2027-01-07",
     "interval": 450,
     "notes": "Serviced 06/12/2026 @ 6086h by Sonu Hussain - oil, oil filter, fuel filter done; AIR FILTER NOT done (X on card - pending). Next 6536h (+450). ~14 h/day (5579h on 31/10 -> 6086h in 36 days). 320 kVA Caterpillar, AlNawars Transport, Al Ajban."
+  },
+  {
+    "dg": "DG-823",
+    "hours": 6984,
+    "date": "2026-12-06",
+    "technician": "SONU HUSSAIN",
+    "oil": true,
+    "oilFilter": true,
+    "fuelFilter": true,
+    "airFilter": false,
+    "dailyHours": 12.7,
+    "currentHours": 6984,
+    "currentHoursDate": "2026-12-06",
+    "nextService": 7434,
+    "nextServiceDate": "2027-01-10",
+    "interval": 450,
+    "notes": "Serviced 06/12/2026 @ 6984h by Sonu Hussain (controller 6984h confirmed) - oil, oil filter, fuel filter done; AIR FILTER NOT done (X on card - pending). Next 7434h (+450). ~12.7 h/day (6551h on 02/11 -> 6984h in 34 days). 320 kVA Caterpillar, Noor Al Sahara Ready Mix, Jumeirah Islands Dubai."
   }
 ]
