@@ -5428,9 +5428,9 @@
     "airFilter": true,
     "currentHours": 2.3,
     "currentHoursDate": "2026-12-06",
-    "nextService": 250,
-    "interval": 248,
-    "notes": "Commissioning / running-in service 05/12/2026 by Bala - oil, oil filter, fuel filter AND air filter all fitted. DSE controller 06/12 shows Engine Run Time 2h 18m, 21 starts -> essentially new (only ~2.3 h run). Next service due at 250 h per card. CORRECTED: the '250' on the card is the NEXT-SERVICE target (service at 250 h), NOT the current meter - the set has run only 2 h, not 250 h. NEW 160 kVA CAT, on hire MAG Events, Liwa."
+    "nextService": 350,
+    "interval": 348,
+    "notes": "Commissioning / running-in service 05/12/2026 by Bala - oil, oil filter, fuel filter AND air filter all fitted. DSE controller 06/12 shows Engine Run Time 2h 18m, 21 starts -> essentially new (only ~2.3 h run). Next service due at 350 h. NOTE: the set has run only ~2 h so far (the '250' on the card was not the current meter). NEW 160 kVA CAT, on hire MAG Events, Liwa."
   },
   {
     "dg": "DG-834",
