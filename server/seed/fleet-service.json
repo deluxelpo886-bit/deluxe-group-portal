@@ -5419,18 +5419,18 @@
   },
   {
     "dg": "DG-871",
-    "hours": 250,
+    "hours": 2.3,
     "date": "2026-12-05",
     "technician": "BALA",
     "oil": true,
     "oilFilter": true,
     "fuelFilter": true,
     "airFilter": true,
-    "currentHours": 250,
-    "currentHoursDate": "2026-12-05",
-    "nextService": 600,
-    "interval": 350,
-    "notes": "Serviced 05/12/2026 @ 250h by Bala - oil, oil filter, fuel filter AND air filter all done (running-in / first service). Next 600h (+350 house interval for 160 kVA). NOTE: card wrote '250' in the next-service box - applied the standard +350 cycle (600h); tell me if a shorter running-in interval is wanted. 160 kVA CAT, on hire MAG Events, Liwa."
+    "currentHours": 2.3,
+    "currentHoursDate": "2026-12-06",
+    "nextService": 250,
+    "interval": 248,
+    "notes": "Commissioning / running-in service 05/12/2026 by Bala - oil, oil filter, fuel filter AND air filter all fitted. DSE controller 06/12 shows Engine Run Time 2h 18m, 21 starts -> essentially new (only ~2.3 h run). Next service due at 250 h per card. CORRECTED: the '250' on the card is the NEXT-SERVICE target (service at 250 h), NOT the current meter - the set has run only 2 h, not 250 h. NEW 160 kVA CAT, on hire MAG Events, Liwa."
   },
   {
     "dg": "DG-834",
