@@ -155,6 +155,10 @@ try {
     { dg: 'DG-837', offHire: true, note: 'Back in yard - correction (MAG Events was DG-834)' },
   ], 'hire-fix-2026-12-05-834not837');
   if (h3 && h3.applied) console.log('[seed] hire correction 834-not-837: ' + h3.applied + ' unit(s)');
+  const h4 = hire.applySeed([
+    { dg: 'DG-494', offHire: true, note: 'Off-hired 05/12/2026 - returned to yard (ex KAT, Dubai Al Jadaf)' },
+  ], 'hire-2026-12-07-dg494yard');
+  if (h4 && h4.applied) console.log('[seed] DG-494 off-hire (to yard): ' + h4.applied + ' unit(s)');
 } catch (e) { console.warn('[seed] hire correction skipped:', e && e.message); }
 
 // Prune non-fleet units the office does not track. We only record DG- units, so
