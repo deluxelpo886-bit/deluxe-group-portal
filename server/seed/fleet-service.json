@@ -5496,5 +5496,22 @@
     "nextServiceDate": "2027-01-10",
     "interval": 450,
     "notes": "Serviced 06/12/2026 @ 6984h by Sonu Hussain (controller 6984h confirmed) - oil, oil filter, fuel filter done; AIR FILTER NOT done (X on card - pending). Next 7434h (+450). ~12.7 h/day (6551h on 02/11 -> 6984h in 34 days). 320 kVA Caterpillar, Noor Al Sahara Ready Mix, Jumeirah Islands Dubai."
+  },
+  {
+    "dg": "DG-564",
+    "hours": 672,
+    "date": "2026-12-07",
+    "technician": "SONU HUSSAIN",
+    "oil": true,
+    "oilFilter": true,
+    "fuelFilter": true,
+    "airFilter": false,
+    "dailyHours": 11.5,
+    "currentHours": 672,
+    "currentHoursDate": "2026-12-07",
+    "nextService": 1022,
+    "nextServiceDate": "2027-01-06",
+    "interval": 350,
+    "notes": "Serviced 07/12/2026 @ 672h by Sonu Hussain (controller 672h49m confirmed) - oil, oil filter, fuel filter done; AIR FILTER NOT done (empty box). Next 1022h (+350). ~11.5 h/day (322h on 06/11 -> 672h in 31 days). On schedule (was due 672h ~08/12). ** AIR FILTER now pending 2 services running (06/11 + 07/12) - fit urgently. ** 100 kVA Kirloskar, Emdad, Kizad-B."
   }
 ]
