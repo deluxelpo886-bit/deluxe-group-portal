@@ -1857,6 +1857,22 @@ app.get('/plan', (req, res) => {
   res.sendFile(path.join(__dirname, 'plan.html'), { cacheControl: false });
 });
 
+// Service Run Sheet — pick today's units, auto-build a route (farthest-first),
+// draw a real Leaflet map (same-origin /tiles proxy) and print a team run report
+// (map + timeline + job sheets). Runs entirely off /api/service/status.
+app.get(['/runsheet', '/run-sheet', '/route-plan'], (req, res) => {
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; "
+      + "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+      + "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+      + "img-src 'self' data: https:; connect-src 'self'; font-src 'self' data:; "
+      + "manifest-src 'self'; worker-src 'self';"
+  );
+  res.set('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'runsheet.html'), { cacheControl: false });
+});
+
 // Service plan grouped by AREA - a live, print-ready list of on-hire units due
 // / overdue for service, grouped by area so the team can clear a zone at a time.
 app.get(['/service-areas', '/servicebyarea', '/area-plan', '/service-plan-area'], (req, res) => {

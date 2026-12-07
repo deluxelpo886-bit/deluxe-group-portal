@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<!-- Deluxe Fleet & Operations Portal — © 2026 Deluxe Heavy Equipment Rental L.L.C & Deluxe Energy Solutions L.L.C. All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Deluxe — Service Run Sheet</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14181c">
+<link rel="stylesheet" href="/vendor/leaflet.css"/>
+<script src="/vendor/leaflet.js"></script>
+<style>
+  :root{ --bg:#14181c; --panel:#1c2126; --panel2:#20262c; --line:#2c333a; --text:#e8ecef; --muted:#8b95a1;
+    --amber:#e8a13a; --green:#4caf7d; --green-bg:#1a2e24; --red:#e0644a; --red-bg:#33201c; --blue:#5b9bd5;
+    --sans:'Inter',-apple-system,'Segoe UI',sans-serif; --mono:'JetBrains Mono','SF Mono',Consolas,monospace;
+    --navy:#143c6b; --gold:#b8902f; }
+  *{box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);margin:0;padding:20px 14px 70px;}
+  .wrap{max-width:1000px;margin:0 auto;}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin-bottom:6px;}
+  h1{font-size:22px;margin:0 0 4px;}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 16px;line-height:1.5;}
+  label{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:0 0 5px;}
+  input,select{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:9px 11px;border-radius:8px;font-family:var(--sans);font-size:14px;outline:none;}
+  input:focus,select:focus{border-color:var(--amber);}
+  .btn{background:var(--amber);color:#1a1300;border:none;padding:10px 16px;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap;}
+  .btn.sec{background:var(--panel2);color:var(--text);border:1px solid var(--line);}
+  .btn:disabled{opacity:.5;cursor:default;}
+  .controls{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px;}
+  .controls .fld input{width:150px;}
+  .controls .fld input.sm{width:92px;}
+  .picker{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden;}
+  .picker .ph{display:flex;align-items:center;gap:10px;padding:12px 15px;border-bottom:1px solid var(--line);background:var(--panel2);flex-wrap:wrap;}
+  .picker .ph .n{font-size:15px;font-weight:700;}
+  .picker .ph .c{font-family:var(--mono);font-size:12px;color:var(--muted);}
+  .picker .pb{max-height:340px;overflow:auto;padding:4px 0;}
+  .prow{display:flex;align-items:center;gap:10px;padding:8px 15px;border-bottom:1px solid #232a30;cursor:pointer;}
+  .prow:hover{background:#191e23;}
+  .prow input[type=checkbox]{width:17px;height:17px;accent-color:var(--amber);flex-shrink:0;}
+  .prow .dg{font-family:var(--mono);font-weight:700;min-width:70px;}
+  .prow .m{color:var(--muted);font-size:12.5px;flex:1;min-width:0;}
+  .prow .m b{color:var(--text);}
+  .pill{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:20px;}
+  .pill.over{background:var(--red-bg);color:var(--red);} .pill.soon{background:#2a2620;color:var(--amber);}
+  .pill.ok{background:var(--green-bg);color:var(--green);} .pill.na{background:#23282e;color:var(--muted);}
+  .empty{color:var(--muted);text-align:center;padding:26px;}
+  /* ===== printable report (light) ===== */
+  #report{display:none;background:#fff;color:#232b33;border-radius:12px;padding:0;margin-top:6px;overflow:hidden;border:1px solid var(--line);}
+  #report.show{display:block;}
+  .rp{padding:16px 18px;}
+  .rhdr{display:flex;align-items:center;gap:12px;border-bottom:3px solid var(--navy);padding:14px 18px;}
+  .rhdr img.e{height:42px;} .rhdr img.n{height:32px;background:#fff;border-radius:6px;padding:2px 5px;}
+  .rhdr .t{margin-left:auto;text-align:right;}
+  .rhdr .k{letter-spacing:3px;font-size:9px;font-weight:700;color:var(--gold);text-transform:uppercase;}
+  .rhdr h2{font-size:18px;font-weight:800;color:var(--navy);margin:1px 0;}
+  .rhdr .s{font-size:9.5px;color:#5a6672;}
+  .banner{background:var(--navy);color:#fff;border-radius:8px;padding:9px 13px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:14px 18px 0;}
+  .banner .big{font-size:15px;font-weight:800;color:#fff;}
+  .banner .lab{font-size:7.5px;letter-spacing:1px;text-transform:uppercase;color:#aecbff;}
+  .banner .cell{border-left:1px solid rgba(255,255,255,.25);padding-left:14px;}
+  .banner .cell:first-child{border-left:none;padding-left:0;}
+  #rmap{height:360px;width:100%;}
+  .sec2{font-size:12px;font-weight:800;color:var(--navy);border-bottom:2px solid var(--navy);padding-bottom:3px;margin:14px 0 7px;}
+  table.rt{width:100%;border-collapse:collapse;font-size:9.4px;}
+  table.rt th,table.rt td{border:1px solid #d7dee6;padding:4px 6px;text-align:left;vertical-align:top;}
+  table.rt th{background:var(--navy);color:#fff;} table.rt tr:nth-child(even) td{background:#f3f6fa;}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .jc{border:1px solid #d7dee6;border-radius:9px;padding:8px 10px;}
+  .jc .tp{display:flex;align-items:center;gap:7px;margin-bottom:3px;}
+  .jc .num{background:var(--gold);color:#fff;font-weight:800;font-size:11px;border-radius:50%;width:19px;height:19px;display:flex;align-items:center;justify-content:center;}
+  .jc .dg{font-size:13px;font-weight:800;color:var(--navy);}
+  .jc .kva{margin-left:auto;background:#f3f6fa;border:1px solid #d7dee6;border-radius:5px;padding:1px 7px;font-weight:700;font-size:8.6px;color:#1f4e79;}
+  .jc .r{font-size:8.6px;color:#5a6672;margin-bottom:1px;} .jc .r b{color:#232b33;}
+  .jc a{color:#1f4e79;text-decoration:none;font-size:8.4px;}
+  .movebtns button{background:#20262c;color:#e8ecef;border:1px solid #2c333a;border-radius:5px;width:22px;height:22px;cursor:pointer;font-weight:700;}
+  @media print{
+    body{background:#fff;padding:0;} .noprint{display:none !important;}
+    #report{border:none;border-radius:0;margin:0;} .wrap{max-width:none;}
+    #rmap{height:300px;}
+    .cards{page-break-inside:auto;}
+  }
+  /* login */
+  #overlay{display:none;position:fixed;inset:0;background:rgba(10,13,16,.92);z-index:9999;align-items:center;justify-content:center;padding:20px;}
+  #overlay .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px 22px;max-width:360px;width:100%;text-align:center;}
+  #overlay .field{text-align:left;margin-bottom:11px;} #overlay .field input{width:100%;}
+  #overlay .err{color:var(--red);font-size:12.5px;min-height:16px;margin-bottom:6px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="noprint">
+    <div class="eyebrow">Deluxe Operations</div>
+    <h1>🗺️ Service Run Sheet</h1>
+    <p class="sub">Pick the units for today's run (due units are pre-ticked), press <b>Build route</b>, and you get a route map + timeline + job sheets — ready to <b>🖨️ Print</b> for the team. Route is auto-ordered <b>farthest-first, ending near base</b>; nudge any stop with ▲▼.</p>
+
+    <div class="controls">
+      <div class="fld"><label>Team / technician</label><input type="text" id="team" placeholder="e.g. Sonu Hussain"></div>
+      <div class="fld"><label>Date</label><input type="date" id="date"></div>
+      <div class="fld"><label>Depart (time)</label><input type="text" id="start" class="sm" value="04:30"></div>
+      <div class="fld"><label>Min / service</label><input type="text" id="mins" class="sm" value="75"></div>
+      <div class="fld"><label>Base (lat,lon)</label><input type="text" id="base" value="24.3462,54.4998"></div>
+      <button class="btn" id="buildBtn">Build route →</button>
+      <button class="btn sec" id="printBtn" style="display:none;">🖨️ Print</button>
+      <button class="btn sec" id="signOut" style="display:none;">Sign out</button>
+    </div>
+
+    <div class="picker">
+      <div class="ph"><span class="n">Units for this run</span><span class="c" id="pcount">—</span>
+        <span style="margin-left:auto;display:flex;gap:8px;">
+          <input type="text" id="search" placeholder="search DG / customer…" style="width:170px;">
+          <button class="btn sec" id="selDue" style="font-size:12px;padding:7px 11px;">Tick due</button>
+          <button class="btn sec" id="selNone" style="font-size:12px;padding:7px 11px;">Clear</button>
+        </span>
+      </div>
+      <div class="pb" id="picker"><div class="empty">Loading units…</div></div>
+    </div>
+  </div>
+
+  <div id="report">
+    <div class="rhdr">
+      <img class="e" src="/logo-emblem.png?v=7"><img class="n" src="/logo-energy.png?v=7">
+      <div class="t"><div class="k">Service Run · Route &amp; Travel Plan</div><h2 id="rtitle">Service Team Route</h2><div class="s">Base &amp; return: Mussafah, Abu Dhabi · Deluxe Operations</div></div>
+    </div>
+    <div class="banner" id="rbanner"></div>
+    <div class="rp">
+      <div class="sec2">Route map</div>
+      <div id="rmap"></div>
+      <div class="sec2" style="margin-top:14px;">Timeline &amp; travel</div>
+      <div id="rtimeline"></div>
+      <div class="sec2" style="margin-top:14px;">Job sheets</div>
+      <div class="cards" id="rcards"></div>
+      <div class="sec2" style="margin-top:14px;">Generator capacity</div>
+      <div id="rkva"></div>
+      <p style="font-size:8.6px;color:#5a6672;margin-top:8px;" id="rlink"></p>
+      <p style="font-size:7.8px;color:#9aa5b1;margin-top:8px;border-top:1px solid #d7dee6;padding-top:6px;">© 2026 Deluxe Heavy Equipment Rental L.L.C &amp; Deluxe Energy Solutions L.L.C · Distances &amp; times are estimates — verify with live Google Maps traffic.</p>
+    </div>
+  </div>
+</div>
+
+<div id="overlay">
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 14px;"><img src="/logo-emblem.png?v=7" style="height:50px;"><img src="/logo-energy.png?v=7" style="height:40px;background:#fff;border-radius:8px;padding:3px 7px;"></div>
+    <div class="eyebrow">Deluxe Operations</div>
+    <h1 style="font-size:19px;margin:0 0 4px;">Run Sheet — Sign in</h1>
+    <p class="sub" style="margin-bottom:16px;">Sign in to build the route.</p>
+    <div class="field"><label>Email</label><input type="text" id="loginEmail" placeholder="deluxeoperationhead" autocomplete="username"></div>
+    <div class="field"><label>Password</label><input type="password" id="loginPass" placeholder="Password" autocomplete="current-password"></div>
+    <div class="err" id="loginErr"></div>
+    <button class="btn" id="loginBtn" style="width:100%;padding:12px;">Sign in</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var LS='deluxeFleetToken';
+  var TOKEN=localStorage.getItem(LS)||'';
+  var $=function(id){return document.getElementById(id);};
+  $('date').value=new Date().toISOString().slice(0,10);
+  var UNITS=[], SEL={}, ROUTE=[], map=null, layer=null;
+  function authHeaders(){ return {'Authorization':'Bearer '+TOKEN}; }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+
+  // ---- auth ----
+  function showLogin(msg){ $('overlay').style.display='flex'; if(msg)$('loginErr').textContent=msg; $('signOut').style.display='none'; }
+  function hideLogin(){ $('overlay').style.display='none'; $('signOut').style.display=''; load(); }
+  async function doLogin(){
+    var email=$('loginEmail').value.trim(), password=$('loginPass').value;
+    $('loginErr').textContent=''; $('loginBtn').textContent='Signing in…'; $('loginBtn').disabled=true;
+    try{
+      var r=await fetch('/api/fleet/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,password:password})});
+      var d=await r.json().catch(function(){return{};});
+      if(!r.ok||!d.token) throw new Error(d.error||'Login failed');
+      TOKEN=d.token; localStorage.setItem(LS,TOKEN); hideLogin();
+    }catch(e){ $('loginErr').textContent=e.message||'Login failed'; }
+    finally{ $('loginBtn').textContent='Sign in'; $('loginBtn').disabled=false; }
+  }
+  $('loginBtn').addEventListener('click',doLogin);
+  $('overlay').addEventListener('keydown',function(e){ if(e.key==='Enter') doLogin(); });
+  $('signOut').addEventListener('click',function(){ TOKEN=''; localStorage.removeItem(LS); showLogin('Signed out.'); });
+
+  // ---- geo helpers ----
+  function hav(a,b){var R=6371,t=function(x){return x*Math.PI/180;};var dLat=t(b.lat-a.lat),dLon=t(b.lon-a.lon);var s=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dLon/2)*Math.sin(dLon/2);return 2*R*Math.asin(Math.sqrt(s));}
+  var ROADF=1.28;
+  function legKm(a,b){return hav(a,b)*ROADF;}
+  function legMin(km){var v=km>40?95:(km>15?70:50);return km/v*60;}
+  function basePt(){var p=($('base').value||'24.3462,54.4998').split(',');return {lat:parseFloat(p[0])||24.3462,lon:parseFloat(p[1])||54.4998,name:'Mussafah (base)'};}
+  function fmt(m){m=Math.round(m);var d=Math.floor(m/1440);var h=Math.floor(m/60)%24,mm=m%60;return (h<10?'0':'')+h+':'+(mm<10?'0':'')+mm+(d>0?' +'+d+'d':'');}
+  function fmtDur(m){m=Math.round(m);var h=Math.floor(m/60),mm=m%60;return (h?h+' h ':'')+mm+' m';}
+
+  // ---- load units ----
+  async function load(){
+    try{
+      var r=await fetch('/api/service/status',{cache:'no-store',headers:authHeaders()});
+      if(r.status===401){ showLogin('Please sign in.'); return; }
+      var j=await r.json();
+      UNITS=(j.generators||[]).filter(function(g){ return !g.offHire && typeof g.lat==='number' && typeof g.lon==='number' && g.lat && g.lon; });
+      // pre-tick due / overdue / soon
+      SEL={};
+      UNITS.forEach(function(g){ var st=g.due&&g.due.state; if(st==='due'||st==='confirm'||st==='plan') SEL[g.dg]=true; });
+      renderPicker();
+    }catch(e){ $('picker').innerHTML='<div class="empty">Could not load units.</div>'; }
+  }
+  function dueInfo(g){
+    var st=g.due&&g.due.state, lab=(g.due&&g.due.label)||'';
+    if(st==='due'||st==='confirm') return {cls:'over',txt:lab||'due'};
+    if(st==='plan') return {cls:'soon',txt:lab||'soon'};
+    if(st==='snoozed') return {cls:'na',txt:lab||'skipped'};
+    if(st==='ok') return {cls:'ok',txt:lab||'ok'};
+    return {cls:'na',txt:lab||'—'};
+  }
+  function renderPicker(){
+    var q=($('search').value||'').toLowerCase();
+    var list=UNITS.filter(function(g){ return !q || (g.dg+' '+(g.customer||'')+' '+(g.location||'')).toLowerCase().indexOf(q)>=0; });
+    // sort: due first, then by DG
+    var order={over:0,soon:1,ok:2,na:3};
+    list.sort(function(a,b){ var da=order[dueInfo(a).cls], db=order[dueInfo(b).cls]; return da-db || String(a.dg).localeCompare(String(b.dg)); });
+    if(!list.length){ $('picker').innerHTML='<div class="empty">No matching on-hire units with GPS.</div>'; }
+    else{
+      $('picker').innerHTML=list.map(function(g){
+        var di=dueInfo(g), ck=SEL[g.dg]?'checked':'';
+        return '<label class="prow"><input type="checkbox" data-dg="'+esc(g.dg)+'" '+ck+'>'
+          +'<span class="dg">'+esc(g.dg)+'</span>'
+          +'<span class="m"><b>'+esc(g.customer||'—')+'</b> · '+esc(g.location||'—')+(g.kva?(' · '+g.kva+' kVA'):'')+'</span>'
+          +'<span class="pill '+di.cls+'">'+esc(di.txt)+'</span></label>';
+      }).join('');
+      Array.prototype.forEach.call($('picker').querySelectorAll('input[type=checkbox]'),function(cb){
+        cb.addEventListener('change',function(){ SEL[cb.getAttribute('data-dg')]=cb.checked; updateCount(); });
+      });
+    }
+    updateCount();
+  }
+  function updateCount(){ var n=UNITS.filter(function(g){return SEL[g.dg];}).length; $('pcount').textContent=n+' selected / '+UNITS.length+' on hire'; }
+  $('search').addEventListener('input',renderPicker);
+  $('selDue').addEventListener('click',function(){ UNITS.forEach(function(g){ var c=dueInfo(g).cls; SEL[g.dg]=(c==='over'||c==='soon'); }); renderPicker(); });
+  $('selNone').addEventListener('click',function(){ SEL={}; renderPicker(); });
+
+  // ---- build route ----
+  function orderStops(base, stops){
+    if(stops.length<=1) return stops.slice();
+    var rem=stops.slice();
+    rem.sort(function(a,b){ return hav(base,b)-hav(base,a); });   // farthest from base first
+    var ordered=[rem.shift()], cur=ordered[0];
+    while(rem.length){ rem.sort(function(a,b){ return hav(cur,a)-hav(cur,b); }); cur=rem.shift(); ordered.push(cur); }
+    return ordered;
+  }
+  $('buildBtn').addEventListener('click',function(){
+    var stops=UNITS.filter(function(g){ return SEL[g.dg]; }).map(function(g){ return {dg:g.dg,lat:g.lat,lon:g.lon,kva:g.kva,brand:g.brand,customer:g.customer,location:g.location,next:g.nextService,cur:g.currentHours,dueLabel:(g.due&&g.due.label)||''}; });
+    if(!stops.length){ alert('Tick at least one unit for the run.'); return; }
+    ROUTE=orderStops(basePt(), stops);
+    renderReport();
+  });
+
+  function renderReport(){
+    var base=basePt(), mins=parseFloat($('mins').value)||75;
+    var startM=(function(){var p=($('start').value||'04:30').split(':');return (parseInt(p[0],10)||0)*60+(parseInt(p[1],10)||0);})();
+    var team=$('team').value.trim(), date=$('date').value;
+    $('rtitle').textContent='Service Team Route — '+ (date? new Date(date+'T00:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : '');
+    // legs
+    var pts=[base].concat(ROUTE).concat([base]);
+    var totKm=0,totDrive=0,rows=[],t=startM;
+    rows.push(['—','<b>Depart '+esc(base.name)+'</b>','—','—','<b>'+fmt(t)+'</b>','Load tools, oil &amp; filters','—',fmt(t)]);
+    for(var i=0;i<ROUTE.length;i++){
+      var from=pts[i], to=ROUTE[i];
+      var km=legKm(from,to), dm=legMin(km); totKm+=km; totDrive+=dm; t+=dm;
+      var arr=fmt(t); t+=mins; var lv=fmt(t);
+      rows.push([(i+1), esc(prevName(i,base))+' → <b>'+esc(to.dg)+'</b> '+esc(to.location||''), km.toFixed(0)+' km', fmtDur(dm), arr, 'Service (oil + filters)', mins+' m', lv]);
+    }
+    // return
+    var lastFrom=ROUTE[ROUTE.length-1], rkm=legKm(lastFrom,base), rdm=legMin(rkm); totKm+=rkm; totDrive+=rdm; t+=rdm;
+    rows.push(['—','<b>'+esc(lastFrom.location||lastFrom.dg)+' → '+esc(base.name)+'</b>', rkm.toFixed(0)+' km', fmtDur(rdm), '<b>~'+fmt(t)+'</b>', 'End of run + report','—','—']);
+    // banner
+    $('rbanner').innerHTML=''
+      +cell('Team', team||'—')
+      +cell('Date', date||'—')
+      +cell('Depart', fmt(startM))
+      +cell('Jobs', String(ROUTE.length))
+      +cell('Distance', '~'+Math.round(totKm)+' km')
+      +cell('Driving', '~'+fmtDur(totDrive))
+      +cell('Est. finish', '~'+fmt(t));
+    // timeline table
+    var th='<table class="rt"><tr><th>#</th><th>Leg</th><th>Dist</th><th>Drive</th><th>Arrive</th><th>Job</th><th>On site</th><th>Leave</th></tr>';
+    rows.forEach(function(r){ th+='<tr>'+r.map(function(c){return '<td>'+c+'</td>';}).join('')+'</tr>'; });
+    th+='<tr style="background:#eef3f8;font-weight:700;"><td colspan="2">TOTALS</td><td>~'+Math.round(totKm)+' km</td><td>~'+fmtDur(totDrive)+'</td><td colspan="4">Driving + '+ROUTE.length+' stops</td></tr></table>';
+    $('rtimeline').innerHTML=th;
+    // job cards (with reorder)
+    $('rcards').innerHTML=ROUTE.map(function(u,i){
+      var kw=u.kva?Math.round(u.kva*0.8):null;
+      return '<div class="jc"><div class="tp"><span class="num">'+(i+1)+'</span><span class="dg">'+esc(u.dg)+'</span>'
+        +(u.kva?'<span class="kva">'+u.kva+' kVA'+(kw?' · ~'+kw+' kW':'')+'</span>':'')
+        +'<span class="movebtns" style="margin-left:6px;display:inline-flex;gap:3px;">'
+          +'<button data-mv="'+i+'" data-dir="-1" title="up">▲</button><button data-mv="'+i+'" data-dir="1" title="down">▼</button></span></div>'
+        +'<div class="r"><b>'+esc(u.customer||'—')+'</b> · '+esc(u.brand||'')+'</div>'
+        +'<div class="r">'+esc(u.location||'—')+'</div>'
+        +'<div class="r"><b>GPS:</b> '+u.lat.toFixed(5)+', '+u.lon.toFixed(5)+(u.next?(' · next '+u.next+' h'):'')+'</div>'
+        +'<a href="https://maps.google.com/?q='+u.lat+','+u.lon+'">maps.google.com/?q='+u.lat.toFixed(5)+','+u.lon.toFixed(5)+'</a></div>';
+    }).join('');
+    Array.prototype.forEach.call($('rcards').querySelectorAll('button[data-mv]'),function(b){
+      b.addEventListener('click',function(){ var i=+b.getAttribute('data-mv'), d=+b.getAttribute('data-dir'), j=i+d; if(j<0||j>=ROUTE.length) return; var tmp=ROUTE[i];ROUTE[i]=ROUTE[j];ROUTE[j]=tmp; renderReport(); });
+    });
+    // kva table
+    var kh='<table class="rt"><tr><th>Unit</th><th>kVA</th><th>Max load (kW)</th><th>Best ~80%</th><th>Brand</th><th>Customer</th></tr>';
+    ROUTE.forEach(function(u){ var kw=u.kva?Math.round(u.kva*0.8):null; kh+='<tr><td><b>'+esc(u.dg)+'</b></td><td>'+(u.kva||'—')+'</td><td>'+(kw?kw+' kW':'—')+'</td><td>'+(kw?'~'+Math.round(kw*0.8)+' kW':'—')+'</td><td>'+esc(u.brand||'—')+'</td><td>'+esc(u.customer||'—')+'</td></tr>'; });
+    kh+='</table>'; $('rkva').innerHTML=kh;
+    // full route gmaps link
+    var dir='https://www.google.com/maps/dir/'+base.lat+','+base.lon+'/'+ROUTE.map(function(u){return u.lat+','+u.lon;}).join('/')+'/'+base.lat+','+base.lon;
+    $('rlink').innerHTML='<b>Full-route navigation:</b> <a href="'+dir+'">open in Google Maps</a>';
+    // show + map
+    $('report').classList.add('show'); $('printBtn').style.display='';
+    drawMap(base);
+    $('report').scrollIntoView({behavior:'smooth'});
+  }
+  function prevName(i,base){ return i===0 ? base.name : (ROUTE[i-1].location||ROUTE[i-1].dg); }
+  function cell(l,v){ return '<div class="cell"><div class="lab">'+esc(l)+'</div><div class="big">'+esc(v)+'</div></div>'; }
+
+  function drawMap(base){
+    if(!window.L){ return; }
+    if(!map){ map=L.map('rmap',{scrollWheelZoom:false,zoomControl:true}); L.tileLayer('/tiles/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map); }
+    if(layer){ map.removeLayer(layer); } layer=L.layerGroup().addTo(map);
+    var pts=[[base.lat,base.lon]];
+    L.marker([base.lat,base.lon],{icon:L.divIcon({className:'',html:'<div style="background:#143c6b;color:#fff;border-radius:6px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:800;box-shadow:0 1px 4px rgba(0,0,0,.4);">⌂</div>',iconSize:[26,26],iconAnchor:[13,13]})}).bindTooltip('Base — '+base.name).addTo(layer);
+    ROUTE.forEach(function(u,i){ pts.push([u.lat,u.lon]);
+      L.marker([u.lat,u.lon],{icon:L.divIcon({className:'',html:'<div style="background:#b8902f;color:#fff;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:800;box-shadow:0 1px 4px rgba(0,0,0,.4);">'+(i+1)+'</div>',iconSize:[26,26],iconAnchor:[13,13]})}).bindTooltip('<b>'+esc(u.dg)+'</b> · '+esc(u.customer||'')+'<br>'+esc(u.location||'')).addTo(layer); });
+    pts.push([base.lat,base.lon]);
+    L.polyline(pts,{color:'#b8902f',weight:4,opacity:.85}).addTo(layer);
+    map.fitBounds(L.latLngBounds(pts).pad(0.15));
+    setTimeout(function(){ map.invalidateSize(); },200);
+  }
+
+  $('buildBtn') && $('printBtn').addEventListener('click',function(){ setTimeout(function(){window.print();},200); });
+
+  if(TOKEN){ hideLogin(); } else { showLogin(); }
+})();
+</script>
+<script src="/idle-logout.js?v=1" defer></script>
+</body>
+</html>
