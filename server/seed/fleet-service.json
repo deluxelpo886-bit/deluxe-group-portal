@@ -4691,10 +4691,10 @@
     "nextService": 6765,
     "nextServiceDate": "2026-12-29",
     "interval": 350,
-    "dailyHours": 6.2,
-    "currentHours": 6415,
-    "currentHoursDate": "2026-11-03",
-    "notes": "Serviced 03/11/2026 @ 6415h by Jayraj & Imran - oil, oil filter, fuel filter, air filter ALL done. Controller 6415h confirmed. Done a little early (was due 6480h/12-11). Next 6765h (+350), ~6.2 h/day -> due ~29/12/2026. 30 kVA Perkins, Total, Al Dhafra (Al Bihouth / Nexus L&T)."
+    "dailyHours": 5.3,
+    "currentHours": 6596,
+    "currentHoursDate": "2026-12-07",
+    "notes": "Serviced 03/11/2026 @ 6415h by Jayraj & Imran - oil, oil filter, fuel filter, air filter ALL done. Next 6765h (+350). Current meter 6596h confirmed 07/12/2026 (controller 6596h40m) -> 169h to next service. ~5.3 h/day (6415h on 03/11 -> 6596h in 34 days). 30 kVA Perkins, Total, Al Dhafra (Al Bihouth / Nexus L&T)."
   },
   {
     "dg": "DG-430",
