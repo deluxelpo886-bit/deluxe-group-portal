@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#14181c">
 <link rel="stylesheet" href="/vendor/leaflet.css"/>
 <script src="/vendor/leaflet.js"></script>
+<script src="/otp-verify.js?v=1"></script>
 <style>
   :root{ --bg:#14181c; --panel:#1c2126; --panel2:#20262c; --line:#2c333a; --text:#e8ecef; --muted:#8b95a1;
     --amber:#e8a13a; --green:#4caf7d; --green-bg:#1a2e24; --red:#e0644a; --red-bg:#33201c; --blue:#5b9bd5;
@@ -168,7 +169,13 @@
     try{
       var r=await fetch('/api/fleet/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,password:password})});
       var d=await r.json().catch(function(){return{};});
-      if(!r.ok||!d.token) throw new Error(d.error||'Login failed');
+      if(d&&d.otpRequired&&d.pendingId){
+        if(!window.deluxeOtpVerify) throw new Error('A login code was sent to your email — open the Morning Plan page to enter it, then come back.');
+        var _t=await window.deluxeOtpVerify(d.pendingId,d.sentTo);
+        if(!_t) throw new Error('Sign-in cancelled.');
+        TOKEN=_t; localStorage.setItem(LS,TOKEN); hideLogin(); return;
+      }
+      if(!r.ok||!d.token) throw new Error(d.error||(r.status>=500?'Server busy — try again':'Login failed'));
       TOKEN=d.token; localStorage.setItem(LS,TOKEN); hideLogin();
     }catch(e){ $('loginErr').textContent=e.message||'Login failed'; }
     finally{ $('loginBtn').textContent='Sign in'; $('loginBtn').disabled=false; }
