@@ -5360,12 +5360,12 @@
     "airFilter": true,
     "dailyHours": 12.3,
     "nextService": 4541,
-    "nextServiceDate": "2026-12-07",
+    "nextServiceDate": "2026-12-17",
     "interval": 450,
-    "fixedDays": 18,
-    "currentHours": 4091,
-    "currentHoursDate": "2026-11-19",
-    "notes": "Serviced 19/11/2026 @4091h by Sonu & Hussain - oil + oil filter + fuel filter + AIR FILTER all done (air finally cleared, pending since 15/10). Next 4541h (+450); next service date set to 07/12/2026 (ops). 320 kVA CAT, Gulf Contracting, Dubai (Hessyan First)."
+    "currentHours": 4341,
+    "currentHoursDate": "2026-12-08",
+    "snoozeUntil": "2026-12-17",
+    "notes": "Serviced 19/11/2026 @4091h by Sonu & Hussain - oil + oil filter + fuel filter + AIR FILTER all done. Next 4541h (+450). Current meter 4341h on 08/12/2026 -> 200h left to next service. SKIP / move service to 17/12/2026 (ops 08/12) - held out of due lists until then. 320 kVA CAT, Gulf Contracting, Dubai (Hessyan First)."
   },
   {
     "dg": "DG-838",
