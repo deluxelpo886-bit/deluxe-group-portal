@@ -4908,12 +4908,12 @@
     "fuelFilter": true,
     "airFilter": false,
     "nextService": 897,
-    "nextServiceDate": "2026-12-05",
+    "nextServiceDate": "2026-12-26",
     "interval": 450,
-    "dailyHours": 14.9,
-    "currentHours": 447,
-    "currentHoursDate": "2026-11-05",
-    "notes": "Serviced 05/11/2026 @ 447h by Adeel & Rol - oil, oil filter, fuel filter done; AIR FILTER NOT done (card X) - pending. First running service (new unit, 0h @06/10). ~14.9 h/day. Next 897h (+450) -> due ~05/12/2026. 380 kVA CAT, Noor Al Shahra, Al Faya."
+    "dailyHours": 7.1,
+    "currentHours": 681,
+    "currentHoursDate": "2026-12-08",
+    "notes": "Serviced 05/11/2026 @ 447h by Adeel & Rol - oil, oil filter, fuel filter done; AIR FILTER NOT done (card X) - pending. First running service (new unit, 0h @06/10). Current meter 681h confirmed 08/12/2026 (controller 681h39m, 108 starts) -> 216h to next service. ~7.1 h/day (447h on 05/11 -> 681h in 33 days). Next 897h (+450). 380 kVA CAT, Noor Al Shahra, Al Faya."
   },
   {
     "dg": "DG-494",
