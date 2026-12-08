@@ -654,10 +654,10 @@
     "fuelFilter": true,
     "airFilter": false,
     "nextService": 9658,
-    "nextServiceDate": "2026-12-06",
+    "nextServiceDate": "2026-12-20",
     "interval": 350,
-    "notes": "Site still CLOSED on 16/11/2026 - service SKIPPED, deferred 20 days. Review ~06/12/2026 (unit not running while site closed). Next service 9658h when it resumes. 83 kVA, KON, Al Dhannah City (Ruwais).",
-    "fixedDays": 76
+    "snoozeUntil": "2026-12-20",
+    "notes": "Site still CLOSED - service deferred. Move service to 20/12/2026 (ops 08/12) - held out of due lists until then. Next service 9658h when it resumes. 83 kVA, KON, Al Dhannah City (Ruwais)."
   },
   {
     "dg": "DG-829",
@@ -5160,8 +5160,8 @@
     "dailyHours": 10.1,
     "currentHours": 9838,
     "currentHoursDate": "2026-11-09",
-    "snoozeUntil": "2026-12-17",
-    "notes": "350h service done 09/11/2026 @ 9838h by Rol & Adil - oil, oil filter, fuel filter & air filter ALL done. Ran 352h since 05/10 (9486h) over 35 days = ~10.1 h/day. Next 10188h (+350) -> due ~14/12/2026. SKIP (ops 08/12) - held out of due/overdue until 17/12/2026. 45 kVA JET, Agritek, Al Bahyah Farms."
+    "snoozeUntil": "2026-12-21",
+    "notes": "350h service done 09/11/2026 @ 9838h by Rol & Adil - oil, oil filter, fuel filter & air filter ALL done. Ran 352h since 05/10 (9486h) over 35 days = ~10.1 h/day. Next 10188h (+350) -> due ~14/12/2026. SKIP (ops) - held out of due/overdue until 21/12/2026. 45 kVA JET, Agritek, Al Bahyah Farms."
   },
   {
     "dg": "DG-816",
@@ -5212,7 +5212,7 @@
     "dailyHours": 6.3,
     "currentHours": 8935,
     "currentHoursDate": "2026-11-10",
-    "snoozeUntil": "2026-12-22",
+    "snoozeUntil": "2026-12-21",
     "notes": "350h service done 10/11/2026 @ 8935h by Rol & Adil - oil, oil filter & fuel filter done; AIR FILTER STILL NOT done (dash on card) - pending since the 15/08 service, skipped again. Clears the overdue (was due 8741h). Ran 544h since 15/08 (8391h) = ~6.3 h/day. Next 9285h (+350) -> ~05/01/2027. SKIP 15 days (ops 07/12) - held out of due/overdue until 22/12/2026. 40 kVA Kirloskar, Total Power, MBZ Mussafah."
   },
   {
@@ -5227,6 +5227,7 @@
     "nextService": 10245,
     "nextServiceDate": "2027-04-05",
     "interval": 350,
+    "snoozeUntil": "2026-12-21",
     "dailyHours": 2.4,
     "currentHours": 9895,
     "currentHoursDate": "2026-11-10",
