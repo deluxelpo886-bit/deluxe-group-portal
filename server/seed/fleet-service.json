@@ -3860,9 +3860,9 @@
     "nextService": 33749,
     "nextServiceDate": "2026-12-09",
     "interval": 350,
-    "currentHours": 33399,
-    "currentHoursDate": "2026-11-15",
-    "notes": "Serviced 15/11/2026 at 33399h by Sonu & Hussain - oil + oil filter + fuel filter changed; AIR FILTER NOT. Next service 33749h (+350). ~14.7 h/day (heavy use). 160 kVA, on hire Hydro Power, near E75 (KIZAD/Al Samha)."
+    "currentHours": 33776,
+    "currentHoursDate": "2026-12-08",
+    "notes": "Serviced 15/11/2026 at 33399h by Sonu & Hussain - oil + oil filter + fuel filter changed; AIR FILTER NOT. Next service 33749h (+350). Current meter 33776h confirmed 08/12/2026 (controller, 4449 starts) -> 27h OVERDUE, service now. ~16.4 h/day (heavy use, 33399->33776 in 23 days). 160 kVA, on hire Hydro Power, near E75 (KIZAD/Al Samha)."
   },
   {
     "dg": "DG-549",
