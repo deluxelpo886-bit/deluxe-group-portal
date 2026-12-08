@@ -108,6 +108,7 @@
     var due=[];
     gens.forEach(function(g){
       if(g.offHire) return;                       // only on-hire units
+      if(g.due && g.due.state==='snoozed') return; // ops skipped/moved - hide until the date
       var nd=parseD(g.nextServiceDate);
       var cur=(typeof g.currentHours==='number')?g.currentHours:null;
       var nh=(typeof g.nextService==='number')?g.nextService:null;

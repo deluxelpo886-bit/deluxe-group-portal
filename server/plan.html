@@ -406,6 +406,9 @@
       // service does not count. They keep their next-350-hours target and pick
       // it back up when they go on hire again. Never dispatch them.
       if(g.offHire || d.zone==='Yard'){ pausedCount++; return; }
+      // Ops "skip / move service" — a snoozed unit is held out of the plan until
+      // its snooze date passes, then it reappears automatically.
+      if(g.due && g.due.state==='snoozed'){ pausedCount++; return; }
       var daysTo=dayDiff(when,g.nextServiceDate);
       if(daysTo===null || daysTo>win) return;
       picked.push({
@@ -438,6 +441,7 @@
     gens.forEach(function(g){
       var d=dir[String(g.dg).toUpperCase()]||{};
       if(g.offHire || d.zone==='Yard') return;            // paused in yard - skip
+      if(g.due && g.due.state==='snoozed') return;         // deferred by ops - skip
       if(!activeZones[d.zone||'Unknown']) return;          // only areas we're visiting
       if(pickedDG[String(g.dg).toUpperCase()]) return;     // already a due unit
       var daysTo=g.nextServiceDate?dayDiff(when,g.nextServiceDate):null;
