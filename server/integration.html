@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<!-- Deluxe Fleet & Operations Portal — © 2026 Deluxe Heavy Equipment Rental L.L.C & Deluxe Energy Solutions L.L.C. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Deluxe — Netsonic Integration</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14181c">
+<script src="/otp-verify.js?v=1"></script>
+<style>
+  :root{ --bg:#14181c; --panel:#1c2126; --panel2:#20262c; --line:#2c333a; --text:#e8ecef; --muted:#8b95a1;
+    --amber:#e8a13a; --green:#4caf7d; --green-bg:#16271e; --red:#e0644a; --red-bg:#301d19; --blue:#5b9bd5;
+    --sans:'Inter',-apple-system,'Segoe UI',sans-serif; --mono:'JetBrains Mono','SF Mono',Consolas,monospace; }
+  *{box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);margin:0;padding:20px 14px 70px;}
+  .wrap{max-width:900px;margin:0 auto;}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin-bottom:6px;}
+  h1{font-size:22px;margin:0 0 4px;}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 16px;line-height:1.5;}
+  .btn{background:var(--amber);color:#1a1300;border:none;padding:10px 16px;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;}
+  .btn.sec{background:var(--panel2);color:var(--text);border:1px solid var(--line);}
+  .btn:disabled{opacity:.5;cursor:default;}
+  .status{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px;flex-wrap:wrap;}
+  .dot{width:14px;height:14px;border-radius:50%;flex-shrink:0;}
+  .dot.on{background:var(--green);box-shadow:0 0 0 4px rgba(76,175,125,.2);}
+  .dot.off{background:var(--red);box-shadow:0 0 0 4px rgba(224,100,74,.18);}
+  .status .big{font-size:17px;font-weight:800;}
+  .status .meta{color:var(--muted);font-size:12.5px;}
+  .pill{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:700;padding:2px 9px;border-radius:20px;}
+  .pill.verify{background:#2a2620;color:var(--amber);} .pill.live{background:var(--green-bg);color:var(--green);}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;}
+  .card .n{font-size:26px;font-weight:800;} .card .l{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em;margin-top:2px;}
+  .card .a{color:var(--green);font-size:11px;margin-top:3px;}
+  h2{font-size:14px;margin:18px 0 8px;border-bottom:1px solid var(--line);padding-bottom:6px;}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;}
+  th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em;}
+  td code{font-family:var(--mono);font-size:11.5px;color:var(--blue);}
+  .flow{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:8px 0;}
+  .flow .step{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);}
+  .flow .step:last-child{border-bottom:none;}
+  .flow .num{background:var(--amber);color:#1a1300;font-weight:800;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;}
+  .flow .step.done .num{background:var(--green);color:#042a17;}
+  .flow .t{font-weight:700;font-size:13.5px;} .flow .d{color:var(--muted);font-size:12px;margin-top:2px;}
+  .checklist{list-style:none;padding:0;margin:0;}
+  .checklist li{padding:7px 0;border-bottom:1px solid var(--line);color:var(--muted);font-size:13px;}
+  .checklist li b{color:var(--text);}
+  .note{background:#16221c;border:1px solid #294637;border-radius:10px;padding:11px 14px;color:#9fd8bb;font-size:12.5px;margin:10px 0;}
+  .warn{background:var(--red-bg);border:1px solid #5a2a22;border-radius:10px;padding:11px 14px;color:#f0b3a6;font-size:12.5px;margin:10px 0;}
+  .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;}
+  #overlay{display:none;position:fixed;inset:0;background:rgba(10,13,16,.92);z-index:9999;align-items:center;justify-content:center;padding:20px;}
+  #overlay .card2{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px 22px;max-width:360px;width:100%;text-align:center;}
+  #overlay .field{text-align:left;margin-bottom:11px;} #overlay input{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:9px 11px;border-radius:8px;font-size:14px;}
+  #overlay label{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;margin-bottom:5px;}
+  #overlay .err{color:var(--red);font-size:12.5px;min-height:16px;margin-bottom:6px;}
+  @media(max-width:620px){ .grid{grid-template-columns:repeat(2,1fr);} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Deluxe Operations · ERP Integration</div>
+  <h1>🔗 Netsonic Sync</h1>
+  <p class="sub">Live connector between the Deluxe Operations Portal and the <b>Netsonic rental ERP</b>. Pulls on/off-hire, service-due, invoices and customers automatically — replacing manual entry. Safe by design: <b>verify-only first</b>, writes to live data only once the field mapping is confirmed.</p>
+
+  <div class="toolbar">
+    <button class="btn" id="syncBtn">↻ Sync now</button>
+    <button class="btn sec" id="refreshBtn">Refresh status</button>
+    <button class="btn sec" id="signOut" style="display:none;">Sign out</button>
+    <span id="lastSync" class="sub" style="margin:0;"></span>
+  </div>
+
+  <div class="status" id="statusBar"><span class="dot off"></span><span class="big">Loading…</span></div>
+
+  <div class="grid" id="counts"></div>
+
+  <h2>Data endpoints polled from Netsonic</h2>
+  <table id="endpoints"><tr><th>Data</th><th>Direction</th><th>Netsonic endpoint</th><th>Into the portal</th></tr></table>
+
+  <h2>Safe integration protocol</h2>
+  <div class="flow" id="flow"></div>
+
+  <div id="whenOff" style="display:none;">
+    <h2>To connect (what Netsonic provides)</h2>
+    <ul class="checklist">
+      <li><b>API base URL</b> — e.g. https://api.netsonic.ae (HTTPS only)</li>
+      <li><b>API key / token</b> — a <b>read-only</b> key for the four data endpoints (sent as <code>Authorization: Bearer …</code>)</li>
+      <li><b>Endpoint paths + API docs</b> — for on/off-hire, service-due, invoices, customers (with 1–2 sample JSON responses each)</li>
+      <li><b>Sandbox/test environment</b> — so we verify the field mapping before touching live data</li>
+      <li><b>Our server IP</b> for their allow-list (we can provide the Render egress IP)</li>
+    </ul>
+    <div class="note">Once these are provided, we set them as <b>environment variables</b> on the portal (never in code or the browser) and the connector goes live in <b>verify-only</b> mode within minutes. Nothing is written to live data until we confirm the mapping and switch on <code>apply</code>.</div>
+  </div>
+</div>
+
+<div id="overlay">
+  <div class="card2">
+    <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 14px;"><img src="/logo-emblem.png?v=7" style="height:50px;"><img src="/logo-energy.png?v=7" style="height:40px;background:#fff;border-radius:8px;padding:3px 7px;"></div>
+    <div class="eyebrow">Deluxe Operations</div>
+    <h1 style="font-size:19px;margin:0 0 12px;">Netsonic Sync — Sign in</h1>
+    <div class="field"><label>Email</label><input type="text" id="loginEmail" placeholder="deluxeoperationhead"></div>
+    <div class="field"><label>Password</label><input type="password" id="loginPass" placeholder="Password"></div>
+    <div class="err" id="loginErr"></div>
+    <button class="btn" id="loginBtn" style="width:100%;padding:12px;">Sign in</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var LS='deluxeFleetToken', TOKEN=localStorage.getItem(LS)||'';
+  var $=function(id){return document.getElementById(id);};
+  function authHeaders(){ return {'Authorization':'Bearer '+TOKEN}; }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+
+  function showLogin(msg){ $('overlay').style.display='flex'; if(msg)$('loginErr').textContent=msg; $('signOut').style.display='none'; }
+  function hideLogin(){ $('overlay').style.display='none'; $('signOut').style.display=''; load(); }
+  async function doLogin(){
+    var email=$('loginEmail').value.trim(), password=$('loginPass').value;
+    $('loginErr').textContent=''; $('loginBtn').textContent='Signing in…'; $('loginBtn').disabled=true;
+    try{
+      var r=await fetch('/api/fleet/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,password:password})});
+      var d=await r.json().catch(function(){return{};});
+      if(d&&d.otpRequired&&d.pendingId){
+        if(!window.deluxeOtpVerify) throw new Error('A login code was sent to your email — open the Morning Plan page to enter it, then come back.');
+        var _t=await window.deluxeOtpVerify(d.pendingId,d.sentTo); if(!_t) throw new Error('Sign-in cancelled.');
+        TOKEN=_t; localStorage.setItem(LS,TOKEN); hideLogin(); return;
+      }
+      if(!r.ok||!d.token) throw new Error(d.error||'Login failed');
+      TOKEN=d.token; localStorage.setItem(LS,TOKEN); hideLogin();
+    }catch(e){ $('loginErr').textContent=e.message||'Login failed'; }
+    finally{ $('loginBtn').textContent='Sign in'; $('loginBtn').disabled=false; }
+  }
+  $('loginBtn').addEventListener('click',doLogin);
+  $('overlay').addEventListener('keydown',function(e){ if(e.key==='Enter') doLogin(); });
+  $('signOut').addEventListener('click',function(){ TOKEN=''; localStorage.removeItem(LS); showLogin('Signed out.'); });
+
+  var DIRN = {
+    hires:{dir:'Hire → Portal', into:'On/off-hire status, yard list, map'},
+    serviceDue:{dir:'ERP → Portal', into:'Service-due feed, plan, alarms'},
+    invoices:{dir:'ERP → Portal', into:'Real income for the P&L'},
+    customers:{dir:'ERP → Portal', into:'Customer & site reference'}
+  };
+  function renderEndpoints(ep){
+    var rows='<tr><th>Data</th><th>Direction</th><th>Netsonic endpoint</th><th>Into the portal</th></tr>';
+    ['hires','serviceDue','invoices','customers'].forEach(function(k){
+      var info=DIRN[k]||{};
+      rows+='<tr><td><b>'+k+'</b></td><td>'+esc(info.dir||'')+'</td><td><code>'+esc((ep&&ep[k])||'—')+'</code></td><td>'+esc(info.into||'')+'</td></tr>';
+    });
+    $('endpoints').innerHTML=rows;
+  }
+  function renderFlow(configured, apply){
+    var steps=[
+      {t:'1 · Netsonic provides API access',d:'Base URL + read-only API key + endpoint docs + sample responses.',done:configured},
+      {t:'2 · Connector enabled (verify-only)',d:'Credentials set as environment variables. Fetches & counts data — writes NOTHING yet.',done:configured},
+      {t:'3 · Confirm field mapping',d:'Office verifies the fetched rows look right at this page before any auto-update.',done:configured&&apply},
+      {t:'4 · Switch on auto-apply',d:'Hire/service/income update automatically on a 15-min poll. Manual entry no longer needed.',done:apply}
+    ];
+    $('flow').innerHTML=steps.map(function(s){return '<div class="step'+(s.done?' done':'')+'"><div class="num">'+(s.done?'✓':s.t.split(' ')[0])+'</div><div><div class="t">'+esc(s.t.replace(/^\d+ · /,''))+'</div><div class="d">'+esc(s.d)+'</div></div></div>';}).join('');
+  }
+  function renderCounts(c,ap){
+    c=c||{}; ap=ap||{};
+    function card(n,l,a){return '<div class="card"><div class="n">'+(n||0)+'</div><div class="l">'+l+'</div>'+(a!=null?'<div class="a">'+a+' applied</div>':'')+'</div>';}
+    $('counts').innerHTML=card(c.hires,'Hire records',ap.hires)+card(c.serviceDue,'Service-due',ap.serviceDue)+card(c.invoices,'Invoices')+card(c.customers,'Customers');
+  }
+  async function load(){
+    try{
+      var r=await fetch('/api/netsonic/status',{cache:'no-store',headers:authHeaders()});
+      if(r.status===401){ showLogin('Please sign in.'); return; }
+      var s=await r.json();
+      var on=!!s.configured;
+      $('statusBar').innerHTML='<span class="dot '+(on?'on':'off')+'"></span>'
+        +'<div><div class="big">'+(on?'Connected to Netsonic':'Not connected — awaiting Netsonic API access')+'</div>'
+        +'<div class="meta">'+(on?('Mode: '):'')+(on?('<span class="pill '+(s.apply?'live':'verify')+'">'+(s.apply?'LIVE · auto-apply':'VERIFY ONLY (safe)')+'</span>'):'The connector is built and ready — it switches on the moment credentials are set.')+'</div></div>'
+        +((on&&s.error)?'<div class="warn" style="flex-basis:100%;margin:8px 0 0;">Last error: '+esc(s.error)+'</div>':'');
+      $('lastSync').textContent = s.updatedAt ? ('Last sync: '+new Date(s.updatedAt).toLocaleString()) : 'Never synced';
+      renderCounts(s.counts, s.applied);
+      renderEndpoints(s.endpoints);
+      renderFlow(on, !!s.apply);
+      $('whenOff').style.display = on ? 'none' : 'block';
+    }catch(e){ $('statusBar').innerHTML='<span class="dot off"></span><span class="big">Could not load status</span>'; }
+  }
+  $('refreshBtn').addEventListener('click',load);
+  $('syncBtn').addEventListener('click',async function(){
+    $('syncBtn').disabled=true; $('syncBtn').textContent='Syncing…';
+    try{
+      var r=await fetch('/api/netsonic/sync',{method:'POST',headers:authHeaders()});
+      var d=await r.json().catch(function(){return{};});
+      if(!r.ok) alert((d&&d.error)||'Sync failed. The connector is not configured yet (awaiting Netsonic API access).');
+    }catch(e){ alert('Sync failed — connector not configured yet.'); }
+    finally{ $('syncBtn').disabled=false; $('syncBtn').textContent='↻ Sync now'; load(); }
+  });
+
+  if(TOKEN){ hideLogin(); } else { showLogin(); }
+})();
+</script>
+<script src="/idle-logout.js?v=1" defer></script>
+</body>
+</html>
