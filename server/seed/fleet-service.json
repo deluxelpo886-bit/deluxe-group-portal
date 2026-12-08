@@ -5175,10 +5175,11 @@
     "nextService": 9085,
     "nextServiceDate": "2027-03-12",
     "interval": 350,
+    "snoozeUntil": "2026-12-20",
     "dailyHours": 2.85,
     "currentHours": 8735,
     "currentHoursDate": "2026-11-09",
-    "notes": "350h service done 09/11/2026 @ 8735h by Sonu & Hussain - oil, oil filter & fuel filter done; AIR FILTER NOT done (X on card) - pending, fit next service. Ran 296h since 28/07 (8439h) over 104 days = ~2.85 h/day (light/standby). Next 9085h (+350) -> ~12/03/2027 at this light use. 40 kVA Kirloskar, OSAI, Khalifa Ind. City B (KIZAD)."
+    "notes": "SKIP (ops) - service moved to 20/12/2026, held out of due lists until then. 350h service done 09/11/2026 @ 8735h by Sonu & Hussain - oil, oil filter & fuel filter done; AIR FILTER NOT done (X on card) - pending, fit next service. Ran 296h since 28/07 (8439h) over 104 days = ~2.85 h/day (light/standby). Next 9085h (+350) -> ~12/03/2027 at this light use. 40 kVA Kirloskar, OSAI, Khalifa Ind. City B (KIZAD)."
   },
   {
     "dg": "DG-481",
