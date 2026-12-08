@@ -547,7 +547,12 @@ app.post('/api/login', loginLimiter, async (req, res) => {
   }
 
   const token = jwt.sign({ username }, JWT_SECRET, { expiresIn: '30m' });
-  res.json({ token, username, isAdmin: !!user.is_admin });
+  // One login for everything: the same sign-in also opens the operations
+  // (fleet) session, so the user is NOT asked to sign in again (nor for a
+  // second OTP) when they open an ops/fleet page.
+  const bridgeFleetTok = jwt.sign({ sub: 'fleet', role: 'fleet' }, FLEET_SECRET, { expiresIn: '30d' });
+  setFleetCookie(req, res, bridgeFleetTok);
+  res.json({ token, username, isAdmin: !!user.is_admin, fleetToken: bridgeFleetTok });
 });
 
 // Second step of OTP login: exchange the pending id + emailed code for a token.
@@ -564,7 +569,10 @@ app.post('/api/login/verify', loginLimiter, (req, res) => {
   }
   loginOtps.delete(pendingId);
   const token = jwt.sign({ username: rec.username }, JWT_SECRET, { expiresIn: '30m' });
-  res.json({ token, username: rec.username, isAdmin: rec.isAdmin });
+  // One login for everything: also open the operations (fleet) session.
+  const bridgeFleetTok = jwt.sign({ sub: 'fleet', role: 'fleet' }, FLEET_SECRET, { expiresIn: '30d' });
+  setFleetCookie(req, res, bridgeFleetTok);
+  res.json({ token, username: rec.username, isAdmin: rec.isAdmin, fleetToken: bridgeFleetTok });
 });
 
 app.post('/api/change-password', authRequired, (req, res) => {
@@ -839,6 +847,10 @@ app.get('/api/health', (req, res) => res.json({ ok: true, time: new Date().toISO
 // to change it for real use.
 const FLEET_EMAIL = (process.env.FLEET_LOGIN_EMAIL || 'deluxeoperationhead').trim().toLowerCase();
 const FLEET_PASSWORD = process.env.FLEET_LOGIN_PASSWORD || 'Deluxe123';
+// One login for everything: a fleet sign-in also opens the office portal, as
+// this office account. Must be a real user (see server/db.js); defaults to the
+// built-in operations admin. Override with OFFICE_BRIDGE_USER if needed.
+const OFFICE_BRIDGE_USER = (process.env.OFFICE_BRIDGE_USER || 'operations').trim();
 const FLEET_SECRET = (process.env.JWT_SECRET || 'deluxe-fleet-dev-secret-change-me') + '|' + SESSION_SALT;
 
 // ---------- Fleet page gating (serve the map's data only to signed-in users) ----------
@@ -902,7 +914,11 @@ app.post('/api/fleet/login', loginLimiter, async (req, res) => {
   }
   const token = jwt.sign({ sub: 'fleet', role: 'fleet' }, FLEET_SECRET, { expiresIn: '30d' });
   setFleetCookie(req, res, token);
-  return res.json({ token });
+  // One login for everything: hand back an office-portal token too, so opening
+  // the main portal does not ask for a second sign-in / OTP.
+  let officeToken = '';
+  try { if (findUser(OFFICE_BRIDGE_USER)) officeToken = jwt.sign({ username: OFFICE_BRIDGE_USER }, JWT_SECRET, { expiresIn: '30m' }); } catch (_) {}
+  return res.json({ token, officeToken });
 });
 
 // Second step of the fleet OTP login: exchange pending id + emailed code for the
@@ -921,7 +937,11 @@ app.post('/api/fleet/login/verify', loginLimiter, (req, res) => {
   loginOtps.delete(pendingId);
   const token = jwt.sign({ sub: 'fleet', role: 'fleet' }, FLEET_SECRET, { expiresIn: '30d' });
   setFleetCookie(req, res, token);
-  return res.json({ token });
+  // One login for everything: hand back an office-portal token too, so opening
+  // the main portal does not ask for a second sign-in / OTP.
+  let officeToken = '';
+  try { if (findUser(OFFICE_BRIDGE_USER)) officeToken = jwt.sign({ username: OFFICE_BRIDGE_USER }, JWT_SECRET, { expiresIn: '30m' }); } catch (_) {}
+  return res.json({ token, officeToken });
 });
 
 // Silent upgrade: a visitor who still has a valid Bearer token in localStorage
@@ -1019,7 +1039,8 @@ function fleetLoginPageHtml() {
     + '.then(function(r){return r.json().then(function(b){return{ok:r.ok,b:b};});})'
     + '.then(function(res){if(!res.ok){X.textContent=res.b.error||"Wrong email or password";B.disabled=false;B.textContent=pending?"Verify code":"Sign in";return;}'
     + 'if(res.b.otpRequired){pending=res.b.pendingId;CR.style.display="none";OT.style.display="block";SUB.textContent="Enter the 6-digit code we emailed you.";MSG.textContent="Code sent to "+(res.b.sentTo||"your email")+" - valid 10 minutes.";B.disabled=false;B.textContent="Verify code";C.focus();return;}'
-    + 'try{localStorage.setItem("deluxeFleetToken",res.b.token);}catch(e){}location.reload();})'
+    + 'try{localStorage.setItem("deluxeFleetToken",res.b.token);}catch(e){}'
+    + 'try{if(res.b.officeToken)localStorage.setItem("dlxgrp_token",res.b.officeToken);}catch(e){}location.reload();})'
     + '.catch(function(){X.textContent="Could not reach the server";B.disabled=false;B.textContent=pending?"Verify code":"Sign in";});}'
     + 'B.addEventListener("click",go);P.addEventListener("keydown",function(e){if(e.key==="Enter")go();});C.addEventListener("keydown",function(e){if(e.key==="Enter")go();});E.focus();'
     + '</script></body></html>';

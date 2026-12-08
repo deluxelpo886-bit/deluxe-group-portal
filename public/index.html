@@ -933,6 +933,9 @@ var otpPendingId = null;
 function finishLogin(body){
   authToken = body.token;
   try{ localStorage.setItem('dlxgrp_token', authToken); }catch(e){}
+  // One login for everything: remember the operations (fleet) session that the
+  // server opened in the same sign-in, so the ops pages never ask again.
+  try{ if(body.fleetToken) localStorage.setItem('deluxeFleetToken', body.fleetToken); }catch(e){}
   currentUser = body.username; isAdminUser = !!body.isAdmin; applyUserAdminUI();
   otpPendingId = null;
   document.getElementById('loginPage').style.display = 'none';

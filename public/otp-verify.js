@@ -61,7 +61,12 @@
         fetch('/api/fleet/login/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pendingId: pendingId, code: code }) })
           .then(function (r) { return r.json().catch(function () { return {}; }); })
           .then(function (vd) {
-            if (vd && vd.token) { done(vd.token); return; }
+            if (vd && vd.token) {
+              // One login for everything: keep the office-portal token the
+              // server issued alongside, so the main portal won't re-ask.
+              try { if (vd.officeToken) localStorage.setItem('dlxgrp_token', vd.officeToken); } catch (e) {}
+              done(vd.token); return;
+            }
             err.textContent = (vd && vd.error) || 'Code not accepted — try again';
             ok.disabled = false; ok.textContent = 'Verify & sign in'; try { inp.select(); } catch (e) {}
           })
