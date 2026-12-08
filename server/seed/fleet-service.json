@@ -5532,5 +5532,22 @@
     "nextServiceDate": "2027-01-29",
     "interval": 350,
     "notes": "Serviced 07/12/2026 @ 28638h by Sonu Hussain - oil, oil filter, fuel filter done; AIR FILTER NOT done (X on card). Next 28988h (+350). ~6.6 h/day (28348h on 24/10 -> 28638h in 44 days). ** AIR FILTER pending since 24/10 - still not fitted; fit urgently. ** 100 kVA Kirloskar, OSAI, Al Jarf (Ohana by the Sea)."
+  },
+  {
+    "dg": "DG-844",
+    "hours": 31478,
+    "date": "2026-12-08",
+    "technician": "SONU HUSSAIN",
+    "oil": true,
+    "oilFilter": true,
+    "fuelFilter": true,
+    "airFilter": false,
+    "dailyHours": 11.5,
+    "currentHours": 31478,
+    "currentHoursDate": "2026-12-08",
+    "nextService": 31828,
+    "nextServiceDate": "2027-01-07",
+    "interval": 350,
+    "notes": "Serviced 08/12/2026 @ 31478h by Sonu Hussain - oil, oil filter, fuel filter done; AIR FILTER NOT done (X on card). Next 31828h (+350). ~11.5 h/day (31294h on 22/11 -> 31478h in 16 days). 125 kVA Kirloskar, Six Sigma, KIZAD - KHIA 8 (Al Ma'mourah)."
   }
 ]
