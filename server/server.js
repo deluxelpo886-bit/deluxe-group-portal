@@ -3226,6 +3226,18 @@ app.get('/install', (req, res) => {
   res.sendFile(path.join(__dirname, 'install.html'), { cacheControl: false });
 });
 
+// Netsonic ERP integration — live connector status dashboard (office login).
+// Reads /api/netsonic/* ; safe verify-only-first design (see server/netsonic.js).
+app.get(['/integration', '/netsonic'], (req, res) => {
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+      + "img-src 'self' data:; connect-src 'self'; font-src 'self' data:; manifest-src 'self';"
+  );
+  res.set('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'integration.html'), { cacheControl: false });
+});
+
 // One link for all Deluxe apps (no login) - a shareable launcher/hub.
 app.get('/apps', (req, res) => {
   res.setHeader(
