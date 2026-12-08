@@ -5160,7 +5160,8 @@
     "dailyHours": 10.1,
     "currentHours": 9838,
     "currentHoursDate": "2026-11-09",
-    "notes": "350h service done 09/11/2026 @ 9838h by Rol & Adil - oil, oil filter, fuel filter & air filter ALL done. Ran 352h since 05/10 (9486h) over 35 days = ~10.1 h/day. Next 10188h (+350) -> due ~14/12/2026. 45 kVA JET, Agritek, Al Bahyah Farms."
+    "snoozeUntil": "2026-12-18",
+    "notes": "350h service done 09/11/2026 @ 9838h by Rol & Adil - oil, oil filter, fuel filter & air filter ALL done. Ran 352h since 05/10 (9486h) over 35 days = ~10.1 h/day. Next 10188h (+350) -> due ~14/12/2026. SKIP 10 days (ops 08/12) - held out of due/overdue until 18/12/2026. 45 kVA JET, Agritek, Al Bahyah Farms."
   },
   {
     "dg": "DG-816",
