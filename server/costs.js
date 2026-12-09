@@ -17,7 +17,11 @@ const path = require('path');
 const DIR = path.dirname(process.env.DB_PATH || path.join(__dirname, '..', 'data', 'deluxe.db'));
 const FILE = path.join(DIR, 'costs.json');
 
-const TYPES = ['service', 'breakdown', 'parts', 'other'];
+// Per-generator cost categories. 'fuel' (diesel/petrol) is a running cost; the
+// rest are maintenance. 'rent','salary','transport' are overheads that may or
+// may not be tied to a specific DG.
+const TYPES = ['service', 'breakdown', 'parts', 'fuel', 'rent', 'salary', 'transport', 'other'];
+const PAID_FROM = ['petty', 'bank', 'cash', 'loan', 'credit'];
 
 let store = []; // array of { id, dg, type, amount, date, note, createdBy, createdAt }
 try {
@@ -43,20 +47,34 @@ function normType(v) {
 
 // Add a cost entry. Returns the stored entry.
 function add(rec) {
-  const dg = String((rec && rec.dg) || '').trim().toUpperCase();
-  if (!dg) throw new Error('Generator (DG) number is required');
-  const amount = Number(rec.amount);
-  if (!isFinite(amount) || amount < 0) throw new Error('A valid amount is required');
+  rec = rec || {};
+  const dg = String(rec.dg || '').trim().toUpperCase();   // optional: '' = general overhead
+  const type = normType(rec.type);
+  // Fuel can be entered as litres x rate; otherwise a straight amount.
+  const litres = Number(rec.litres);
+  const rate = Number(rec.rate);
+  let amount = Number(rec.amount);
+  if ((!isFinite(amount) || amount === 0) && isFinite(litres) && isFinite(rate)) amount = litres * rate;
+  if (!isFinite(amount) || amount < 0) throw new Error('A valid amount (or litres x rate) is required');
   const entry = {
     id: newId(),
     dg,
-    type: normType(rec.type),
+    type,
     amount: Math.round(amount * 100) / 100,
     date: (rec.date && /^\d{4}-\d\d-\d\d/.test(String(rec.date))) ? String(rec.date).slice(0, 10) : new Date().toISOString().slice(0, 10),
     note: String((rec.note) || '').trim().slice(0, 300),
+    vendor: String((rec.vendor) || '').trim().slice(0, 80),
+    billNo: String((rec.billNo) || '').trim().slice(0, 50),
+    paidFrom: PAID_FROM.indexOf(String(rec.paidFrom || '').toLowerCase()) !== -1 ? String(rec.paidFrom).toLowerCase() : '',
+    company: /energy/i.test(String(rec.company || '')) ? 'energy' : (/heavy/i.test(String(rec.company || '')) ? 'heavy' : ''),
     createdBy: String((rec.createdBy) || '').trim().slice(0, 60),
     createdAt: new Date().toISOString(),
   };
+  if (type === 'fuel') {
+    entry.fuelType = /petrol/i.test(String(rec.fuelType || '')) ? 'petrol' : 'diesel';
+    if (isFinite(litres) && litres > 0) entry.litres = Math.round(litres * 100) / 100;
+    if (isFinite(rate) && rate > 0) entry.rate = Math.round(rate * 1000) / 1000;
+  }
   store.push(entry);
   persist();
   return entry;
@@ -72,6 +90,49 @@ function remove(id) {
 }
 
 function getAll() { return store.slice(); }
+
+// Roll-up: grand total, by type, by DG, by month, fuel litres, and per-DG
+// cost-to-date (every cost ever recorded against a generator).
+function summary(opts) {
+  opts = opts || {};
+  const rows = store.filter((e) => {
+    if (opts.from && e.date < opts.from) return false;
+    if (opts.to && e.date > opts.to) return false;
+    if (opts.dg && e.dg !== String(opts.dg).toUpperCase()) return false;
+    return true;
+  });
+  const byType = {}; const byDg = {}; const byMonth = {};
+  let total = 0; let fuelLitres = 0; let fuelCost = 0;
+  const fuelByKind = { diesel: { litres: 0, cost: 0 }, petrol: { litres: 0, cost: 0 } };
+  rows.forEach((e) => {
+    const a = Number(e.amount) || 0;
+    total += a;
+    byType[e.type] = (byType[e.type] || 0) + a;
+    const k = e.dg || '(general)';
+    byDg[k] = (byDg[k] || 0) + a;
+    const m = (e.date || '').slice(0, 7);
+    if (m) byMonth[m] = (byMonth[m] || 0) + a;
+    if (e.type === 'fuel') {
+      fuelCost += a; fuelLitres += Number(e.litres) || 0;
+      const fk = e.fuelType === 'petrol' ? 'petrol' : 'diesel';
+      fuelByKind[fk].cost += a; fuelByKind[fk].litres += Number(e.litres) || 0;
+    }
+  });
+  return {
+    total: Math.round(total * 100) / 100,
+    count: rows.length,
+    byType, byDg, byMonth,
+    fuel: { litres: Math.round(fuelLitres * 100) / 100, cost: Math.round(fuelCost * 100) / 100, byKind: fuelByKind },
+  };
+}
+
+// Full cost-to-date for one generator (all categories), newest first.
+function forDg(dg) {
+  const key = String(dg || '').trim().toUpperCase();
+  const rows = store.filter((e) => e.dg === key).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const total = rows.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+  return { dg: key, total: Math.round(total * 100) / 100, count: rows.length, rows };
+}
 
 // Seed one-time import of historical costs, guarded by a marker keyed by version.
 function applySeed(records, version) {
@@ -90,4 +151,4 @@ function applySeed(records, version) {
   return { applied: n, version };
 }
 
-module.exports = { add, remove, getAll, applySeed, TYPES };
+module.exports = { add, remove, getAll, summary, forDg, applySeed, TYPES, PAID_FROM };
