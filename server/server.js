@@ -1828,6 +1828,16 @@ app.post('/api/service/remove', fleetProtect, (req, res) => {
 // permits the Tesseract OCR library (loaded on demand from jsDelivr) for the
 // optional "auto-read hours from photo" feature; everything else is same-origin.
 app.get(['/entry', '/manual'], (req, res) => {
+  // This page's inline script + its Save/Update buttons (onclick) need a
+  // page-scoped CSP; the strict global CSP would block them. Also allow the
+  // optional Tesseract OCR library (jsDelivr) + its web worker/wasm.
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+      + "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
+      + "connect-src 'self' https://cdn.jsdelivr.net; font-src 'self' data:; "
+      + "worker-src 'self' blob:; manifest-src 'self';"
+  );
   res.set('Cache-Control', 'no-cache');
   res.sendFile(path.join(__dirname, 'entry.html'), { cacheControl: false });
 });
