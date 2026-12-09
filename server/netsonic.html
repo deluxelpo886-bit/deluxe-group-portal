@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<!-- Deluxe Fleet & Operations Portal — © 2026 Deluxe Heavy Equipment Rental L.L.C & Deluxe Energy Solutions L.L.C. All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Deluxe — Netsonic Integration</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e13">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script src="/otp-verify.js?v=1"></script>
+<style>
+  :root{
+    --bg:#0a0e13; --bg2:#0e141c; --card:#141b24; --card2:#171f29; --glass:rgba(23,31,41,.66);
+    --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.13);
+    --text:#eef3f7; --muted:#93a1b0; --faint:#5f6b78;
+    --amber:#f4a83a; --teal:#33c6c0; --green:#41c98a; --blue:#5aa2e6; --red:#f0655a; --violet:#a98be6; --gold:#e9c56b;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    --mono:ui-monospace,'SF Mono','JetBrains Mono',Menlo,Consolas,monospace;
+    --sh:0 18px 40px -20px rgba(0,0,0,.7); --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:radial-gradient(1200px 600px at 80% -10%,rgba(90,162,230,.08),transparent),var(--bg);color:var(--text);
+    font-family:var(--sans);padding:22px 16px 80px;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1040px;margin:0 auto;}
+  a{color:inherit;text-decoration:none;}
+  .back{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:13px;margin-bottom:16px;}
+  .back:hover{color:var(--text);}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);margin-bottom:7px;}
+  h1{font-size:26px;font-weight:800;letter-spacing:-.01em;margin-bottom:6px;}
+  .sub{color:var(--muted);font-size:14px;line-height:1.55;max-width:680px;margin-bottom:22px;}
+  .card{background:linear-gradient(165deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--sh);}
+  .sec{font-size:12px;font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:28px 4px 12px;}
+
+  /* ---- status bar ---- */
+  .statusbar{display:flex;align-items:center;gap:16px;padding:18px 20px;flex-wrap:wrap;}
+  .st-dot{width:14px;height:14px;border-radius:50%;flex-shrink:0;position:relative;background:var(--faint);}
+  .st-dot.live{background:var(--green);box-shadow:0 0 0 0 rgba(65,201,138,.6);animation:pulse 2s infinite;}
+  .st-dot.verify{background:var(--blue);box-shadow:0 0 12px rgba(90,162,230,.7);}
+  .st-dot.wait{background:var(--amber);box-shadow:0 0 12px rgba(244,168,58,.6);}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(65,201,138,.55)}70%{box-shadow:0 0 0 12px rgba(65,201,138,0)}100%{box-shadow:0 0 0 0 rgba(65,201,138,0)}}
+  .st-main{flex:1;min-width:180px;}
+  .st-title{font-size:16px;font-weight:700;}
+  .st-sub{color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.45;}
+  .st-meta{display:flex;gap:18px;flex-wrap:wrap;}
+  .st-meta .m{font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.05em;}
+  .st-meta .m b{display:block;font-size:14px;color:var(--text);font-family:var(--mono);text-transform:none;letter-spacing:0;margin-top:2px;}
+  .btn{background:var(--amber);color:#1a1300;border:none;padding:11px 18px;border-radius:11px;font-weight:800;font-size:13.5px;cursor:pointer;white-space:nowrap;transition:transform .08s,filter .15s;}
+  .btn:hover{filter:brightness(1.06);} .btn:active{transform:scale(.97);}
+  .btn:disabled{opacity:.5;cursor:default;}
+  .btn.sec{background:var(--card2);color:var(--text);border:1px solid var(--line2);}
+
+  /* ---- two companies ---- */
+  .cos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;}
+  .co{padding:18px 20px;position:relative;overflow:hidden;}
+  .co::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;}
+  .co.heavy::before{background:linear-gradient(90deg,var(--amber),var(--gold));}
+  .co.energy::before{background:linear-gradient(90deg,var(--teal),var(--green));}
+  .co .badge{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:20px;display:inline-block;margin-bottom:10px;}
+  .co.heavy .badge{background:rgba(244,168,58,.14);color:var(--amber);}
+  .co.energy .badge{background:rgba(51,198,192,.14);color:var(--teal);}
+  .co h3{font-size:16px;font-weight:800;margin-bottom:2px;}
+  .co .role{font-size:12px;color:var(--muted);margin-bottom:14px;}
+  .co .income{font-size:26px;font-weight:800;font-family:var(--mono);letter-spacing:-.01em;}
+  .co .income .cur{font-size:13px;color:var(--muted);font-weight:600;margin-right:4px;}
+  .co .ilab{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--faint);margin-top:2px;}
+  .co .brk{display:flex;gap:16px;margin-top:14px;padding-top:13px;border-top:1px solid var(--line);}
+  .co .brk .k{font-size:11px;color:var(--muted);}
+  .co .brk .k b{display:block;font-size:17px;color:var(--text);font-family:var(--mono);margin-top:1px;}
+
+  /* ---- entities ---- */
+  .ents{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;}
+  .ent{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 15px;}
+  .ent .top{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+  .ent .ic{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+  .ent .co-tag{font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border-radius:5px;margin-left:auto;}
+  .co-tag.h{background:rgba(244,168,58,.13);color:var(--amber);} .co-tag.e{background:rgba(51,198,192,.13);color:var(--teal);}
+  .ent .nm{font-size:12.5px;color:var(--muted);font-weight:600;}
+  .ent .ct{font-size:28px;font-weight:800;font-family:var(--mono);line-height:1.1;}
+  .ent .ct.zero{color:var(--faint);}
+  .ent .st{font-size:10.5px;color:var(--faint);margin-top:3px;text-transform:uppercase;letter-spacing:.05em;}
+
+  /* ---- mapping ---- */
+  .maps{display:flex;flex-direction:column;gap:10px;}
+  .map{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;}
+  .map .mh{display:flex;align-items:center;gap:11px;padding:13px 16px;cursor:pointer;}
+  .map .mh:hover{background:var(--card2);}
+  .map .ep{font-family:var(--mono);font-size:12.5px;color:var(--blue);}
+  .map .mt{font-weight:700;font-size:13.5px;}
+  .map .co-tag{margin-left:auto;}
+  .map .chev{color:var(--faint);transition:transform .2s;font-size:12px;}
+  .map.open .chev{transform:rotate(90deg);}
+  .map .mb{display:none;padding:2px 16px 15px;border-top:1px solid var(--line);}
+  .map.open .mb{display:block;}
+  .map .fields{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;}
+  .map .f{font-family:var(--mono);font-size:11.5px;background:var(--card2);border:1px solid var(--line2);border-radius:7px;padding:4px 9px;color:var(--text);}
+  .map .f .want{color:var(--amber);}
+  .map .desc{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.5;}
+
+  /* ---- safety / checklist ---- */
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;}
+  .panel{padding:18px 20px;}
+  .panel h4{font-size:13px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+  .chk{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:11px;}
+  .chk .dot{width:18px;height:18px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;margin-top:1px;}
+  .chk .dot.ok{background:rgba(65,201,138,.16);color:var(--green);}
+  .chk .dot.wait{background:rgba(244,168,58,.16);color:var(--amber);}
+  .chk b{color:var(--text);font-weight:700;}
+  .safebadge{display:inline-flex;align-items:center;gap:7px;background:rgba(65,201,138,.1);border:1px solid rgba(65,201,138,.3);color:var(--green);
+    font-size:12px;font-weight:700;padding:7px 13px;border-radius:10px;margin-top:4px;}
+  .foot{color:var(--faint);font-size:11.5px;text-align:center;margin-top:30px;line-height:1.6;}
+
+  @media(max-width:720px){ .cos,.two{grid-template-columns:1fr;} h1{font-size:22px;} }
+
+  /* sample modal */
+  .ovl{position:fixed;inset:0;background:rgba(6,9,13,.8);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:18px;z-index:9000;}
+  .ovl.show{display:flex;}
+  .modal{background:var(--card);border:1px solid var(--line2);border-radius:16px;max-width:560px;width:100%;max-height:82vh;overflow:auto;padding:20px;}
+  .modal h3{font-size:15px;margin-bottom:4px;}
+  .modal .x{float:right;color:var(--muted);cursor:pointer;font-size:20px;line-height:1;}
+  .modal pre{font-family:var(--mono);font-size:11.5px;color:var(--teal);background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;margin-top:12px;white-space:pre-wrap;word-break:break-word;}
+  .modal .empty{color:var(--faint);font-size:13px;margin-top:14px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/menu">← Back to menu</a>
+  <div class="eyebrow">ERP Integration · Deluxe Group</div>
+  <h1>Netsonic Integration</h1>
+  <p class="sub">One live link between the Netsonic ERP and this operations portal — <b>rental</b> on the Deluxe Heavy side and <b>repair &amp; rewinding</b> on the Deluxe Energy side. Everything below stays read-only until the field mapping is confirmed, so the live portal data is never at risk.</p>
+
+  <!-- status -->
+  <section class="statusbar card">
+    <div class="st-dot" id="stDot"></div>
+    <div class="st-main">
+      <div class="st-title" id="stTitle">Checking connection…</div>
+      <div class="st-sub" id="stSub">Contacting the portal.</div>
+    </div>
+    <div class="st-meta" id="stMeta"></div>
+    <button class="btn" id="syncBtn" disabled>Sync now</button>
+  </section>
+
+  <!-- two companies -->
+  <section class="cos">
+    <div class="co heavy card">
+      <span class="badge">Deluxe Heavy</span>
+      <h3>Equipment Rental</h3>
+      <div class="role">Rental business — hires, rental invoices, customers &amp; sites</div>
+      <div class="income"><span class="cur">AED</span><span id="hIncome">—</span></div>
+      <div class="ilab">Rental income (from Netsonic)</div>
+      <div class="brk">
+        <div class="k">Rental invoices<b id="hInv">—</b></div>
+        <div class="k">On-hire units<b id="hHire">—</b></div>
+      </div>
+    </div>
+    <div class="co energy card">
+      <span class="badge">Deluxe Energy</span>
+      <h3>Repair &amp; Rewinding</h3>
+      <div class="role">Workshop business — repair &amp; rewinding job cards, parts &amp; labour</div>
+      <div class="income"><span class="cur">AED</span><span id="eIncome">—</span></div>
+      <div class="ilab">Repair &amp; rewinding income</div>
+      <div class="brk">
+        <div class="k">Workshop jobs<b id="eJobs">—</b></div>
+        <div class="k">Repair invoices<b id="eInv">—</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- entities -->
+  <div class="sec">Data flowing from Netsonic</div>
+  <div class="ents" id="ents"></div>
+
+  <!-- mapping -->
+  <div class="sec">Field mapping — what the portal reads from each endpoint</div>
+  <div class="maps" id="maps"></div>
+
+  <!-- readiness + safety -->
+  <div class="two">
+    <section class="panel card">
+      <h4>🔌 Go-live checklist</h4>
+      <div class="chk"><span class="dot ok" id="ck1d">✓</span><div><b>Portal ERP model ready</b> — both companies mapped (rental + repair/rewinding), tagged per company.</div></div>
+      <div class="chk"><span class="dot wait" id="ck2d">•</span><div><b>Read-only API key + base URL</b> from Netsonic.</div></div>
+      <div class="chk"><span class="dot wait" id="ck3d">•</span><div><b>Endpoint list + one sample response</b> for hires, invoices, customers, service-due and repair/rewinding jobs.</div></div>
+      <div class="chk"><span class="dot wait" id="ck4d">•</span><div><b>Confirm field names</b> here in verify-only mode, then switch auto-apply on.</div></div>
+    </section>
+    <section class="panel card">
+      <h4>🛡️ Safety</h4>
+      <div class="chk"><span class="dot ok">✓</span><div>Credentials live only in server environment variables — never in the app or the browser.</div></div>
+      <div class="chk"><span class="dot ok">✓</span><div>Verify-only: nothing writes to live hire, service or financial data until the mapping is confirmed.</div></div>
+      <div class="chk"><span class="dot ok">✓</span><div>Read-only pull — the portal never changes anything inside Netsonic.</div></div>
+      <div class="safebadge">● Verify-only — your live data is protected</div>
+    </section>
+  </div>
+
+  <div class="foot">Deluxe Heavy Equipment Rental L.L.C · Deluxe Energy Solutions L.L.C<br>Netsonic ERP integration · operations portal</div>
+</div>
+
+<div class="ovl" id="ovl"><div class="modal"><span class="x" id="ovlX">✕</span><h3 id="ovlT">Sample</h3><div id="ovlB"></div></div></div>
+
+<script>
+(function(){
+  var TOKEN=''; try{TOKEN=localStorage.getItem('deluxeFleetToken')||'';}catch(e){}
+  function H(){ var h={}; if(TOKEN) h['Authorization']='Bearer '+TOKEN; return h; }
+  function $(id){return document.getElementById(id);}
+  function money(n){ return (Number(n)||0).toLocaleString('en-US'); }
+
+  // entity definitions (company tag + icon + which endpoint)
+  var ENTS=[
+    {key:'hires',      nm:'Hires / off-hires', ic:'📋', bg:'rgba(244,168,58,.14)', co:'h', note:'rental status'},
+    {key:'invoices',   nm:'Rental invoices',   ic:'🧾', bg:'rgba(244,168,58,.14)', co:'h', note:'income → P&L'},
+    {key:'customers',  nm:'Customers & sites', ic:'🏢', bg:'rgba(90,162,230,.14)', co:'h', note:'directory'},
+    {key:'serviceDue', nm:'Service due',       ic:'🛠️', bg:'rgba(90,162,230,.14)', co:'h', note:'service feed'},
+    {key:'jobs',       nm:'Repair / rewind jobs', ic:'⚙️', bg:'rgba(51,198,192,.14)', co:'e', note:'→ Repair Division'}
+  ];
+  // mapping spec (matches server/netsonic.js adapters)
+  var MAPS=[
+    {ep:'/api/hires', mt:'Hires & off-hires', co:'h', desc:'When a generator goes on or off hire. Drives on-hire/yard status and the customer + site on each unit.',
+     fields:['dg / equipment','status (on/off hire)','customer','location / site','contract','date']},
+    {ep:'/api/invoices', mt:'Rental invoices', co:'h', desc:'Rental invoices become real per-generator income in the P&L. Tagged to Deluxe Heavy.',
+     fields:['dg / equipment','invoiceNo','customer','date','amount / total','type (rental)']},
+    {ep:'/api/customers', mt:'Customers & sites', co:'h', desc:'Customer master — name, code, site and contact — kept for the directory.',
+     fields:['name','code / accountNo','site / location','phone']},
+    {ep:'/api/service-due', mt:'Service-due report', co:'h', desc:'Netsonic’s own service-due days feed the portal’s service alerts.',
+     fields:['dg / equipment','daysRemaining','company / division']},
+    {ep:'/api/jobs', mt:'Repair & rewinding jobs', co:'e', desc:'Deluxe Energy workshop jobs — a customer generator, alternator or motor in for repair or rewinding, with parts & labour. Becomes repair income and feeds the Repair Division + each unit’s history.',
+     fields:['jobNo','customer','equipment / machine','type (repair / rewinding)','fault','parts','labour','total','status','received','delivered']}
+  ];
+
+  function renderStatus(s){
+    var dot=$('stDot'), title=$('stTitle'), sub=$('stSub'), meta=$('stMeta');
+    dot.className='st-dot';
+    if(!s.configured){
+      dot.classList.add('wait');
+      title.textContent='Awaiting Netsonic API access';
+      sub.innerHTML='The portal is ready and waiting. Add the read-only API key &amp; URL (server settings) to switch it on.';
+    } else if(!s.apply){
+      dot.classList.add('verify');
+      title.textContent='Connected — verify-only';
+      sub.innerHTML='Reading live from Netsonic. Confirm the samples below look right, then enable auto-apply.';
+    } else {
+      dot.classList.add('live');
+      title.textContent='Live sync on';
+      sub.innerHTML='Netsonic data is flowing into the portal automatically.';
+    }
+    var poll=s.pollMs?Math.round(s.pollMs/60000)+' min':'—';
+    var upd=s.updatedAt?new Date(s.updatedAt).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'never';
+    meta.innerHTML='<div class="m">Last sync<b>'+upd+'</b></div><div class="m">Poll<b>'+poll+'</b></div><div class="m">Mode<b>'+(s.apply?'Apply':'Verify')+'</b></div>';
+    if(s.error && s.configured){ sub.innerHTML+=' <span style="color:var(--red)">· '+String(s.error).slice(0,80)+'</span>'; }
+  }
+
+  function renderCos(s){
+    var bc=s.byCompany||{}; var h=bc.heavy||{}, e=bc.energy||{};
+    var c=(s.counts)||{};
+    var onhire='—';
+    $('hIncome').textContent=money(h.income);
+    $('hInv').textContent=(h.rentalInvoices!=null?h.rentalInvoices:(c.invoices||0));
+    $('hHire').textContent=(c.hires!=null?c.hires:'—');
+    $('eIncome').textContent=money(e.income);
+    $('eJobs').textContent=(e.jobs!=null?e.jobs:(c.jobs||0));
+    $('eInv').textContent=(e.repairInvoices!=null?e.repairInvoices:'—');
+  }
+
+  function renderEnts(s){
+    var c=s.counts||{}; var box=$('ents'); box.innerHTML='';
+    ENTS.forEach(function(e){
+      var n=c[e.key]||0;
+      var d=document.createElement('div'); d.className='ent';
+      d.innerHTML='<div class="top"><div class="ic" style="background:'+e.bg+'">'+e.ic+'</div>'
+        +'<span class="co-tag '+e.co+'">'+(e.co==='h'?'Heavy':'Energy')+'</span></div>'
+        +'<div class="ct'+(n?'':' zero')+'">'+n+'</div>'
+        +'<div class="nm">'+e.nm+'</div>'
+        +'<div class="st">'+e.note+'</div>';
+      if(n>0){ d.style.cursor='pointer'; d.addEventListener('click',function(){ showSample(e.key,e.nm); }); }
+      box.appendChild(d);
+    });
+  }
+
+  function renderMaps(){
+    var box=$('maps'); box.innerHTML='';
+    MAPS.forEach(function(m){
+      var d=document.createElement('div'); d.className='map';
+      var fs=m.fields.map(function(f){return '<span class="f">'+f+'</span>';}).join('');
+      d.innerHTML='<div class="mh"><span class="ep">'+m.ep+'</span><span class="mt">'+m.mt+'</span>'
+        +'<span class="co-tag '+m.co+'">'+(m.co==='h'?'Heavy':'Energy')+'</span><span class="chev">▶</span></div>'
+        +'<div class="mb"><div class="desc">'+m.desc+'</div><div class="fields">'+fs+'</div></div>';
+      d.querySelector('.mh').addEventListener('click',function(){ d.classList.toggle('open'); });
+      box.appendChild(d);
+    });
+  }
+
+  function showSample(key,nm){
+    var ovl=$('ovl'); $('ovlT').textContent=nm+' — sample from Netsonic';
+    $('ovlB').innerHTML='<div class="empty">Loading…</div>'; ovl.classList.add('show');
+    fetch('/api/netsonic/payloads',{headers:H()}).then(function(r){return r.json();}).then(function(p){
+      var rows=(p&&p[key])||[];
+      if(!rows.length){ $('ovlB').innerHTML='<div class="empty">No sample rows yet.</div>'; return; }
+      $('ovlB').innerHTML='<pre>'+JSON.stringify(rows.slice(0,3),null,2).replace(/</g,'&lt;')+'</pre>';
+    }).catch(function(){ $('ovlB').innerHTML='<div class="empty">Could not load samples.</div>'; });
+  }
+  $('ovlX').addEventListener('click',function(){ $('ovl').classList.remove('show'); });
+  $('ovl').addEventListener('click',function(e){ if(e.target===$('ovl')) $('ovl').classList.remove('show'); });
+
+  function load(){
+    fetch('/api/netsonic/status',{headers:H(),cache:'no-store'}).then(function(r){
+      if(r.status===401){ location.href='/menu'; return null; }
+      return r.json();
+    }).then(function(s){
+      if(!s) return;
+      renderStatus(s); renderCos(s); renderEnts(s);
+      $('syncBtn').disabled=!s.configured;
+    }).catch(function(){ $('stTitle').textContent='Could not reach the portal'; });
+  }
+
+  $('syncBtn').addEventListener('click',function(){
+    var b=$('syncBtn'); b.disabled=true; b.textContent='Syncing…';
+    fetch('/api/netsonic/sync',{method:'POST',headers:H()}).then(function(r){return r.json();}).then(function(d){
+      if(d&&d.status){ renderStatus(d.status); renderCos(d.status); renderEnts(d.status); }
+    }).catch(function(){}).then(function(){ b.textContent='Sync now'; b.disabled=false; });
+  });
+
+  renderMaps(); load();
+})();
+</script>
+</body>
+</html>
