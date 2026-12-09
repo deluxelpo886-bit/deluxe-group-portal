@@ -1075,6 +1075,7 @@ const GATED_PAGES = new Set([
   '/growth', '/sales', '/marketing', '/utilisation', '/usage', '/workshop',
   '/vehicles', '/cars', '/tracking',
   '/genset', '/history', '/profile',
+  '/netsonic', '/integration', '/erp',
   '/promote', '/rentout', '/marketing',
   '/repair-division', '/repairdiv', '/repairs-division',
   '/amc', '/contracts', '/maintenance-contract',
@@ -1905,6 +1906,17 @@ app.get(['/runsheet', '/run-sheet', '/route-plan'], (req, res) => {
   );
   res.set('Cache-Control', 'no-cache');
   res.sendFile(path.join(__dirname, 'runsheet.html'), { cacheControl: false });
+});
+
+// Netsonic ERP integration console (two-company: Heavy rental + Energy repair/rewind).
+app.get(['/netsonic', '/integration', '/erp'], (req, res) => {
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+      + "img-src 'self' data:; connect-src 'self'; font-src 'self' data:; manifest-src 'self';"
+  );
+  res.set('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'netsonic.html'), { cacheControl: false });
 });
 
 // Service plan grouped by AREA - a live, print-ready list of on-hire units due
