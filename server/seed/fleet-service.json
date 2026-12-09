@@ -3803,12 +3803,12 @@
   "fuelFilter": false,
   "airFilter": false,
   "dailyHours": 12,
-  "currentHours": 28587,
-  "currentHoursDate": "2026-11-11",
+  "currentHours": 28793,
+  "currentHoursDate": "2026-12-09",
   "nextService": 29033,
   "nextServiceDate": "2026-12-11",
   "interval": 450,
-  "notes": "On hire to ADNOC fuel station from 08/10/2026 (used 500 kVA Perkins). [11/11/2026: CORRECTED baseline - unit given to ADNOC at 28583h. Controller 28587h / 8537 starts. Service schedule SKIPPED 30 days per ops head -> next 11/12/2026 (fixedDays=64). Next hours 29033 (+450).] *** ROTATING PAIR with DG-806 at ADNOC - each genset runs 24h on ALTERNATE days, so ~12 h/day AVERAGE each; SERVICE BOTH TOGETHER ~11/12/2026. ***",
+  "notes": "On hire to ADNOC fuel station from 08/10/2026 (used 500 kVA Perkins). [11/11/2026: CORRECTED baseline - unit given to ADNOC at 28583h. Controller 28587h / 8537 starts. Service schedule SKIPPED 30 days per ops head -> next 11/12/2026 (fixedDays=64). Next hours 29033 (+450).] *** ROTATING PAIR with DG-806 at ADNOC - each genset runs 24h on ALTERNATE days, so ~12 h/day AVERAGE each; SERVICE BOTH TOGETHER ~11/12/2026. *** | Meter 28793h on 09/12/2026 (3596 starts).",
   "fixedDays": 64
  },
  {
@@ -5704,5 +5704,22 @@
   "nextServiceDate": "2027-01-21",
   "interval": 450,
   "notes": "Serviced 09/12/2026 @ 17262h by Jayaraj & Imran (controller 17262h17m, 4100 starts) - oil, oil filter, fuel filter done; AIR FILTER NOT done (X on card) - 3rd service running with air pending (since 18/09). Next 17712h (+450). ~10.5 h/day (16863h on 01/11 -> 17262h in 38 days). Ramah, Mushayrif (U32). 250 kVA Kirloskar. AIR FILTER OVERDUE - prioritise."
+ },
+ {
+  "dg": "DG-466",
+  "hours": 33776,
+  "date": "2026-12-08",
+  "technician": "SONU & HUSSAIN",
+  "oil": true,
+  "oilFilter": true,
+  "fuelFilter": true,
+  "airFilter": false,
+  "dailyHours": 16.4,
+  "currentHours": 33776,
+  "currentHoursDate": "2026-12-08",
+  "nextService": 34126,
+  "nextServiceDate": "2026-12-29",
+  "interval": 350,
+  "notes": "Serviced 08/12/2026 @ 33776h by Sonu & Hussain - oil, oil filter, fuel filter done; AIR FILTER NOT done (X on card). Next 34126h (+350). Cleared the overdue (was due 33749h ~09/12). ~16.4 h/day heavy use (33399h on 15/11 -> 33776h in 23 days) -> due ~29/12. Hydro Power, KIZAD/Al Samha. 160 kVA Kirloskar. Air filter pending."
  }
 ]
