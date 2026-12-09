@@ -1,12 +1,25 @@
 /* Deluxe Fleet & Operations Portal — © 2026 Deluxe Heavy Equipment Rental L.L.C & Deluxe Energy Solutions L.L.C. All rights reserved. Proprietary & confidential. */
 'use strict';
 /*
- * Netsonic integration (rental ERP).
+ * Netsonic integration (two-company ERP bridge).
+ *
+ * Deluxe runs as TWO companies in Netsonic, and the portal mirrors that split:
+ *   - Deluxe Heavy Equipment Rental L.L.C  -> RENTAL business
+ *       hires / off-hires, rental invoices, customers & sites, service-due.
+ *   - Deluxe Energy Solutions L.L.C        -> REPAIR & REWINDING business
+ *       workshop job cards (repair + rewinding), their parts/labour & invoices.
+ *
+ * Every financial record is tagged with its company ('heavy' = rental, 'energy'
+ * = repair/rewinding) so the P&L and the per-generator history can show each
+ * side separately and then roll up to a group total. This is the ERP shape the
+ * portal now follows BEFORE Netsonic's API is switched on; once access is given
+ * only the field names in the map*() adapters need confirming.
  *
  * Pulls data from Netsonic on an interval and brings it into the portal:
- *   - On/off-hire events   -> hire status + yard list      (hire.setStatus)
+ *   - On/off-hire events   -> hire status + yard list      (hire.setStatus)   [HEAVY]
  *   - Service-due report    -> service-due feed             (ops-db.upsertServiceDue)
- *   - Invoices              -> real income for the P&L      (staged; see applyInvoices)
+ *   - Rental invoices       -> real income for the P&L      (staged; tagged HEAVY)
+ *   - Repair/rewind jobs    -> Repair Division + P&L        (staged; tagged ENERGY)
  *   - Customers & sites     -> kept for reference           (staged)
  *
  * SAFETY / DESIGN (same pattern as positions.js / Traccar):
@@ -31,6 +44,7 @@
  *   NETSONIC_INVOICES_PATH  endpoint path for invoices            (default /api/invoices)
  *   NETSONIC_SERVICEDUE_PATH endpoint path for service-due        (default /api/service-due)
  *   NETSONIC_CUSTOMERS_PATH endpoint path for customers           (default /api/customers)
+ *   NETSONIC_JOBS_PATH      endpoint path for repair/rewind jobs  (default /api/jobs)   [ENERGY]
  *
  * NOTE: the map*() adapter functions below convert Netsonic's response fields to
  * the portal's shape. The exact Netsonic field names are NOT yet confirmed, so
@@ -54,6 +68,13 @@ const PATHS = {
   invoices: process.env.NETSONIC_INVOICES_PATH || '/api/invoices',
   serviceDue: process.env.NETSONIC_SERVICEDUE_PATH || '/api/service-due',
   customers: process.env.NETSONIC_CUSTOMERS_PATH || '/api/customers',
+  jobs: process.env.NETSONIC_JOBS_PATH || '/api/jobs',   // [ENERGY] repair & rewinding workshop jobs
+};
+
+// The two Deluxe companies, as Netsonic keeps them.
+const COMPANIES = {
+  heavy: 'Deluxe Heavy Equipment Rental L.L.C (rental)',
+  energy: 'Deluxe Energy Solutions L.L.C (repair & rewinding)',
 };
 
 const CACHE_DIR = path.dirname(process.env.DB_PATH || path.join(__dirname, '..', 'data', 'deluxe.db'));
@@ -61,8 +82,14 @@ const CACHE_FILE = path.join(CACHE_DIR, 'netsonic.json');
 
 let snapshot = {
   source: 'netsonic', configured: false, apply: APPLY, updatedAt: null,
-  counts: { hires: 0, invoices: 0, serviceDue: 0, customers: 0 },
-  samples: { hires: [], invoices: [], serviceDue: [], customers: [] },
+  companies: COMPANIES,
+  counts: { hires: 0, invoices: 0, serviceDue: 0, customers: 0, jobs: 0 },
+  samples: { hires: [], invoices: [], serviceDue: [], customers: [], jobs: [] },
+  // Per-company roll-up (rental vs repair/rewinding) once data is flowing.
+  byCompany: {
+    heavy: { label: COMPANIES.heavy, rentalInvoices: 0, income: 0 },
+    energy: { label: COMPANIES.energy, repairInvoices: 0, jobs: 0, income: 0 },
+  },
   applied: { hires: 0, serviceDue: 0 },
   error: null,
 };
@@ -114,6 +141,25 @@ function dgNorm(v) {
   return s ? (s.indexOf('DG') === 0 ? s : 'DG-' + s.replace(/^DG-?/, '')) : '';
 }
 function pick(o, keys) { for (const k of keys) { if (o && o[k] != null && o[k] !== '') return o[k]; } return undefined; }
+function amt(r, keys) { const n = Number(String(pick(r, keys) == null ? '' : pick(r, keys)).toString().replace(/[^0-9.\-]/g, '')); return isFinite(n) ? n : 0; }
+
+// Which Deluxe company a record belongs to: 'heavy' (rental) or 'energy'
+// (repair & rewinding). Reads Netsonic's own company/division field when present,
+// otherwise falls back from the record type (repair/rewind => energy).
+function companyOf(r, fallback) {
+  const t = String(pick(r, ['company', 'division', 'branch', 'businessUnit', 'bu', 'companyName']) || '').toLowerCase();
+  if (/energy|repair|rewind|winding|solution|workshop/.test(t)) return 'energy';
+  if (/heavy|rental|hire|equipment/.test(t)) return 'heavy';
+  return fallback || '';
+}
+// repair vs rewinding vs rental, from a free-text type/category field.
+function workType(r, fallback) {
+  const t = String(pick(r, ['type', 'jobType', 'category', 'workType', 'invoiceType', 'service']) || '').toLowerCase();
+  if (/rewind|winding|coil|stator|armature/.test(t)) return 'rewinding';
+  if (/repair|overhaul|workshop|service job|fault/.test(t)) return 'repair';
+  if (/rent|hire/.test(t)) return 'rental';
+  return fallback || '';
+}
 
 // ---- Field-mapping adapters (ADJUST to Netsonic's real response) -------------
 // Each tries the most likely field names. Confirm against a real payload at
@@ -134,13 +180,40 @@ function mapHire(r) {
   };
 }
 function mapInvoice(r) {
+  const kind = workType(r, 'rental');     // rental (Heavy) vs repair/rewinding (Energy)
   return {
     dg: dgNorm(pick(r, ['dg', 'dgNumber', 'equipment', 'equipmentNo', 'asset'])),
     invoiceNo: pick(r, ['invoiceNo', 'invoiceNumber', 'number', 'docNo']) || '',
     customer: pick(r, ['customer', 'customerName', 'client']) || '',
     date: pick(r, ['date', 'invoiceDate', 'issueDate']) || null,
-    amount: Number(pick(r, ['amount', 'total', 'netAmount', 'grandTotal', 'value'])) || 0,
+    amount: amt(r, ['amount', 'total', 'netAmount', 'grandTotal', 'value']),
     currency: pick(r, ['currency', 'ccy']) || 'AED',
+    type: kind,
+    company: companyOf(r, kind === 'rental' ? 'heavy' : 'energy'),
+  };
+}
+
+// [ENERGY] A Deluxe Energy Solutions workshop job: a customer generator (or
+// alternator/motor) in for REPAIR or REWINDING. Maps to the Repair Division.
+function mapJob(r) {
+  const parts = amt(r, ['parts', 'partsCost', 'materialCost', 'spares', 'materials']);
+  const labour = amt(r, ['labour', 'labourCost', 'labor', 'serviceCharge', 'workmanship']);
+  const total = amt(r, ['total', 'amount', 'grandTotal', 'netAmount', 'value']) || (parts + labour);
+  return {
+    company: 'energy',
+    type: workType(r, 'repair'),
+    jobNo: pick(r, ['jobNo', 'jobNumber', 'docNo', 'number', 'reference', 'ref']) || '',
+    customer: pick(r, ['customer', 'customerName', 'client', 'account']) || '',
+    dg: dgNorm(pick(r, ['dg', 'equipment', 'equipmentNo', 'asset', 'machine', 'item'])),
+    item: pick(r, ['item', 'machine', 'description', 'equipmentName', 'model', 'make']) || '',
+    fault: pick(r, ['fault', 'complaint', 'problem', 'issue', 'faultReported']) || '',
+    work: pick(r, ['work', 'workDone', 'diagnosis', 'repairDone', 'remarks', 'scope']) || '',
+    parts, labour, total,
+    currency: pick(r, ['currency', 'ccy']) || 'AED',
+    status: pick(r, ['status', 'jobStatus', 'state']) || '',
+    received: pick(r, ['received', 'receivedDate', 'inDate', 'date', 'createdAt']) || null,
+    delivered: pick(r, ['delivered', 'deliveredDate', 'outDate', 'completedDate', 'closedDate']) || null,
+    invoiceNo: pick(r, ['invoiceNo', 'invoiceNumber']) || '',
   };
 }
 function mapServiceDue(r) {
@@ -213,30 +286,51 @@ async function refresh() {
       return rows;
     } catch (e) { errs.push(name + ': ' + ((e && e.message) || 'failed')); return []; }
   }
-  const [hires, invoices, serviceDue, customers] = await Promise.all([
+  const [hires, invoices, serviceDue, customers, jobs] = await Promise.all([
     pull('hires', PATHS.hires, mapHire),
     pull('invoices', PATHS.invoices, mapInvoice),
     pull('serviceDue', PATHS.serviceDue, mapServiceDue),
     pull('customers', PATHS.customers, mapCustomer),
+    pull('jobs', PATHS.jobs, mapJob),
   ]);
+
+  // Per-company roll-up: rental income (Heavy) vs repair/rewinding income (Energy).
+  const rentalInv = invoices.filter((i) => i.company === 'heavy');
+  const repairInv = invoices.filter((i) => i.company === 'energy');
+  const sum = (arr, f) => arr.reduce((a, x) => a + (Number(f(x)) || 0), 0);
+  next.byCompany = {
+    heavy: {
+      label: COMPANIES.heavy,
+      rentalInvoices: rentalInv.length,
+      income: Math.round(sum(rentalInv, (x) => x.amount)),
+    },
+    energy: {
+      label: COMPANIES.energy,
+      repairInvoices: repairInv.length,
+      jobs: jobs.length,
+      income: Math.round(sum(repairInv, (x) => x.amount) + sum(jobs, (x) => x.total)),
+    },
+  };
 
   if (APPLY) {
     try { next.applied.hires = applyHires(hires); } catch (e) { errs.push('applyHires: ' + e.message); }
     try { next.applied.serviceDue = applyServiceDue(serviceDue); } catch (e) { errs.push('applyServiceDue: ' + e.message); }
-    // Invoices -> P&L income and customers -> directory are staged for now:
-    // confirm the field mapping at /api/netsonic/status, then wire them in.
+    // Rental invoices -> P&L income, repair/rewind jobs -> Repair Division, and
+    // customers -> directory are STAGED for now (shown below). Confirm the field
+    // mapping per company at /api/netsonic/status, then wire them in so a wrong
+    // mapping can never duplicate jobs or corrupt the live financials.
   }
 
   // Keep the latest full payloads in memory (not persisted) for the office to
   // inspect/verify before apply is enabled.
-  lastPayloads = { hires, invoices, serviceDue, customers };
+  lastPayloads = { hires, invoices, serviceDue, customers, jobs };
   next.error = errs.length ? errs.join(' | ') : null;
   snapshot = next;
   persist();
   return snapshot;
 }
 
-let lastPayloads = { hires: [], invoices: [], serviceDue: [], customers: [] };
+let lastPayloads = { hires: [], invoices: [], serviceDue: [], customers: [], jobs: [] };
 
 let timer = null;
 function startPolling() {
@@ -264,5 +358,6 @@ async function syncNow() { return refresh(); }
 module.exports = {
   startPolling, refresh, syncNow, getStatus, getPayloads, isConfigured,
   // exported for unit-testing the adapters
-  _map: { mapHire, mapInvoice, mapServiceDue, mapCustomer, dgNorm },
+  _map: { mapHire, mapInvoice, mapServiceDue, mapCustomer, mapJob, companyOf, workType, dgNorm },
+  COMPANIES,
 };
