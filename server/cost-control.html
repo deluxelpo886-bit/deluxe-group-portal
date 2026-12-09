@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<!-- Deluxe Fleet & Operations Portal — © 2026 Deluxe Heavy Equipment Rental L.L.C & Deluxe Energy Solutions L.L.C. All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Deluxe — Cost Control</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e13">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script src="/otp-verify.js?v=1"></script>
+<style>
+  :root{
+    --bg:#0a0e13; --bg2:#0e141c; --card:#141b24; --card2:#171f29;
+    --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.13);
+    --text:#eef3f7; --muted:#93a1b0; --faint:#5f6b78;
+    --amber:#f4a83a; --teal:#33c6c0; --green:#41c98a; --blue:#5aa2e6; --red:#f0655a; --violet:#a98be6; --gold:#e9c56b;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    --mono:ui-monospace,'SF Mono','JetBrains Mono',Menlo,Consolas,monospace;
+    --sh:0 18px 40px -20px rgba(0,0,0,.7); --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:radial-gradient(1100px 500px at 15% -8%,rgba(240,101,90,.07),transparent),var(--bg);color:var(--text);
+    font-family:var(--sans);padding:22px 16px 90px;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1060px;margin:0 auto;}
+  a{color:inherit;text-decoration:none;}
+  .back{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:13px;margin-bottom:14px;}
+  .back:hover{color:var(--text);}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:7px;}
+  h1{font-size:26px;font-weight:800;letter-spacing:-.01em;margin-bottom:6px;}
+  .sub{color:var(--muted);font-size:13.5px;line-height:1.5;max-width:680px;margin-bottom:20px;}
+
+  /* overview stats */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px;margin-bottom:20px;}
+  .stat{background:linear-gradient(165deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:14px;padding:14px 16px;position:relative;overflow:hidden;}
+  .stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--faint);}
+  .stat.sp::before{background:var(--red);} .stat.mo::before{background:var(--amber);} .stat.fu::before{background:var(--gold);}
+  .stat.pe::before{background:var(--green);} .stat.ow::before{background:var(--red);} .stat.ou::before{background:var(--teal);}
+  .stat .l{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);}
+  .stat .v{font-size:22px;font-weight:800;font-family:var(--mono);margin-top:4px;letter-spacing:-.01em;}
+  .stat .v .c{font-size:11px;color:var(--muted);font-weight:600;margin-right:3px;}
+  .stat .x{font-size:11px;color:var(--faint);margin-top:2px;}
+
+  /* tabs */
+  .tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:5px;margin-bottom:16px;overflow-x:auto;}
+  .tab{flex:1;min-width:max-content;padding:9px 14px;border-radius:9px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap;text-align:center;border:none;background:none;transition:.15s;}
+  .tab.on{background:var(--card2);color:var(--text);box-shadow:0 2px 8px -4px #000;}
+  .pane{display:none;} .pane.on{display:block;animation:fade .2s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  .card{background:linear-gradient(165deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--sh);}
+  .panel{padding:18px 20px;margin-bottom:16px;}
+  .panel h3{font-size:14px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+  .panel h3 .tag{margin-left:auto;font-size:11px;font-weight:700;color:var(--muted);font-family:var(--mono);}
+
+  label{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:0 0 5px;}
+  input,select,textarea{width:100%;background:var(--bg2);border:1px solid var(--line2);color:var(--text);padding:10px 12px;border-radius:10px;
+    font-family:var(--sans);font-size:14px;outline:none;transition:border-color .15s;}
+  input:focus,select:focus,textarea:focus{border-color:var(--amber);}
+  .grid{display:grid;gap:12px;}
+  .g2{grid-template-columns:1fr 1fr;} .g3{grid-template-columns:1fr 1fr 1fr;} .g4{grid-template-columns:repeat(4,1fr);}
+  .fld{min-width:0;}
+  .btn{background:var(--amber);color:#1a1300;border:none;padding:11px 20px;border-radius:11px;font-weight:800;font-size:14px;cursor:pointer;transition:filter .15s,transform .08s;}
+  .btn:hover{filter:brightness(1.06);} .btn:active{transform:scale(.98);} .btn:disabled{opacity:.5;}
+  .btn.full{width:100%;}
+  .btn.green{background:var(--green);color:#042016;} .btn.ghost{background:var(--card2);color:var(--text);border:1px solid var(--line2);}
+  .hint{font-size:12px;color:var(--faint);margin-top:8px;}
+  .msg{font-size:13px;margin-top:10px;min-height:17px;} .msg.ok{color:var(--green);} .msg.err{color:var(--red);}
+
+  /* fuel calc strip */
+  .fuelrow{display:none;} .fuelrow.on{display:grid;}
+  .calc{font-family:var(--mono);font-size:13px;color:var(--teal);margin-top:4px;}
+
+  /* ledger */
+  .filters{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px;}
+  .filters .fld{flex:1;min-width:120px;}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);padding:8px 10px;border-bottom:1px solid var(--line2);font-weight:700;}
+  td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tr:hover td{background:rgba(255,255,255,.02);}
+  .dg{font-family:var(--mono);font-weight:700;color:var(--blue);}
+  .amt{font-family:var(--mono);font-weight:700;text-align:right;white-space:nowrap;}
+  .cat{display:inline-block;font-size:10.5px;font-family:var(--mono);padding:2px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.03em;}
+  .cat.service{background:rgba(90,162,230,.14);color:var(--blue);} .cat.breakdown{background:rgba(240,101,90,.14);color:var(--red);}
+  .cat.parts{background:rgba(169,139,230,.14);color:var(--violet);} .cat.fuel{background:rgba(233,197,107,.14);color:var(--gold);}
+  .cat.rent{background:rgba(51,198,192,.14);color:var(--teal);} .cat.salary{background:rgba(65,201,138,.14);color:var(--green);}
+  .cat.transport{background:rgba(244,168,58,.14);color:var(--amber);} .cat.other{background:rgba(147,161,176,.14);color:var(--muted);}
+  .del{color:var(--faint);cursor:pointer;font-size:15px;} .del:hover{color:var(--red);}
+  .empty{color:var(--faint);text-align:center;padding:26px;font-size:13px;}
+  .tscroll{overflow-x:auto;}
+
+  /* breakdown chips */
+  .breakdown{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}
+  .bchip{background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:7px 11px;font-size:12px;}
+  .bchip b{font-family:var(--mono);color:var(--text);margin-left:6px;}
+
+  .pill{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:20px;}
+  .pill.in{background:rgba(65,201,138,.14);color:var(--green);} .pill.out{background:rgba(240,101,90,.14);color:var(--red);}
+  .big{font-size:30px;font-weight:800;font-family:var(--mono);letter-spacing:-.01em;}
+  .big .c{font-size:13px;color:var(--muted);font-weight:600;}
+  @media(max-width:680px){ .g2,.g3,.g4{grid-template-columns:1fr;} h1{font-size:22px;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/menu">← Back to menu</a>
+  <div class="eyebrow">Finance · Deluxe Group</div>
+  <h1>Cost Control</h1>
+  <p class="sub">Every bill, answered. Fuel (diesel/petrol), service, parts, breakdown, petty cash &amp; loans — each tied to a generator so you see the full <b>cost-to-date</b> per unit alongside its history.</p>
+
+  <!-- overview -->
+  <div class="stats" id="stats"></div>
+
+  <!-- tabs -->
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-t="add">➕ Add bill</button>
+    <button class="tab" data-t="ledger">📒 Ledger</button>
+    <button class="tab" data-t="fuel">⛽ Fuel</button>
+    <button class="tab" data-t="petty">💵 Petty cash</button>
+    <button class="tab" data-t="loans">🤝 Loans</button>
+  </div>
+
+  <!-- ADD BILL -->
+  <div class="pane on" id="p-add">
+    <div class="panel card">
+      <h3>➕ Record a bill / cost</h3>
+      <div class="grid g3">
+        <div class="fld"><label>Date</label><input type="date" id="b_date"></div>
+        <div class="fld"><label>Category</label><select id="b_type">
+          <option value="fuel">⛽ Fuel (diesel/petrol)</option>
+          <option value="service">🛠️ Service</option>
+          <option value="breakdown">⚠️ Breakdown repair</option>
+          <option value="parts">🔩 Parts / spares</option>
+          <option value="rent">🏠 Rent</option>
+          <option value="salary">👷 Salary / wages</option>
+          <option value="transport">🚚 Transport</option>
+          <option value="other">📦 Other</option>
+        </select></div>
+        <div class="fld"><label>Generator (optional)</label><input list="dglist" id="b_dg" placeholder="DG-xxx or blank = general"><datalist id="dglist"></datalist></div>
+      </div>
+      <div class="grid g3 fuelrow on" id="fuelFields" style="margin-top:12px">
+        <div class="fld"><label>Fuel type</label><select id="b_fuelType"><option value="diesel">Diesel</option><option value="petrol">Petrol</option></select></div>
+        <div class="fld"><label>Litres</label><input type="number" id="b_litres" placeholder="e.g. 200" step="0.01"></div>
+        <div class="fld"><label>Rate / litre (AED)</label><input type="number" id="b_rate" placeholder="e.g. 3.05" step="0.001"></div>
+      </div>
+      <div class="grid g4" style="margin-top:12px">
+        <div class="fld"><label>Amount (AED)</label><input type="number" id="b_amount" placeholder="total" step="0.01"><div class="calc" id="fuelCalc"></div></div>
+        <div class="fld"><label>Paid from</label><select id="b_paid">
+          <option value="">—</option><option value="petty">Petty cash</option><option value="bank">Bank</option><option value="cash">Cash</option><option value="loan">Loan</option><option value="credit">On credit</option>
+        </select></div>
+        <div class="fld"><label>Vendor / supplier</label><input id="b_vendor" placeholder="who"></div>
+        <div class="fld"><label>Bill / invoice no.</label><input id="b_bill" placeholder="ref"></div>
+      </div>
+      <div class="grid" style="margin-top:12px">
+        <div class="fld"><label>Note</label><input id="b_note" placeholder="what was it for"></div>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <button class="btn" id="b_save">Save bill</button>
+        <span class="msg" id="b_msg"></span>
+      </div>
+      <div class="hint">Fuel auto-calculates from litres × rate. Link a generator to add this cost to that unit's cost-to-date; leave it blank for a general/overhead bill. Paying from petty cash? It is also deducted from the petty balance.</div>
+    </div>
+  </div>
+
+  <!-- LEDGER -->
+  <div class="pane" id="p-ledger">
+    <div class="panel card">
+      <h3>📒 Expense ledger <span class="tag" id="led_count"></span></h3>
+      <div class="filters">
+        <div class="fld"><label>Category</label><select id="f_type"><option value="">All</option></select></div>
+        <div class="fld"><label>Generator</label><input list="dglist" id="f_dg" placeholder="All"></div>
+        <div class="fld"><label>From</label><input type="date" id="f_from"></div>
+        <div class="fld"><label>To</label><input type="date" id="f_to"></div>
+        <button class="btn ghost" id="f_clear">Clear</button>
+      </div>
+      <div class="breakdown" id="catBreak"></div>
+      <div class="tscroll"><table id="ledTable"><thead><tr>
+        <th>Date</th><th>Cat</th><th>Genset</th><th>Details</th><th>Paid</th><th style="text-align:right">Amount</th><th></th>
+      </tr></thead><tbody id="ledBody"></tbody></table></div>
+    </div>
+    <div class="panel card">
+      <h3>🏗️ Cost-to-date by generator</h3>
+      <div class="tscroll"><table><thead><tr><th>Genset</th><th style="text-align:right">Total cost</th><th>Share</th></tr></thead><tbody id="dgBody"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- FUEL -->
+  <div class="pane" id="p-fuel">
+    <div class="panel card">
+      <h3>⛽ Fuel summary</h3>
+      <div class="grid g3">
+        <div class="stat fu"><div class="l">Total fuel cost</div><div class="v"><span class="c">AED</span><span id="fu_total">0</span></div></div>
+        <div class="stat"><div class="l">Diesel</div><div class="v" id="fu_diesel">0 L</div><div class="x" id="fu_diesel_c"></div></div>
+        <div class="stat"><div class="l">Petrol</div><div class="v" id="fu_petrol">0 L</div><div class="x" id="fu_petrol_c"></div></div>
+      </div>
+      <h3 style="margin-top:18px">Fuel by generator</h3>
+      <div class="tscroll"><table><thead><tr><th>Genset</th><th style="text-align:right">Litres</th><th style="text-align:right">Fuel cost</th></tr></thead><tbody id="fuelDgBody"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- PETTY CASH -->
+  <div class="pane" id="p-petty">
+    <div class="panel card">
+      <h3>💵 Petty cash</h3>
+      <div class="grid g3">
+        <div class="stat pe"><div class="l">In hand (balance)</div><div class="big"><span class="c">AED </span><span id="pt_bal">0</span></div></div>
+        <div class="stat"><div class="l">Topped up (in)</div><div class="v" id="pt_in">0</div></div>
+        <div class="stat"><div class="l">Spent (out)</div><div class="v" id="pt_out">0</div></div>
+      </div>
+      <div class="grid g4" style="margin-top:14px">
+        <div class="fld"><label>Type</label><select id="pt_dir"><option value="out">Spend (out)</option><option value="in">Top-up (in)</option></select></div>
+        <div class="fld"><label>Amount (AED)</label><input type="number" id="pt_amt" step="0.01"></div>
+        <div class="fld"><label>Purpose</label><input id="pt_purpose" placeholder="what for"></div>
+        <div class="fld"><label>Generator (optional)</label><input list="dglist" id="pt_dg" placeholder="DG-xxx"></div>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <button class="btn green" id="pt_save">Add entry</button><span class="msg" id="pt_msg"></span>
+      </div>
+      <div class="tscroll" style="margin-top:14px"><table><thead><tr><th>Date</th><th>In/Out</th><th>Purpose</th><th>Genset</th><th style="text-align:right">Amount</th><th></th></tr></thead><tbody id="ptBody"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- LOANS -->
+  <div class="pane" id="p-loans">
+    <div class="panel card">
+      <h3>🤝 Loans</h3>
+      <div class="grid g2">
+        <div class="stat ow"><div class="l">We owe (borrowed)</div><div class="big"><span class="c">AED </span><span id="ln_owe">0</span></div></div>
+        <div class="stat ou"><div class="l">Owed to us (lent)</div><div class="big"><span class="c">AED </span><span id="ln_due">0</span></div></div>
+      </div>
+      <div class="grid g4" style="margin-top:14px">
+        <div class="fld"><label>Type</label><select id="ln_type">
+          <option value="taken">Borrowed (taken)</option><option value="repaid-out">We repaid</option>
+          <option value="given">Lent (given)</option><option value="repaid-in">Repaid to us</option>
+        </select></div>
+        <div class="fld"><label>Party</label><input id="ln_party" placeholder="name"></div>
+        <div class="fld"><label>Amount (AED)</label><input type="number" id="ln_amt" step="0.01"></div>
+        <div class="fld"><label>Note</label><input id="ln_note" placeholder="optional"></div>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <button class="btn" id="ln_save">Add loan entry</button><span class="msg" id="ln_msg"></span>
+      </div>
+      <h3 style="margin-top:18px">Outstanding by party</h3>
+      <div class="tscroll"><table><thead><tr><th>Party</th><th style="text-align:right">We owe</th><th style="text-align:right">Owed to us</th></tr></thead><tbody id="lnPartyBody"></tbody></table></div>
+      <h3 style="margin-top:18px">All entries</h3>
+      <div class="tscroll"><table><thead><tr><th>Date</th><th>Type</th><th>Party</th><th>Note</th><th style="text-align:right">Amount</th><th></th></tr></thead><tbody id="lnBody"></tbody></table></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var TOKEN=''; try{TOKEN=localStorage.getItem('deluxeFleetToken')||'';}catch(e){}
+  function H(extra){ var h=extra||{}; if(TOKEN) h['Authorization']='Bearer '+TOKEN; return h; }
+  function $(id){return document.getElementById(id);}
+  function money(n){ return (Math.round((Number(n)||0)*100)/100).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2}); }
+  function todayISO(){ return new Date().toISOString().slice(0,10); }
+  var DATA=null;
+
+  // tabs
+  document.querySelectorAll('.tab').forEach(function(t){
+    t.addEventListener('click',function(){
+      document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on');});
+      document.querySelectorAll('.pane').forEach(function(x){x.classList.remove('on');});
+      t.classList.add('on'); $('p-'+t.getAttribute('data-t')).classList.add('on');
+    });
+  });
+
+  // fuel field toggle + auto-calc
+  function syncFuel(){
+    var on=$('b_type').value==='fuel';
+    $('fuelFields').classList.toggle('on',on);
+    if(on){ var l=parseFloat($('b_litres').value),r=parseFloat($('b_rate').value);
+      if(isFinite(l)&&isFinite(r)){ var a=Math.round(l*r*100)/100; $('b_amount').value=a; $('fuelCalc').textContent=l+' L × '+r+' = AED '+money(a); }
+      else $('fuelCalc').textContent='';
+    } else $('fuelCalc').textContent='';
+  }
+  $('b_type').addEventListener('change',syncFuel);
+  ['b_litres','b_rate'].forEach(function(id){ $(id).addEventListener('input',syncFuel); });
+
+  function stat(cls,l,c,v,x){ return '<div class="stat '+cls+'"><div class="l">'+l+'</div><div class="v">'+(c?'<span class="c">'+c+'</span>':'')+v+'</div>'+(x?'<div class="x">'+x+'</div>':'')+'</div>'; }
+
+  function render(){
+    var s=DATA.summary||{}, p=DATA.petty||{}, ln=DATA.loans||{};
+    var thisMonth=todayISO().slice(0,7);
+    var moTotal=(s.byMonth&&s.byMonth[thisMonth])||0;
+    $('stats').innerHTML=
+      stat('sp','Total spent','AED ',money(s.total),s.count+' bills')+
+      stat('mo','This month','AED ',money(moTotal),thisMonth)+
+      stat('fu','Fuel cost','AED ',money(s.fuel&&s.fuel.cost),(s.fuel&&s.fuel.litres||0)+' L')+
+      stat('pe','Petty cash','AED ',money(p.balance&&p.balance.balance),'in hand')+
+      stat('ow','Loans we owe','AED ',money(ln.summary&&ln.summary.weOwe),'')+
+      stat('ou','Owed to us','AED ',money(ln.summary&&ln.summary.owedToUs),'');
+
+    // category filter options
+    var ft=$('f_type'); if(ft.options.length<=1){ (DATA.types||[]).forEach(function(t){ var o=document.createElement('option'); o.value=t; o.textContent=t; ft.appendChild(o); }); }
+    renderLedger();
+    renderFuel();
+    renderPetty();
+    renderLoans();
+  }
+
+  function filteredCosts(){
+    var costs=(DATA.costs||[]).slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'')||(b.createdAt||'').localeCompare(a.createdAt||'');});
+    var ty=$('f_type').value, dg=($('f_dg').value||'').trim().toUpperCase(), fr=$('f_from').value, to=$('f_to').value;
+    return costs.filter(function(e){
+      if(ty&&e.type!==ty) return false;
+      if(dg&&e.dg!==dg) return false;
+      if(fr&&(e.date||'')<fr) return false;
+      if(to&&(e.date||'')>to) return false;
+      return true;
+    });
+  }
+  function renderLedger(){
+    var rows=filteredCosts();
+    $('led_count').textContent=rows.length+' entries';
+    // category breakdown of filtered set
+    var byType={},total=0; rows.forEach(function(e){ byType[e.type]=(byType[e.type]||0)+(Number(e.amount)||0); total+=Number(e.amount)||0; });
+    var cb=$('catBreak'); cb.innerHTML='<div class="bchip">Total<b>AED '+money(total)+'</b></div>'+
+      Object.keys(byType).sort(function(a,b){return byType[b]-byType[a];}).map(function(t){return '<div class="bchip">'+t+'<b>AED '+money(byType[t])+'</b></div>';}).join('');
+    var b=$('ledBody');
+    if(!rows.length){ b.innerHTML='<tr><td colspan="7" class="empty">No bills yet. Add one from the “Add bill” tab.</td></tr>'; }
+    else b.innerHTML=rows.map(function(e){
+      var det=[e.vendor,e.billNo?('#'+e.billNo):'',e.note].filter(Boolean).join(' · ');
+      if(e.type==='fuel'&&e.litres) det=(e.fuelType||'diesel')+' '+e.litres+'L'+(e.rate?(' @'+e.rate):'')+(det?(' · '+det):'');
+      return '<tr><td>'+(e.date||'')+'</td><td><span class="cat '+e.type+'">'+e.type+'</span></td>'+
+        '<td>'+(e.dg?'<span class="dg">'+e.dg+'</span>':'<span style="color:var(--faint)">general</span>')+'</td>'+
+        '<td style="color:var(--muted)">'+(det||'—')+'</td>'+
+        '<td style="color:var(--muted);font-size:12px">'+(e.paidFrom||'—')+'</td>'+
+        '<td class="amt">'+money(e.amount)+'</td>'+
+        '<td><span class="del" data-del="'+e.id+'">✕</span></td></tr>';
+    }).join('');
+    b.querySelectorAll('[data-del]').forEach(function(x){ x.addEventListener('click',function(){ delCost(x.getAttribute('data-del')); }); });
+
+    // cost-to-date by DG (all costs, not filtered)
+    var byDg=(DATA.summary&&DATA.summary.byDg)||{}; var gt=DATA.summary&&DATA.summary.total||0;
+    var keys=Object.keys(byDg).sort(function(a,b){return byDg[b]-byDg[a];});
+    $('dgBody').innerHTML=keys.length?keys.map(function(k){
+      var pct=gt?Math.round(byDg[k]/gt*100):0;
+      return '<tr><td>'+(k==='(general)'?'<span style="color:var(--faint)">general / overhead</span>':'<span class="dg">'+k+'</span>')+'</td>'+
+        '<td class="amt">AED '+money(byDg[k])+'</td>'+
+        '<td style="color:var(--muted)"><div style="background:var(--bg2);border-radius:6px;height:7px;width:120px;max-width:40vw;overflow:hidden;display:inline-block;vertical-align:middle"><div style="height:100%;width:'+pct+'%;background:var(--amber)"></div></div> '+pct+'%</td></tr>';
+    }).join(''):'<tr><td colspan="3" class="empty">No costs recorded yet.</td></tr>';
+  }
+  ['f_type','f_dg','f_from','f_to'].forEach(function(id){ $(id).addEventListener('input',renderLedger); });
+  $('f_clear').addEventListener('click',function(){ $('f_type').value='';$('f_dg').value='';$('f_from').value='';$('f_to').value=''; renderLedger(); });
+
+  function renderFuel(){
+    var f=(DATA.summary&&DATA.summary.fuel)||{byKind:{diesel:{},petrol:{}}};
+    $('fu_total').textContent=money(f.cost);
+    $('fu_diesel').textContent=(f.byKind.diesel.litres||0)+' L'; $('fu_diesel_c').textContent='AED '+money(f.byKind.diesel.cost);
+    $('fu_petrol').textContent=(f.byKind.petrol.litres||0)+' L'; $('fu_petrol_c').textContent='AED '+money(f.byKind.petrol.cost);
+    // per-DG fuel
+    var byDg={}; (DATA.costs||[]).forEach(function(e){ if(e.type==='fuel'){ var k=e.dg||'(general)'; var r=byDg[k]||(byDg[k]={l:0,c:0}); r.l+=Number(e.litres)||0; r.c+=Number(e.amount)||0; } });
+    var keys=Object.keys(byDg).sort(function(a,b){return byDg[b].c-byDg[a].c;});
+    $('fuelDgBody').innerHTML=keys.length?keys.map(function(k){
+      return '<tr><td>'+(k==='(general)'?'<span style="color:var(--faint)">general</span>':'<span class="dg">'+k+'</span>')+'</td><td class="amt">'+(Math.round(byDg[k].l*100)/100)+' L</td><td class="amt">AED '+money(byDg[k].c)+'</td></tr>';
+    }).join(''):'<tr><td colspan="3" class="empty">No fuel logged yet.</td></tr>';
+  }
+
+  function renderPetty(){
+    var bal=(DATA.petty&&DATA.petty.balance)||{};
+    $('pt_bal').textContent=money(bal.balance); $('pt_in').textContent='AED '+money(bal.in); $('pt_out').textContent='AED '+money(bal.out);
+    var es=((DATA.petty&&DATA.petty.entries)||[]).slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});
+    $('ptBody').innerHTML=es.length?es.map(function(e){
+      return '<tr><td>'+(e.date||'')+'</td><td><span class="pill '+e.dir+'">'+(e.dir==='in'?'IN':'OUT')+'</span></td>'+
+        '<td style="color:var(--muted)">'+(e.purpose||'—')+'</td><td>'+(e.dg?'<span class="dg">'+e.dg+'</span>':'—')+'</td>'+
+        '<td class="amt">'+money(e.amount)+'</td><td><span class="del" data-pdel="'+e.id+'">✕</span></td></tr>';
+    }).join(''):'<tr><td colspan="6" class="empty">No petty-cash entries yet.</td></tr>';
+    $('ptBody').querySelectorAll('[data-pdel]').forEach(function(x){ x.addEventListener('click',function(){ delPetty(x.getAttribute('data-pdel')); }); });
+  }
+
+  function renderLoans(){
+    var sm=(DATA.loans&&DATA.loans.summary)||{}; $('ln_owe').textContent=money(sm.weOwe); $('ln_due').textContent=money(sm.owedToUs);
+    $('lnPartyBody').innerHTML=(sm.parties&&sm.parties.length)?sm.parties.map(function(r){
+      return '<tr><td><b>'+(r.party||'—')+'</b></td><td class="amt" style="color:'+(r.weOwe>0?'var(--red)':'var(--muted)')+'">'+money(r.weOwe)+'</td><td class="amt" style="color:'+(r.owedToUs>0?'var(--teal)':'var(--muted)')+'">'+money(r.owedToUs)+'</td></tr>';
+    }).join(''):'<tr><td colspan="3" class="empty">No outstanding loans.</td></tr>';
+    var es=((DATA.loans&&DATA.loans.entries)||[]).slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});
+    $('lnBody').innerHTML=es.length?es.map(function(e){
+      return '<tr><td>'+(e.date||'')+'</td><td style="font-size:12px">'+e.type+'</td><td>'+(e.party||'—')+'</td><td style="color:var(--muted)">'+(e.note||'')+'</td><td class="amt">'+money(e.amount)+'</td><td><span class="del" data-ldel="'+e.id+'">✕</span></td></tr>';
+    }).join(''):'<tr><td colspan="6" class="empty">No loan entries yet.</td></tr>';
+    $('lnBody').querySelectorAll('[data-ldel]').forEach(function(x){ x.addEventListener('click',function(){ delLoan(x.getAttribute('data-ldel')); }); });
+  }
+
+  // ---- actions ----
+  function post(url,body,msgEl,okMsg){
+    return fetch(url,{method:'POST',headers:H({'Content-Type':'application/json'}),body:JSON.stringify(body)})
+      .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d};});})
+      .then(function(res){
+        if(!res.ok){ if(msgEl){msgEl.className='msg err';msgEl.textContent=(res.d&&res.d.error)||'Failed';} return false; }
+        if(msgEl){msgEl.className='msg ok';msgEl.textContent=okMsg||'Saved';} return true;
+      }).catch(function(){ if(msgEl){msgEl.className='msg err';msgEl.textContent='Network error';} return false; });
+  }
+  $('b_save').addEventListener('click',function(){
+    var body={ date:$('b_date').value, type:$('b_type').value, dg:$('b_dg').value, amount:$('b_amount').value,
+      litres:$('b_litres').value, rate:$('b_rate').value, fuelType:$('b_fuelType').value,
+      paidFrom:$('b_paid').value, vendor:$('b_vendor').value, billNo:$('b_bill').value, note:$('b_note').value };
+    $('b_save').disabled=true;
+    post('/api/costs/add',body,$('b_msg'),'Bill saved ✓').then(function(ok){
+      $('b_save').disabled=false;
+      if(ok){ // if paid from petty, also log a petty OUT
+        var afterPetty=Promise.resolve();
+        if($('b_paid').value==='petty'){ afterPetty=post('/api/petty/add',{dir:'out',amount:$('b_amount').value,purpose:($('b_type').value+' '+($('b_vendor').value||'')).trim(),dg:$('b_dg').value},null); }
+        ['b_amount','b_litres','b_rate','b_vendor','b_bill','b_note'].forEach(function(id){$(id).value='';});
+        $('fuelCalc').textContent='';
+        afterPetty.then(load);
+      }
+    });
+  });
+  $('pt_save').addEventListener('click',function(){
+    post('/api/petty/add',{dir:$('pt_dir').value,amount:$('pt_amt').value,purpose:$('pt_purpose').value,dg:$('pt_dg').value},$('pt_msg'),'Added ✓').then(function(ok){ if(ok){ $('pt_amt').value='';$('pt_purpose').value='';$('pt_dg').value=''; load(); } });
+  });
+  $('ln_save').addEventListener('click',function(){
+    post('/api/loans/add',{type:$('ln_type').value,party:$('ln_party').value,amount:$('ln_amt').value,note:$('ln_note').value},$('ln_msg'),'Added ✓').then(function(ok){ if(ok){ $('ln_party').value='';$('ln_amt').value='';$('ln_note').value=''; load(); } });
+  });
+  function delCost(id){ if(!confirm('Delete this bill?'))return; post('/api/costs/remove',{id:id},null).then(load); }
+  function delPetty(id){ if(!confirm('Delete this entry?'))return; post('/api/petty/remove',{id:id},null).then(load); }
+  function delLoan(id){ if(!confirm('Delete this entry?'))return; post('/api/loans/remove',{id:id},null).then(load); }
+
+  function loadDgList(){
+    fetch('/api/genset/list',{headers:H()}).then(function(r){return r.json();}).then(function(d){
+      var list=(d&&d.gensets)||[]; var dl=$('dglist'); dl.innerHTML='';
+      list.map(function(g){return (g.dg||g);}).filter(Boolean).sort().forEach(function(dg){ var o=document.createElement('option'); o.value=dg; dl.appendChild(o); });
+    }).catch(function(){});
+  }
+
+  function load(){
+    fetch('/api/finance',{headers:H(),cache:'no-store'}).then(function(r){
+      if(r.status===401){ location.href='/menu'; return null; }
+      return r.json();
+    }).then(function(d){ if(!d)return; DATA=d; render(); }).catch(function(){});
+  }
+
+  $('b_date').value=todayISO();
+  loadDgList(); load();
+})();
+</script>
+</body>
+</html>

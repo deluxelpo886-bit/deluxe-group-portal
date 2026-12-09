@@ -1076,6 +1076,7 @@ const GATED_PAGES = new Set([
   '/vehicles', '/cars', '/tracking',
   '/genset', '/history', '/profile',
   '/netsonic', '/integration', '/erp',
+  '/costs', '/cost-control', '/expenses', '/finance',
   '/promote', '/rentout', '/marketing',
   '/repair-division', '/repairdiv', '/repairs-division',
   '/amc', '/contracts', '/maintenance-contract',
@@ -1908,6 +1909,17 @@ app.get(['/runsheet', '/run-sheet', '/route-plan'], (req, res) => {
   res.sendFile(path.join(__dirname, 'runsheet.html'), { cacheControl: false });
 });
 
+// Cost Control: every bill, petty cash, loans and fuel - tied to each genset.
+app.get(['/costs', '/cost-control', '/expenses', '/finance'], (req, res) => {
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+      + "img-src 'self' data:; connect-src 'self'; font-src 'self' data:; manifest-src 'self';"
+  );
+  res.set('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'cost-control.html'), { cacheControl: false });
+});
+
 // Netsonic ERP integration console (two-company: Heavy rental + Energy repair/rewind).
 app.get(['/netsonic', '/integration', '/erp'], (req, res) => {
   res.setHeader(
@@ -2396,6 +2408,43 @@ app.post('/api/costs/add', fleetProtect, (req, res) => {
 });
 app.post('/api/costs/remove', fleetProtect, (req, res) => {
   res.json({ ok: !!costs.remove((req.body || {}).id) });
+});
+
+// ---------- Cost Control: finance overview + petty cash + loans ----------
+const cashbook = require('./cashbook');
+// One call powers the Cost Control page: every cost, a roll-up, petty-cash
+// balance and loans outstanding - so every bill is accounted for.
+app.get('/api/finance', fleetProtect, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const q = { from: req.query.from, to: req.query.to, dg: req.query.dg };
+  res.json({
+    costs: costs.getAll(),
+    summary: costs.summary(q),
+    petty: { entries: cashbook.all().petty, balance: cashbook.pettyBalance() },
+    loans: { entries: cashbook.all().loans, summary: cashbook.loansSummary() },
+    types: costs.TYPES, paidFrom: costs.PAID_FROM, loanTypes: cashbook.LOAN_TYPES,
+  });
+});
+// Full cost-to-date for one generator (all categories).
+app.get('/api/finance/genset', fleetProtect, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json(costs.forDg(req.query.dg || ''));
+});
+// Petty cash
+app.post('/api/petty/add', fleetProtect, (req, res) => {
+  try { res.json({ ok: true, item: cashbook.addPetty(req.body || {}) }); }
+  catch (e) { res.status(400).json({ error: (e && e.message) || 'Invalid' }); }
+});
+app.post('/api/petty/remove', fleetProtect, (req, res) => {
+  res.json({ ok: !!cashbook.removePetty((req.body || {}).id) });
+});
+// Loans
+app.post('/api/loans/add', fleetProtect, (req, res) => {
+  try { res.json({ ok: true, item: cashbook.addLoan(req.body || {}) }); }
+  catch (e) { res.status(400).json({ error: (e && e.message) || 'Invalid' }); }
+});
+app.post('/api/loans/remove', fleetProtect, (req, res) => {
+  res.json({ ok: !!cashbook.removeLoan((req.body || {}).id) });
 });
 
 // ---------- Public rental enquiries (from the /rent marketing site) ----------
