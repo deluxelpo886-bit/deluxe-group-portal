@@ -5670,5 +5670,22 @@
   "nextServiceDate": "2027-01-04",
   "interval": 350,
   "notes": "Serviced 09/12/2026 @ 18935h by Jayaraj & Imran - oil, oil filter, fuel filter done; AIR FILTER NOT done (X on card). Next 19285h (+350; card shows 19285h in both boxes, no date). ~13.7 h/day (18620h on 16/11 -> 18935h in 23 days). Trojan, Al Reem. Kohler-canopy unit, our record brands it 40 kVA TATA. Air filter pending - stock-out list."
+ },
+ {
+  "dg": "DG-806",
+  "hours": 15301,
+  "date": "2026-12-09",
+  "technician": "ADEEL & BILAL",
+  "oil": true,
+  "oilFilter": true,
+  "fuelFilter": true,
+  "airFilter": false,
+  "dailyHours": 12.4,
+  "currentHours": 15301,
+  "currentHoursDate": "2026-12-09",
+  "nextService": 15751,
+  "nextServiceDate": "2027-01-14",
+  "interval": 450,
+  "notes": "Serviced 09/12/2026 @ 15301h by Adeel & Bilal (controller 15301.3h, 1499 rpm, 45C, RUNNING) - oil, oil filter, fuel filter done; AIR FILTER NOT done (X on card). Next 15751h (+450). ~12.4 h/day (15102h on 23/11 -> 15301h in 16 days). ADNOC Fuel Station, Al Shamkha. ROTATING PAIR with DG-562 - check if DG-562 serviced same visit. 500 kVA FG Wilson. Air filter pending."
  }
 ]
