@@ -117,7 +117,7 @@ try {
   const seedPath = path.join(__dirname, 'seed', 'fleet-service.json');
   if (fs.existsSync(seedPath)) {
     const seed = JSON.parse(fs.readFileSync(seedPath, 'utf8'));
-    const r = serviceLog.applySeed(seed, 'fleet-asset-list-2026-12-08-r395');
+    const r = serviceLog.applySeed(seed, 'fleet-asset-list-2026-12-09-r396');
     if (r && r.applied) console.log('[seed] imported ' + r.applied + ' generator service records');
   }
 } catch (e) { console.warn('[seed] service import skipped:', e && e.message); }
@@ -159,6 +159,15 @@ try {
     { dg: 'DG-494', offHire: true, note: 'Off-hired 05/12/2026 - returned to yard (ex KAT, Dubai Al Jadaf)' },
   ], 'hire-2026-12-07-dg494yard');
   if (h4 && h4.applied) console.log('[seed] DG-494 off-hire (to yard): ' + h4.applied + ' unit(s)');
+  // 09/12: DG-847, DG-494 & DG-824 all on hire to MAG Events, Liwa (same site as
+  // DG-871/DG-834). Serviced at the yard before dispatch. Re-hires DG-494 out of
+  // the yard.
+  const h5 = hire.applySeed([
+    { dg: 'DG-847', offHire: false, note: 'On hire - MAG Events, Liwa (09/12/2026). Serviced before dispatch.' },
+    { dg: 'DG-494', offHire: false, note: 'On hire - MAG Events, Liwa (09/12/2026). Serviced before dispatch.' },
+    { dg: 'DG-824', offHire: false, note: 'On hire - MAG Events, Liwa (09/12/2026). Serviced before dispatch.' },
+  ], 'hire-2026-12-09-mag-liwa-847-494-824');
+  if (h5 && h5.applied) console.log('[seed] MAG Events Liwa on-hire (09/12): ' + h5.applied + ' unit(s)');
 } catch (e) { console.warn('[seed] hire correction skipped:', e && e.message); }
 
 // Prune non-fleet units the office does not track. We only record DG- units, so
