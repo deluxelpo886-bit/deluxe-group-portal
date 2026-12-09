@@ -209,7 +209,8 @@
     {key:'invoices',   nm:'Rental invoices',   ic:'🧾', bg:'rgba(244,168,58,.14)', co:'h', note:'income → P&L'},
     {key:'customers',  nm:'Customers & sites', ic:'🏢', bg:'rgba(90,162,230,.14)', co:'h', note:'directory'},
     {key:'serviceDue', nm:'Service due',       ic:'🛠️', bg:'rgba(90,162,230,.14)', co:'h', note:'service feed'},
-    {key:'jobs',       nm:'Repair / rewind jobs', ic:'⚙️', bg:'rgba(51,198,192,.14)', co:'e', note:'→ Repair Division'}
+    {key:'jobs',       nm:'Repair / rewind jobs', ic:'⚙️', bg:'rgba(51,198,192,.14)', co:'e', note:'→ Repair Division'},
+    {key:'purchases',  nm:'Supplier bills',    ic:'🧾', bg:'rgba(240,101,90,.14)', co:'h', note:'→ Cost Control'}
   ];
   // mapping spec (matches server/netsonic.js adapters)
   var MAPS=[
@@ -221,8 +222,10 @@
      fields:['name','code / accountNo','site / location','phone']},
     {ep:'/api/service-due', mt:'Service-due report', co:'h', desc:'Netsonic’s own service-due days feed the portal’s service alerts.',
      fields:['dg / equipment','daysRemaining','company / division']},
-    {ep:'/api/jobs', mt:'Repair & rewinding jobs', co:'e', desc:'Deluxe Energy workshop jobs — a customer generator, alternator or motor in for repair or rewinding, with parts & labour. Becomes repair income and feeds the Repair Division + each unit’s history.',
-     fields:['jobNo','customer','equipment / machine','type (repair / rewinding)','fault','parts','labour','total','status','received','delivered']}
+    {ep:'/api/jobs', mt:'Repair & rewinding jobs', co:'e', desc:'Deluxe Energy workshop jobs — a customer generator, alternator or motor in for repair or rewinding, with parts & labour. Becomes repair income and feeds the Repair Division + each unit’s history. Own-fleet jobs (with a DG) also post as a cost in Cost Control.',
+     fields:['jobNo','customer','equipment / machine','type (repair / rewinding)','fault','parts','labour','total','status','received','delivered']},
+    {ep:'/api/purchases', mt:'Supplier bills', co:'h', desc:'What Deluxe pays suppliers — fuel (diesel/petrol), parts, service, transport. Each posts into Cost Control against the generator it names, so every bill feeds that unit’s cost-to-date. Idempotent — a re-sync never duplicates a bill.',
+     fields:['billNo / id','vendor / supplier','dg / equipment','type (fuel / parts / service…)','amount','date','litres & rate (fuel)']}
   ];
 
   function renderStatus(s){

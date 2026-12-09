@@ -186,6 +186,7 @@
       <div class="stat hrs"><div class="top"></div><div class="n" id="sHrs">—</div><div class="l">Current hours</div></div>
       <div class="stat last"><div class="top"></div><div class="n" id="sLast">—</div><div class="l">Last service</div></div>
       <div class="stat due"><div class="top"></div><div class="n" id="sDue">—</div><div class="l">Next service</div></div>
+      <div class="stat cost"><div class="top"></div><div class="n" id="sCost">—</div><div class="l">Cost to date</div></div>
     </div>
   </div>
 
@@ -233,6 +234,14 @@
     <div class="sh"><h2><span class="ic">🛠️</span>Repair Jobs</h2><a class="btn ghost sm noprint" href="/repair-division" style="text-decoration:none">Open Repair Division ›</a></div>
     <div class="accent"></div>
     <div id="repairList"></div>
+  </div>
+
+  <!-- cost to date -->
+  <div class="panel">
+    <div class="sh"><h2><span class="ic">🧮</span>Cost to Date</h2><a class="btn ghost sm noprint" id="costLink" href="/costs" style="text-decoration:none">＋ Add / open Cost Control ›</a></div>
+    <div class="accent"></div>
+    <div id="costSummary"></div>
+    <div id="costList"></div>
   </div>
 
   <!-- purchase/parts history -->
@@ -327,7 +336,31 @@
     $('sLast').style.fontSize='15px';
     $('sDue').textContent=(s.nextService!=null?Number(s.nextService).toLocaleString()+'h':(s.nextServiceDate?fmtD(s.nextServiceDate):'—'));
     $('sDue').style.fontSize='15px';
-    renderIdentity(p); renderPurchase(p); renderServices(d); renderBreakdowns(d); renderRepairs(d); renderPurchases(p); renderNotes(p);
+    renderIdentity(p); renderPurchase(p); renderServices(d); renderBreakdowns(d); renderRepairs(d); renderCost(d); renderPurchases(p); renderNotes(p);
+  }
+
+  function renderCost(d){
+    var c=d.cost||{total:0,count:0,byType:{},rows:[]};
+    $('sCost').textContent=c.total?('AED '+Number(c.total).toLocaleString()):'—';
+    $('sCost').style.fontSize='15px';
+    var cl=document.getElementById('costLink'); if(cl) cl.href='/costs';
+    var bt=c.byType||{};
+    var chips=Object.keys(bt).sort(function(a,b){return bt[b]-bt[a];}).map(function(t){
+      return '<span style="display:inline-block;background:var(--card2,#171f29);border:1px solid var(--line,rgba(255,255,255,.08));border-radius:9px;padding:6px 11px;font-size:12px;margin:0 7px 7px 0">'+esc(t)+' <b style="font-family:var(--mono,monospace)">AED '+Number(bt[t]).toLocaleString()+'</b></span>';
+    }).join('');
+    $('costSummary').innerHTML=c.total
+      ? '<div style="font-size:13px;color:var(--muted);margin-bottom:10px">Total spent on this generator (fuel, service, parts, breakdown &amp; more) — from Cost Control.</div>'
+        +'<div style="font-size:22px;font-weight:800;font-family:var(--mono,monospace);margin-bottom:12px">AED '+Number(c.total).toLocaleString()+' <span style="font-size:12px;color:var(--muted);font-weight:600">· '+c.count+' bill'+(c.count!==1?'s':'')+'</span></div>'
+        +'<div>'+chips+'</div>'
+      : '<div class="empty-note">No costs recorded for this unit yet. Add fuel, service or parts bills in <a href="/costs" style="color:var(--blue)">Cost Control</a> and link them to '+esc(d.dg)+'.</div>';
+    var rows=(c.rows||[]).slice(0,30);
+    if(!rows.length){ $('costList').innerHTML=''; return; }
+    $('costList').innerHTML='<table class="tbl" style="margin-top:12px"><thead><tr><th>Date</th><th>Category</th><th>Details</th><th>Amount</th></tr></thead><tbody>'
+      +rows.map(function(r){
+        var det=[r.vendor,r.billNo?('#'+r.billNo):'',r.note].filter(Boolean).join(' · ');
+        if(r.type==='fuel'&&r.litres) det=((r.fuelType||'diesel')+' '+r.litres+'L'+(r.rate?(' @'+r.rate):''))+(det?(' · '+det):'');
+        return '<tr><td>'+fmtD(r.date)+'</td><td>'+esc(r.type)+'</td><td>'+esc(det||'—')+'</td><td class="k">AED '+Number(r.amount||0).toLocaleString()+'</td></tr>';
+      }).join('')+'</tbody></table>';
   }
 
   var ID_FIELDS=[['make','Make'],['model','Model'],['kva','kVA'],['yearMake','Year of make'],['serialNo','Serial no.'],['engineMake','Engine make'],['engineModel','Engine model'],['engineSerial','Engine serial'],['altMake','Alternator make'],['altModel','Alternator model'],['altSerial','Alternator serial'],['controller','Controller'],['chassisNo','Chassis / VIN']];

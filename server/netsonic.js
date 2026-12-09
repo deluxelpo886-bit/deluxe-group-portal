@@ -69,6 +69,7 @@ const PATHS = {
   serviceDue: process.env.NETSONIC_SERVICEDUE_PATH || '/api/service-due',
   customers: process.env.NETSONIC_CUSTOMERS_PATH || '/api/customers',
   jobs: process.env.NETSONIC_JOBS_PATH || '/api/jobs',   // [ENERGY] repair & rewinding workshop jobs
+  purchases: process.env.NETSONIC_PURCHASES_PATH || '/api/purchases',   // supplier bills -> Cost Control
 };
 
 // The two Deluxe companies, as Netsonic keeps them.
@@ -83,14 +84,14 @@ const CACHE_FILE = path.join(CACHE_DIR, 'netsonic.json');
 let snapshot = {
   source: 'netsonic', configured: false, apply: APPLY, updatedAt: null,
   companies: COMPANIES,
-  counts: { hires: 0, invoices: 0, serviceDue: 0, customers: 0, jobs: 0 },
-  samples: { hires: [], invoices: [], serviceDue: [], customers: [], jobs: [] },
+  counts: { hires: 0, invoices: 0, serviceDue: 0, customers: 0, jobs: 0, purchases: 0 },
+  samples: { hires: [], invoices: [], serviceDue: [], customers: [], jobs: [], purchases: [] },
   // Per-company roll-up (rental vs repair/rewinding) once data is flowing.
   byCompany: {
     heavy: { label: COMPANIES.heavy, rentalInvoices: 0, income: 0 },
     energy: { label: COMPANIES.energy, repairInvoices: 0, jobs: 0, income: 0 },
   },
-  applied: { hires: 0, serviceDue: 0 },
+  applied: { hires: 0, serviceDue: 0, costs: 0 },
   error: null,
 };
 try {
@@ -232,7 +233,66 @@ function mapCustomer(r) {
   };
 }
 
+// A supplier bill / purchase invoice -> a COST in Cost Control, tied to a DG
+// where Netsonic names one. Fuel, parts, service or other.
+function purchaseType(r) {
+  const t = String(pick(r, ['type', 'category', 'account', 'expenseType', 'description']) || '').toLowerCase();
+  if (/fuel|diesel|petrol/.test(t)) return 'fuel';
+  if (/part|spare|filter|material/.test(t)) return 'parts';
+  if (/service|maintenance/.test(t)) return 'service';
+  if (/transport|haul|mobil|crane/.test(t)) return 'transport';
+  if (/rent/.test(t)) return 'rent';
+  if (/salary|wage|labour/.test(t)) return 'salary';
+  return 'other';
+}
+function mapPurchase(r) {
+  const type = purchaseType(r);
+  const o = {
+    ref: 'ns:' + (pick(r, ['id', 'billNo', 'invoiceNo', 'docNo', 'number', 'reference']) || Math.random().toString(36).slice(2)),
+    dg: dgNorm(pick(r, ['dg', 'equipment', 'equipmentNo', 'asset', 'machine'])),
+    type,
+    amount: amt(r, ['amount', 'total', 'netAmount', 'grandTotal', 'value']),
+    date: pick(r, ['date', 'billDate', 'invoiceDate', 'issueDate']) || null,
+    vendor: pick(r, ['vendor', 'supplier', 'payee', 'party', 'customerName']) || '',
+    billNo: pick(r, ['billNo', 'invoiceNo', 'docNo', 'number']) || '',
+    company: companyOf(r, 'heavy'),
+    source: 'netsonic',
+  };
+  if (type === 'fuel') {
+    o.fuelType = /petrol/i.test(String(pick(r, ['fuelType', 'fuel']) || '')) ? 'petrol' : 'diesel';
+    const l = amt(r, ['litres', 'liters', 'qty', 'quantity']); if (l) o.litres = l;
+    const rt = amt(r, ['rate', 'unitPrice', 'price']); if (rt) o.rate = rt;
+  }
+  return o;
+}
+
 // ---- Apply into the portal (only when NETSONIC_APPLY=true) -------------------
+// Supplier bills (and own-fleet repair/rewind jobs that name a DG) become cost
+// entries in Cost Control. Idempotent: each carries a 'ns:' ref so a re-sync
+// never duplicates a bill.
+function applyCosts(purchases, jobs) {
+  let n = 0;
+  let costs; try { costs = require('./costs'); } catch (_) { return 0; }
+  if (!costs || typeof costs.add !== 'function') return 0;
+  (purchases || []).forEach((p) => {
+    if (!(p.amount > 0) || (p.ref && costs.existsRef(p.ref))) return;
+    try { costs.add(p); n += 1; } catch (_) { /* skip */ }
+  });
+  // Own-fleet workshop jobs (DG named) are a cost to us; customer jobs are income.
+  (jobs || []).forEach((j) => {
+    if (!j.dg || !(j.total > 0)) return;
+    const ref = 'ns-job:' + (j.jobNo || j.invoiceNo || '');
+    if (costs.existsRef(ref)) return;
+    try {
+      costs.add({ ref, dg: j.dg, type: 'breakdown', amount: j.total, date: j.received,
+        vendor: 'Deluxe Energy (workshop)', billNo: j.jobNo,
+        note: (j.type === 'rewinding' ? 'Rewinding' : 'Repair') + (j.fault ? ' - ' + j.fault : ''),
+        company: 'energy', source: 'netsonic' });
+      n += 1;
+    } catch (_) { /* skip */ }
+  });
+  return n;
+}
 function applyHires(rows) {
   let n = 0;
   const hire = require('./hire');
@@ -273,7 +333,7 @@ async function refresh() {
     source: 'netsonic', configured: true, apply: APPLY, updatedAt: new Date().toISOString(),
     counts: { hires: 0, invoices: 0, serviceDue: 0, customers: 0 },
     samples: { hires: [], invoices: [], serviceDue: [], customers: [] },
-    applied: { hires: 0, serviceDue: 0 },
+    applied: { hires: 0, serviceDue: 0, costs: 0 },
     error: null,
   };
   const errs = [];
@@ -286,12 +346,13 @@ async function refresh() {
       return rows;
     } catch (e) { errs.push(name + ': ' + ((e && e.message) || 'failed')); return []; }
   }
-  const [hires, invoices, serviceDue, customers, jobs] = await Promise.all([
+  const [hires, invoices, serviceDue, customers, jobs, purchases] = await Promise.all([
     pull('hires', PATHS.hires, mapHire),
     pull('invoices', PATHS.invoices, mapInvoice),
     pull('serviceDue', PATHS.serviceDue, mapServiceDue),
     pull('customers', PATHS.customers, mapCustomer),
     pull('jobs', PATHS.jobs, mapJob),
+    pull('purchases', PATHS.purchases, mapPurchase),
   ]);
 
   // Per-company roll-up: rental income (Heavy) vs repair/rewinding income (Energy).
@@ -315,6 +376,7 @@ async function refresh() {
   if (APPLY) {
     try { next.applied.hires = applyHires(hires); } catch (e) { errs.push('applyHires: ' + e.message); }
     try { next.applied.serviceDue = applyServiceDue(serviceDue); } catch (e) { errs.push('applyServiceDue: ' + e.message); }
+    try { next.applied.costs = applyCosts(purchases, jobs); } catch (e) { errs.push('applyCosts: ' + e.message); }
     // Rental invoices -> P&L income, repair/rewind jobs -> Repair Division, and
     // customers -> directory are STAGED for now (shown below). Confirm the field
     // mapping per company at /api/netsonic/status, then wire them in so a wrong
@@ -323,14 +385,14 @@ async function refresh() {
 
   // Keep the latest full payloads in memory (not persisted) for the office to
   // inspect/verify before apply is enabled.
-  lastPayloads = { hires, invoices, serviceDue, customers, jobs };
+  lastPayloads = { hires, invoices, serviceDue, customers, jobs, purchases };
   next.error = errs.length ? errs.join(' | ') : null;
   snapshot = next;
   persist();
   return snapshot;
 }
 
-let lastPayloads = { hires: [], invoices: [], serviceDue: [], customers: [], jobs: [] };
+let lastPayloads = { hires: [], invoices: [], serviceDue: [], customers: [], jobs: [], purchases: [] };
 
 let timer = null;
 function startPolling() {
@@ -358,6 +420,6 @@ async function syncNow() { return refresh(); }
 module.exports = {
   startPolling, refresh, syncNow, getStatus, getPayloads, isConfigured,
   // exported for unit-testing the adapters
-  _map: { mapHire, mapInvoice, mapServiceDue, mapCustomer, mapJob, companyOf, workType, dgNorm },
+  _map: { mapHire, mapInvoice, mapServiceDue, mapCustomer, mapJob, mapPurchase, companyOf, workType, dgNorm },
   COMPANIES,
 };
