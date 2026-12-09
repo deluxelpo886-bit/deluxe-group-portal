@@ -5653,5 +5653,22 @@
   "nextServiceDate": "2027-01-22",
   "interval": 450,
   "notes": "Serviced before dispatch 09/12/2026, then sent ON HIRE to MAG Events, Liwa (Mahader, Mzeer'ah). Meter not recorded - last known 8041h (18/08 service, yard since 13/09) used as baseline; CONFIRM exact service hours + technician. All filters assumed done (pre-dispatch). 300 kVA Caterpillar. Events site - intermittent use."
+ },
+ {
+  "dg": "DG-505",
+  "hours": 18935,
+  "date": "2026-12-09",
+  "technician": "JAYARAJ & IMRAN",
+  "oil": true,
+  "oilFilter": true,
+  "fuelFilter": true,
+  "airFilter": false,
+  "dailyHours": 13.7,
+  "currentHours": 18935,
+  "currentHoursDate": "2026-12-09",
+  "nextService": 19285,
+  "nextServiceDate": "2027-01-04",
+  "interval": 350,
+  "notes": "Serviced 09/12/2026 @ 18935h by Jayaraj & Imran - oil, oil filter, fuel filter done; AIR FILTER NOT done (X on card). Next 19285h (+350; card shows 19285h in both boxes, no date). ~13.7 h/day (18620h on 16/11 -> 18935h in 23 days). Trojan, Al Reem. Kohler-canopy unit, our record brands it 40 kVA TATA. Air filter pending - stock-out list."
  }
 ]
