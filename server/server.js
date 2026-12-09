@@ -2339,10 +2339,15 @@ app.get('/api/genset', fleetProtect, (req, res) => {
     nextService: svc.nextService != null ? svc.nextService : null,
     nextServiceDate: svc.nextServiceDate || null,
   };
+  const cost = costs.forDg(dg);   // full cost-to-date (fuel, service, parts, breakdown, other)
+  const costByType = {};
+  cost.rows.forEach((c) => { costByType[c.type] = (costByType[c.type] || 0) + (Number(c.amount) || 0); });
+  stats.totalCost = cost.total;
   res.json({
     dg,
     header: { kva: dir.kva || profile.kva || '', brand: dir.brand || profile.make || '', company: dir.company || '', status: dir.status || '', customer: dir.customer || '', location: dir.location || '' },
     profile, liveServices, liveBreakdowns, repairJobs, stats,
+    cost: { total: cost.total, count: cost.count, byType: costByType, rows: cost.rows },
   });
 });
 app.post('/api/genset/save', fleetProtect, (req, res) => {

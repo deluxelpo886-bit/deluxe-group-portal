@@ -46,8 +46,16 @@ function normType(v) {
 }
 
 // Add a cost entry. Returns the stored entry.
+// Has a cost with this external reference already been imported? (idempotent sync)
+function existsRef(ref) {
+  const r = String(ref || '').trim();
+  return !!r && store.some((e) => e.ref === r);
+}
+
 function add(rec) {
   rec = rec || {};
+  const ref = String(rec.ref || '').trim().slice(0, 80);
+  if (ref && existsRef(ref)) return store.find((e) => e.ref === ref);   // don't duplicate a synced bill
   const dg = String(rec.dg || '').trim().toUpperCase();   // optional: '' = general overhead
   const type = normType(rec.type);
   // Fuel can be entered as litres x rate; otherwise a straight amount.
@@ -66,6 +74,8 @@ function add(rec) {
     vendor: String((rec.vendor) || '').trim().slice(0, 80),
     billNo: String((rec.billNo) || '').trim().slice(0, 50),
     paidFrom: PAID_FROM.indexOf(String(rec.paidFrom || '').toLowerCase()) !== -1 ? String(rec.paidFrom).toLowerCase() : '',
+    ref: ref || undefined,
+    source: String(rec.source || '').trim().slice(0, 30) || undefined,
     company: /energy/i.test(String(rec.company || '')) ? 'energy' : (/heavy/i.test(String(rec.company || '')) ? 'heavy' : ''),
     createdBy: String((rec.createdBy) || '').trim().slice(0, 60),
     createdAt: new Date().toISOString(),
@@ -151,4 +161,4 @@ function applySeed(records, version) {
   return { applied: n, version };
 }
 
-module.exports = { add, remove, getAll, summary, forDg, applySeed, TYPES, PAID_FROM };
+module.exports = { add, remove, getAll, summary, forDg, existsRef, applySeed, TYPES, PAID_FROM };
