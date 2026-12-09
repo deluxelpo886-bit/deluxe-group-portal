@@ -5687,5 +5687,22 @@
   "nextServiceDate": "2027-01-14",
   "interval": 450,
   "notes": "Serviced 09/12/2026 @ 15301h by Adeel & Bilal (controller 15301.3h, 1499 rpm, 45C, RUNNING) - oil, oil filter, fuel filter done; AIR FILTER NOT done (X on card). Next 15751h (+450). ~12.4 h/day (15102h on 23/11 -> 15301h in 16 days). ADNOC Fuel Station, Al Shamkha. ROTATING PAIR with DG-562 - check if DG-562 serviced same visit. 500 kVA FG Wilson. Air filter pending."
+ },
+ {
+  "dg": "DG-858",
+  "hours": 17262,
+  "date": "2026-12-09",
+  "technician": "JAYARAJ & IMRAN",
+  "oil": true,
+  "oilFilter": true,
+  "fuelFilter": true,
+  "airFilter": false,
+  "dailyHours": 10.5,
+  "currentHours": 17262,
+  "currentHoursDate": "2026-12-09",
+  "nextService": 17712,
+  "nextServiceDate": "2027-01-21",
+  "interval": 450,
+  "notes": "Serviced 09/12/2026 @ 17262h by Jayaraj & Imran (controller 17262h17m, 4100 starts) - oil, oil filter, fuel filter done; AIR FILTER NOT done (X on card) - 3rd service running with air pending (since 18/09). Next 17712h (+450). ~10.5 h/day (16863h on 01/11 -> 17262h in 38 days). Ramah, Mushayrif (U32). 250 kVA Kirloskar. AIR FILTER OVERDUE - prioritise."
  }
 ]
