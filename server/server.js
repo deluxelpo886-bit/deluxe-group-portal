@@ -117,7 +117,7 @@ try {
   const seedPath = path.join(__dirname, 'seed', 'fleet-service.json');
   if (fs.existsSync(seedPath)) {
     const seed = JSON.parse(fs.readFileSync(seedPath, 'utf8'));
-    const r = serviceLog.applySeed(seed, 'fleet-asset-list-2026-12-10-r401');
+    const r = serviceLog.applySeed(seed, 'fleet-asset-list-2026-12-10-r402');
     if (r && r.applied) console.log('[seed] imported ' + r.applied + ' generator service records');
   }
 } catch (e) { console.warn('[seed] service import skipped:', e && e.message); }
@@ -168,6 +168,13 @@ try {
     { dg: 'DG-824', offHire: false, note: 'On hire - MAG Events, Liwa (09/12/2026). Serviced before dispatch.' },
   ], 'hire-2026-12-09-mag-liwa-847-494-824');
   if (h5 && h5.applied) console.log('[seed] MAG Events Liwa on-hire (09/12): ' + h5.applied + ' unit(s)');
+  // 10/12: cross-hire RSG-39 off-hired (returned to Red Square); our own
+  // freshly-overhauled DG-547 deployed to the same site (Motor Way, ICAD III).
+  const h6 = hire.applySeed([
+    { dg: 'RSG-39', offHire: true, note: 'Off-hired 10/12/2026 - cross-hire returned to Red Square; replaced by DG-547.' },
+    { dg: 'DG-547', offHire: false, note: 'On hire - Motor Way, ICAD III (10/12/2026). Freshly overhauled; replaced cross-hire RSG-39.' },
+  ], 'hire-2026-12-10-rsg39off-dg547on-icad');
+  if (h6 && h6.applied) console.log('[seed] RSG-39 off / DG-547 on at ICAD III (10/12): ' + h6.applied + ' unit(s)');
 } catch (e) { console.warn('[seed] hire correction skipped:', e && e.message); }
 
 // Prune non-fleet units the office does not track. We only record DG- units, so
