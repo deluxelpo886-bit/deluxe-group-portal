@@ -5396,13 +5396,13 @@
   "oilFilter": true,
   "fuelFilter": true,
   "airFilter": true,
-  "dailyHours": 8,
+  "dailyHours": 24.1,
   "nextService": 9533,
   "nextServiceDate": "2026-12-15",
   "interval": 350,
-  "currentHours": 9333,
-  "currentHoursDate": "2026-11-20",
-  "notes": "Serviced 20/11/2026 @9333h (controller 9333h58m) - oil + all filters done - before going on hire to Future Pipe Industries (Energy). Next 9533h (+200, re-hire check per card). 220 kVA Iveco."
+  "currentHours": 9815,
+  "currentHoursDate": "2026-12-10",
+  "notes": "Serviced 20/11/2026 @9333h (controller 9333h58m) - oil + all filters done - before going on hire to Future Pipe Industries (Energy). Next 9533h (+200, re-hire check per card). 220 kVA Iveco. | Meter 9815h on 10/12/2026 (DSE 9815h 56m) - running ~24 h/day (continuous). OVERDUE: was due 9533h, now 282h past - service URGENTLY. 220 kVA Iveco, Future Pipe Industries."
  },
  {
   "dg": "DG-430",
