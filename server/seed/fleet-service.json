@@ -5739,5 +5739,22 @@
   "interval": 350,
   "notes": "FRESHLY OVERHAULED engine - delivered to Motor Way Yard, ICAD III (10/12/2026, replaced cross-hire RSG-39). Delivery meter 2664h (DSE controller 2664h 9m; meter reset/replaced during overhaul - new baseline). All fluids/filters fresh. NEXT SERVICE in 15 DAYS = 25/12/2026 (~2784h) - tight run-in cycle to watch the new engine; keep proper load. 60 kVA Weber. Location Plus Code 7FH2+89V.",
   "fixedDays": 15
+ },
+ {
+  "dg": "DG-476",
+  "hours": 5699,
+  "date": "2026-12-10",
+  "technician": "SONU HUSSAIN",
+  "oil": true,
+  "oilFilter": true,
+  "fuelFilter": true,
+  "airFilter": true,
+  "dailyHours": 12.4,
+  "currentHours": 5699,
+  "currentHoursDate": "2026-12-10",
+  "nextService": 6049,
+  "nextServiceDate": "2027-01-07",
+  "interval": 350,
+  "notes": "Serviced 10/12/2026 @ 5699h by Sonu Hussain - ALL FOUR done (oil, oil filter, fuel filter, AIR FILTER done - clears the air pending from 15/11). Next 6049h (+350). ~12.4 h/day (5390h on 15/11 -> 5699h in 25 days). Osaipower, KIZAD. 150 kVA Weber."
  }
 ]
