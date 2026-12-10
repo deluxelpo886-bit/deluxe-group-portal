@@ -4395,13 +4395,13 @@
   "oilFilter": true,
   "fuelFilter": true,
   "airFilter": true,
-  "dailyHours": 9,
+  "dailyHours": 4.4,
   "nextService": 4874,
-  "nextServiceDate": "2026-11-26",
+  "nextServiceDate": "2026-12-29",
   "interval": 350,
-  "currentHours": 4707,
-  "currentHoursDate": "2026-11-21",
-  "notes": "Serviced 28/10/2026 @ 4524h by Roland & Adil - oil, oil filter, fuel filter, NEW AIR FILTER all done (controller 4524h, 2097 starts). Next 4874h (~26/11). 60 kVA Weber, Hashim Contracting, Al Bahyah (Royal Ready Mix). [21/11/2026: controller 4707h, 2134 starts - 183h since service (~7.6 h/day), 167h to next.]"
+  "currentHours": 4790,
+  "currentHoursDate": "2026-12-10",
+  "notes": "Serviced 28/10/2026 @ 4524h by Roland & Adil - ALL FOUR done (oil, oil filter, fuel filter, air filter incl NEW air). Next 4874h (+350). Meter 4790h on 10/12/2026 (controller 4790h30m, 2158 starts) - 84h to next service, ~4.4 h/day -> due ~29/12. 60 kVA Weber, Hashim Contracting, Al Bahyah. Light use."
  },
  {
   "dg": "DG-502",
