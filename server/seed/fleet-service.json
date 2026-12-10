@@ -5721,5 +5721,22 @@
   "nextServiceDate": "2026-12-29",
   "interval": 350,
   "notes": "Serviced 08/12/2026 @ 33776h by Sonu & Hussain - oil, oil filter, fuel filter done; AIR FILTER NOT done (X on card). Next 34126h (+350). Cleared the overdue (was due 33749h ~09/12). ~16.4 h/day heavy use (33399h on 15/11 -> 33776h in 23 days) -> due ~29/12. Hydro Power, KIZAD/Al Samha. 160 kVA Kirloskar. Air filter pending."
+ },
+ {
+  "dg": "DG-547",
+  "hours": 2664,
+  "date": "2026-12-10",
+  "technician": "PARDEEP & MAAZ",
+  "oil": true,
+  "oilFilter": true,
+  "fuelFilter": true,
+  "airFilter": true,
+  "dailyHours": 8,
+  "currentHours": 2664,
+  "currentHoursDate": "2026-12-10",
+  "nextService": 2764,
+  "nextServiceDate": "2026-12-22",
+  "interval": 350,
+  "notes": "FRESHLY OVERHAULED engine - delivered to Motor Way, ICAD III (10/12/2026, replaced cross-hire RSG-39). Delivery meter 2664h (DSE controller 2664h 9m) - note meter READS LOWER than the pre-overhaul 2700h, so it was reset/replaced during the overhaul; 2664h is the new baseline. All fluids/filters fresh from the overhaul. RUN-IN: do an early first oil & filter change at ~100h (~2764h, ~22/12) then resume the normal 350h cycle. 60 kVA Weber. Keep proper load during run-in."
  }
 ]
