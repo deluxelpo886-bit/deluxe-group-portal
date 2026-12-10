@@ -1400,9 +1400,9 @@
   "nextService": 7556,
   "nextServiceDate": "2026-12-28",
   "interval": 350,
-  "dailyHours": 7.6,
-  "currentHours": 7206,
-  "currentHoursDate": "2026-11-12",
+  "dailyHours": 7.9,
+  "currentHours": 7428,
+  "currentHoursDate": "2026-12-10",
   "notes": "Serviced 12/11/2026 at 7206h - oil + oil/fuel/air filters changed, FAN/ALT BELT CHANGED (belt no.1370). Next service 7556h. Parts: air GAF42454, oil filter 4L0349, fuel FF-S1034. 25 kVA on hire Six Sigma, Dubai La Mer."
  },
  {
@@ -1430,9 +1430,9 @@
   "nextService": 3698,
   "nextServiceDate": "2027-01-04",
   "interval": 350,
-  "dailyHours": 6.6,
-  "currentHours": 3348,
-  "currentHoursDate": "2026-11-12",
+  "dailyHours": 8.1,
+  "currentHours": 3574,
+  "currentHoursDate": "2026-12-10",
   "notes": "Serviced 12/11/2026 at 3348h - oil + oil filter + fuel filter changed, FUEL PIPE CHANGED. Next service 3698h. Parts: oil filter LF-3376, fuel FF-5114. 40 kVA on hire Six Sigma, Dubai La Mer."
  },
  {
