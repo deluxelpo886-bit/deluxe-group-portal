@@ -20,7 +20,8 @@
   .bar .logos{display:flex;align-items:center;gap:8px;background:#fff;border-radius:10px;padding:5px 9px;}
   .bar .logos img{height:24px;display:block;} .bar .logos .sep{width:1px;height:20px;background:#d3dce4;}
   .bar .who{margin-left:2px;} .bar .who b{color:#fff;font-size:14px;display:block;line-height:1.1;} .bar .who span{color:#bcd4ea;font-size:11px;}
-  .bar .bell{margin-left:auto;position:relative;font-size:21px;color:#fff;cursor:pointer;}
+  .bar .help{margin-left:auto;font-size:21px;color:#fff;cursor:pointer;line-height:1;}
+  .bar .bell{margin-left:14px;position:relative;font-size:21px;color:#fff;cursor:pointer;}
   .bar .bell b{position:absolute;top:-4px;right:-5px;background:var(--red);color:#fff;font-size:10px;font-weight:800;min-width:16px;height:16px;border-radius:9px;display:none;place-items:center;padding:0 3px;}
   .bar .out{margin-left:12px;color:#bcd4ea;font-size:12px;cursor:pointer;}
   .wrap{padding:14px;}
@@ -150,6 +151,7 @@
     <div class="bar">
       <div class="logos"><img src="/logo-emblem.png?v=7" alt="Deluxe Heavy"><span class="sep"></span><img src="/logo-energy.png?v=7" alt="Deluxe Energy"></div>
       <div class="who"><b id="uName">…</b><span id="uRole">Technician · टेक्नीशियन · <span class="ur">ٹیکنیشن</span></span></div>
+      <div class="help" id="helpBtn" title="Troubleshooting Guide">🛠️</div>
       <div class="bell" id="bell">🔔<b id="badge">0</b></div>
       <div class="out" id="logout">⎋</div>
     </div>
@@ -435,6 +437,7 @@
     .hours-list{width:100%;background:#17313f;color:#bfe3d0;border:1px solid #2b5a4a;border-radius:12px;padding:12px;font-size:14px;font-weight:700;margin-bottom:12px;cursor:pointer;}
   </style>
 
+<script src="/tech-troubleshoot.js?v=1"></script>
 <script>
 (function(){
   var TSTORE='deluxeTechToken';
@@ -645,6 +648,9 @@
     }catch(e){ showBanner('Could not save · फिर कोशिश करो','','دوبارہ کوشش کریں'); } }
   window.closeDone=function(){ $('doneOv').classList.remove('on'); renderList(); };
   $('bell').addEventListener('click',function(){ enablePush(); });
+  $('helpBtn').addEventListener('click',function(){
+    if(window.DeluxeTroubleshoot){ openId=null; DeluxeTroubleshoot.open($('screen'), function(){ renderList(); }); window.scrollTo(0,0); }
+  });
 
   // ---------- Alarm + audio unlock ----------
   $('alarmStop').addEventListener('click',stopAlarm);
