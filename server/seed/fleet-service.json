@@ -5756,5 +5756,22 @@
   "nextServiceDate": "2027-01-07",
   "interval": 350,
   "notes": "Serviced 10/12/2026 @ 5699h by Sonu Hussain - ALL FOUR done (oil, oil filter, fuel filter, AIR FILTER done - clears the air pending from 15/11). Next 6049h (+350). ~12.4 h/day (5390h on 15/11 -> 5699h in 25 days). Osaipower, KIZAD. 150 kVA Weber."
+ },
+ {
+  "dg": "DG-453",
+  "hours": 37258,
+  "date": "2026-12-10",
+  "technician": "JAYARAJ",
+  "oil": true,
+  "oilFilter": true,
+  "fuelFilter": true,
+  "airFilter": true,
+  "dailyHours": 8.5,
+  "currentHours": 37258,
+  "currentHoursDate": "2026-12-10",
+  "nextService": 37608,
+  "nextServiceDate": "2027-01-20",
+  "interval": 350,
+  "notes": "Serviced 10/12/2026 @ 37258h by Jayaraj - oil, oil filter, fuel filter done; air filter marked done (clears 05/11 pending - CONFIRM, mark slightly unclear on card). Next 37608h (+350). ~8.5 h/day (36959h on 05/11 -> 37258h in 35 days). Khaliq Noor Scrap, dusty site. 30 kVA Kirloskar."
  }
 ]
