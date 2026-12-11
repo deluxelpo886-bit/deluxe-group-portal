@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<!-- Deluxe Fleet & Operations Portal — © 2026 Deluxe Heavy Equipment Rental L.L.C & Deluxe Energy Solutions L.L.C. All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Deluxe — Hire Status (On / Off Hire)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e13">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script src="/otp-verify.js?v=1"></script>
+<style>
+  :root{
+    --bg:#0a0e13; --card:#141b24; --card2:#171f29; --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14);
+    --text:#eef3f7; --muted:#93a1b0; --faint:#5f6b78;
+    --green:#41c98a; --amber:#f4a83a; --red:#f0655a; --blue:#5aa2e6; --teal:#33c6c0;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;
+    --mono:ui-monospace,'SF Mono','JetBrains Mono',Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);padding:20px 14px 70px;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1180px;margin:0 auto;}
+  .back{display:inline-flex;gap:7px;color:var(--muted);font-size:13px;text-decoration:none;margin-bottom:14px;}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin-bottom:6px;}
+  h1{font-size:24px;font-weight:800;margin-bottom:6px;}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:16px;}
+  .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px;}
+  .btn{background:var(--amber);color:#1a1300;border:none;padding:11px 18px;border-radius:11px;font-weight:800;font-size:14px;cursor:pointer;}
+  .btn.sec{background:var(--card2);color:var(--text);border:1px solid var(--line2);}
+  .kpis{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto;}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;text-align:center;}
+  .kpi .v{font-size:20px;font-weight:800;font-family:var(--mono);} .kpi .l{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;}
+  .cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+  .col{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;}
+  .ch{padding:12px 15px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px;}
+  .ch .dot{width:10px;height:10px;border-radius:50%;}
+  .col.on .ch .dot{background:var(--green);} .col.yard .ch .dot{background:var(--amber);} .col.site .ch .dot{background:var(--red);}
+  .ch .t{font-weight:800;font-size:13.5px;} .ch .c{margin-left:auto;font-family:var(--mono);font-weight:800;font-size:14px;color:var(--muted);}
+  .ch .sub2{font-size:10.5px;color:var(--faint);display:block;margin-top:1px;font-weight:600;}
+  .list{max-height:none;}
+  .row{padding:10px 15px;border-bottom:1px solid var(--line);}
+  .row:last-child{border-bottom:none;}
+  .row .top{display:flex;align-items:baseline;gap:8px;}
+  .row .dg{font-family:var(--mono);font-weight:800;color:var(--text);font-size:14px;}
+  .row .kva{font-size:11.5px;color:var(--muted);}
+  .row .cust{font-size:12.5px;color:var(--text);margin-top:3px;}
+  .row .loc{font-size:11.5px;color:var(--muted);margin-top:1px;}
+  .row .note{font-size:11px;color:var(--amber);margin-top:2px;}
+  .empty{color:var(--faint);text-align:center;padding:24px;font-size:13px;}
+  .searchbox{background:var(--card);border:1px solid var(--line2);color:var(--text);border-radius:11px;padding:10px 13px;font-size:14px;outline:none;width:230px;}
+  @media(max-width:860px){ .cols{grid-template-columns:1fr;} .kpis{margin-left:0;} .searchbox{width:100%;} }
+
+  /* ===== print (clean white A4) ===== */
+  #printHead{display:none;}
+  @media print{
+    @page{size:A4;margin:12mm;}
+    body{background:#fff;color:#000;padding:0;}
+    .back,.bar,.noprint{display:none!important;}
+    #printHead{display:block;margin-bottom:10px;border-bottom:2px solid #143c6b;padding-bottom:8px;}
+    #printHead .pt{font-size:17px;font-weight:800;color:#143c6b;}
+    #printHead .pm{font-size:11px;color:#444;margin-top:2px;}
+    .cols{grid-template-columns:1fr 1fr 1fr;gap:8px;}
+    .col{border:1px solid #bbb;border-radius:6px;break-inside:avoid;}
+    .ch{background:#eef2f7;border-bottom:1px solid #bbb;}
+    .ch .t,.ch .c{color:#143c6b;} .ch .sub2{color:#555;}
+    .row{border-bottom:1px solid #ddd;padding:5px 9px;}
+    .row .dg{color:#000;font-size:11.5px;} .row .kva{color:#333;font-size:9.5px;}
+    .row .cust{color:#000;font-size:10.5px;} .row .loc{color:#444;font-size:9.5px;} .row .note{color:#8a5a00;font-size:9px;}
+    .ch .dot{border:1px solid #333;}
+    .empty{color:#777;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back noprint" href="/menu">← Back to menu</a>
+  <div class="eyebrow noprint">Fleet · Hire Status</div>
+  <h1 class="noprint">On-Hire &amp; Off-Hire List</h1>
+  <div class="sub noprint">Every generator split by hire status — on hire, returned to yard, or off-hired but still on site (pending collection). Tap <b>Print / PDF</b> for a clean printable sheet.</div>
+
+  <div id="printHead">
+    <div class="pt">DELUXE — GENERATOR HIRE STATUS</div>
+    <div class="pm" id="printMeta">Deluxe Heavy Equipment Rental L.L.C · Deluxe Energy Solutions L.L.C</div>
+  </div>
+
+  <div class="bar noprint">
+    <button class="btn" onclick="window.print()">🖨️ Print / PDF</button>
+    <input class="searchbox" id="q" placeholder="Filter: DG, customer, site…">
+    <div class="kpis" id="kpis"></div>
+  </div>
+
+  <div class="cols" id="cols">
+    <div class="col on"><div class="ch"><span class="dot"></span><span class="t">On Hire</span><span class="c" id="cOn">—</span></div><div class="list" id="listOn"></div></div>
+    <div class="col yard"><div class="ch"><span class="dot"></span><span class="t">Off-Hire — Returned to Yard<span class="sub2">back in yard / available</span></span><span class="c" id="cYard">—</span></div><div class="list" id="listYard"></div></div>
+    <div class="col site"><div class="ch"><span class="dot"></span><span class="t">Off-Hire — NOT Returned<span class="sub2">still on site · pending collection</span></span><span class="c" id="cSite">—</span></div><div class="list" id="listSite"></div></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var TOKEN=''; try{TOKEN=localStorage.getItem('deluxeFleetToken')||'';}catch(e){}
+  function H(){ var h={}; if(TOKEN) h['Authorization']='Bearer '+TOKEN; return h; }
+  function $(id){return document.getElementById(id);}
+  function esc(s){return String(s==null?'':s).replace(/[&<>]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;'})[c];});}
+  var ALL={on:[],yard:[],site:[]};
+
+  function isYard(g){
+    var t=((g.location||'')+' '+(g.customer||'')).toUpperCase();
+    return /\bYARD\b|WORK\s*SHOP|WORKSHOP|RETURNED/.test(t);
+  }
+  function classify(gens){
+    var on=[],yard=[],site=[];
+    gens.forEach(function(g){
+      if(!g.offHire){ on.push(g); }
+      else if(isYard(g)){ yard.push(g); }
+      else { site.push(g); }
+    });
+    function byDg(a,b){ return String(a.dg).localeCompare(String(b.dg),undefined,{numeric:true}); }
+    on.sort(byDg); yard.sort(byDg); site.sort(byDg);
+    return {on:on,yard:yard,site:site};
+  }
+  function rowHtml(g,showNote){
+    var kb=[g.kva?g.kva+' kVA':'',g.brand||''].filter(Boolean).join(' · ');
+    var h='<div class="row" data-k="'+esc((g.dg+' '+(g.customer||'')+' '+(g.location||'')).toLowerCase())+'">';
+    h+='<div class="top"><span class="dg">'+esc(g.dg)+'</span><span class="kva">'+esc(kb)+'</span></div>';
+    if(g.customer) h+='<div class="cust">'+esc(g.customer)+'</div>';
+    if(g.location) h+='<div class="loc">📍 '+esc(g.location)+'</div>';
+    if(showNote && g.hireNote) h+='<div class="note">'+esc(g.hireNote)+'</div>';
+    h+='</div>';
+    return h;
+  }
+  function render(){
+    var q=($('q').value||'').trim().toLowerCase();
+    function fill(listEl,arr,showNote){
+      var rows=arr;
+      var html=rows.map(function(g){return rowHtml(g,showNote);}).join('');
+      listEl.innerHTML=html||'<div class="empty">None</div>';
+      if(q){ listEl.querySelectorAll('.row').forEach(function(r){ r.style.display = r.getAttribute('data-k').indexOf(q)!==-1 ? '' : 'none'; }); }
+    }
+    fill($('listOn'),ALL.on,false);
+    fill($('listYard'),ALL.yard,false);
+    fill($('listSite'),ALL.site,true);
+    $('cOn').textContent=ALL.on.length; $('cYard').textContent=ALL.yard.length; $('cSite').textContent=ALL.site.length;
+    $('kpis').innerHTML=
+      '<div class="kpi"><div class="v" style="color:var(--green)">'+ALL.on.length+'</div><div class="l">On hire</div></div>'+
+      '<div class="kpi"><div class="v" style="color:var(--amber)">'+ALL.yard.length+'</div><div class="l">In yard</div></div>'+
+      '<div class="kpi"><div class="v" style="color:var(--red)">'+ALL.site.length+'</div><div class="l">Not returned</div></div>'+
+      '<div class="kpi"><div class="v">'+(ALL.on.length+ALL.yard.length+ALL.site.length)+'</div><div class="l">Total</div></div>';
+    var now=new Date();
+    $('printMeta').textContent='Deluxe Heavy Equipment Rental L.L.C · Deluxe Energy Solutions L.L.C   —   '+
+      now.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})+
+      '   ·   On hire: '+ALL.on.length+'   ·   Returned to yard: '+ALL.yard.length+'   ·   NOT returned: '+ALL.site.length;
+  }
+  $('q').addEventListener('input',render);
+  function load(){
+    fetch('/api/service/status',{headers:H(),cache:'no-store'}).then(function(r){
+      if(r.status===401){ location.href='/menu'; return null; }
+      return r.json();
+    }).then(function(d){
+      if(!d) return;
+      var gens=(d.generators||[]);
+      var c=classify(gens); ALL=c; render();
+    }).catch(function(){ $('cols').innerHTML='<div class="empty">Could not load. Check sign-in.</div>'; });
+  }
+  load();
+})();
+</script>
+</body>
+</html>

@@ -1084,6 +1084,7 @@ const GATED_PAGES = new Set([
   '/genset', '/history', '/profile',
   '/netsonic', '/integration', '/erp',
   '/costs', '/cost-control', '/expenses', '/finance',
+  '/hire-status', '/hirelist', '/onoffhire',
   '/promote', '/rentout', '/marketing',
   '/repair-division', '/repairdiv', '/repairs-division',
   '/amc', '/contracts', '/maintenance-contract',
@@ -1924,6 +1925,17 @@ app.get(['/runsheet', '/run-sheet', '/route-plan'], (req, res) => {
   );
   res.set('Cache-Control', 'no-cache');
   res.sendFile(path.join(__dirname, 'runsheet.html'), { cacheControl: false });
+});
+
+// Hire status: on-hire vs off-hire (returned to yard / not returned), printable.
+app.get(['/hire-status', '/hirelist', '/onoffhire'], (req, res) => {
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+      + "img-src 'self' data:; connect-src 'self'; font-src 'self' data:; manifest-src 'self';"
+  );
+  res.set('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'hire-status.html'), { cacheControl: false });
 });
 
 // Cost Control: every bill, petty cash, loans and fuel - tied to each genset.
