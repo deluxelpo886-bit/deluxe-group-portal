@@ -5773,5 +5773,23 @@
   "nextServiceDate": "2027-01-20",
   "interval": 350,
   "notes": "Serviced 10/12/2026 @ 37258h by Jayaraj - oil, oil filter, fuel filter done; air filter marked done (clears 05/11 pending - CONFIRM, mark slightly unclear on card). Next 37608h (+350). ~8.5 h/day (36959h on 05/11 -> 37258h in 35 days). Khaliq Noor Scrap, dusty site. 30 kVA Kirloskar."
+ },
+ {
+  "dg": "DG-470",
+  "hours": 9839,
+  "date": "2026-12-11",
+  "technician": "",
+  "oil": true,
+  "oilFilter": true,
+  "fuelFilter": true,
+  "airFilter": true,
+  "dailyHours": 24,
+  "currentHours": 9839,
+  "currentHoursDate": "2026-12-11",
+  "nextService": 10189,
+  "nextServiceDate": "2026-12-26",
+  "interval": 350,
+  "fixedDays": 15,
+  "notes": "Serviced 11/12/2026 - CLEARS the overdue. Service meter not on a card yet; ~9839h estimated from 9815h (10/12 controller) at 24 h/day - CONFIRM exact service hours + which filters. Running ~24 h/day continuous (Future Pipe Industries) -> tight 15-day cycle, next ~26/12/2026. 220 kVA Iveco."
  }
 ]
