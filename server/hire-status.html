@@ -90,7 +90,7 @@
 
   <div class="cols" id="cols">
     <div class="col on"><div class="ch"><span class="dot"></span><span class="t">On Hire</span><span class="c" id="cOn">—</span></div><div class="list" id="listOn"></div></div>
-    <div class="col yard"><div class="ch"><span class="dot"></span><span class="t">Off-Hire — Returned to Yard<span class="sub2">back in yard / available</span></span><span class="c" id="cYard">—</span></div><div class="list" id="listYard"></div></div>
+    <div class="col yard"><div class="ch"><span class="dot"></span><span class="t">Off-Hire — Returned to Yard<span class="sub2">in yard / collected / available</span></span><span class="c" id="cYard">—</span></div><div class="list" id="listYard"></div></div>
     <div class="col site"><div class="ch"><span class="dot"></span><span class="t">Off-Hire — NOT Returned<span class="sub2">still on site · pending collection</span></span><span class="c" id="cSite">—</span></div><div class="list" id="listSite"></div></div>
   </div>
 </div>
@@ -103,16 +103,19 @@
   function esc(s){return String(s==null?'':s).replace(/[&<>]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;'})[c];});}
   var ALL={on:[],yard:[],site:[]};
 
-  function isYard(g){
+  // A unit is only "NOT returned" if it is EXPLICITLY still out at a customer
+  // site / awaiting collection. Otherwise an off-hire unit is treated as
+  // returned to the yard (or, for a cross-hire, collected by the supplier).
+  function pendingCollection(g){
     var t=((g.location||'')+' '+(g.customer||'')).toUpperCase();
-    return /\bYARD\b|WORK\s*SHOP|WORKSHOP|RETURNED/.test(t);
+    return /PENDING COLLECT|TO BE COLLECT|AWAITING COLLECT|STILL ON SITE|NOT RETURN/.test(t);
   }
   function classify(gens){
     var on=[],yard=[],site=[];
     gens.forEach(function(g){
-      if(!g.offHire){ on.push(g); }
-      else if(isYard(g)){ yard.push(g); }
-      else { site.push(g); }
+      if(!g.offHire){ on.push(g); }                    // on hire
+      else if(pendingCollection(g)){ site.push(g); }   // off-hire, still on site
+      else { yard.push(g); }                            // off-hire -> returned / collected
     });
     function byDg(a,b){ return String(a.dg).localeCompare(String(b.dg),undefined,{numeric:true}); }
     on.sort(byDg); yard.sort(byDg); site.sort(byDg);
