@@ -1056,7 +1056,10 @@ function fleetLoginPageHtml() {
     + '<input id="c" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code">'
     + '<div id="msg" style="color:#93a1b0;font-size:12px;margin:-6px 0 12px"></div></div>'
     + '<div id="err"></div><button id="b">Sign in</button>'
-    + '<div class="foot">Deluxe Heavy Equipment Rental L.L.C · Deluxe Energy Solutions L.L.C<br>Abu Dhabi, United Arab Emirates</div>'
+    + '<div class="foot"><span style="display:inline-flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-bottom:7px;font-weight:700">'
+    + '<a href="https://www.deluxehe.com" target="_blank" rel="noopener" style="color:#f4a83a;text-decoration:none">www.deluxehe.com</a>'
+    + '<a href="https://www.deluxeenergy.ae" target="_blank" rel="noopener" style="color:#33c6c0;text-decoration:none">www.deluxeenergy.ae</a>'
+    + '</span><br>Deluxe Heavy Equipment Rental L.L.C · Deluxe Energy Solutions L.L.C<br>Abu Dhabi, United Arab Emirates</div>'
     + '</div><script>'
     + 'var E=document.getElementById("e"),P=document.getElementById("p"),B=document.getElementById("b"),X=document.getElementById("err");'
     + 'var C=document.getElementById("c"),OT=document.getElementById("otp"),CR=document.getElementById("creds"),MSG=document.getElementById("msg"),SUB=document.getElementById("sub");'
@@ -1097,6 +1100,7 @@ const GATED_PAGES = new Set([
   '/vehicles', '/cars', '/tracking',
   '/genset', '/history', '/profile',
   '/netsonic', '/integration', '/erp',
+  '/netsonic-cost', '/netsonic-costing', '/integration-cost', '/erp-cost',
   '/costs', '/cost-control', '/expenses', '/finance',
   '/hire-status', '/hirelist', '/onoffhire',
   '/promote', '/rentout', '/marketing',
@@ -1972,6 +1976,17 @@ app.get(['/netsonic', '/integration', '/erp'], (req, res) => {
   );
   res.set('Cache-Control', 'no-cache');
   res.sendFile(path.join(__dirname, 'netsonic.html'), { cacheControl: false });
+});
+
+// Netsonic integration — cost & ROI + live per-genset cost dashboard.
+app.get(['/netsonic-cost', '/netsonic-costing', '/integration-cost', '/erp-cost'], (req, res) => {
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+      + "img-src 'self' data:; connect-src 'self'; font-src 'self' data:; manifest-src 'self';"
+  );
+  res.set('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'netsonic-cost.html'), { cacheControl: false });
 });
 
 // Service plan grouped by AREA - a live, print-ready list of on-hire units due
