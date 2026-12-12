@@ -5343,13 +5343,14 @@
     "oilFilter": true,
     "fuelFilter": true,
     "airFilter": false,
-    "dailyHours": 14.6,
+    "dailyHours": 0.2,
     "nextService": 14569,
     "nextServiceDate": "2026-12-12",
     "interval": 350,
-    "currentHours": 14219,
-    "currentHoursDate": "2026-11-18",
-    "notes": "Serviced 18/11/2026 @14219h by Mia Khan - oil + oil filter + fuel filter done; AIR FILTER NOT done (empty on card) - pending. Controller Engine Run Time 14219h 32m / 4010 starts. Next 14569h (+350). 150 kVA Cummins."
+    "currentHours": 14223,
+    "currentHoursDate": "2026-12-12",
+    "notes": "Serviced 18/11/2026 @14219h by Mia Khan - oil + oil filter + fuel filter done; AIR FILTER pending. Controller 14223h 39m / 4020 starts on 12/12/2026 - only ~4h run in 24 days (sitting idle on standby). SKIPPED for 30 days by office -> service snoozed until 11/01/2027, then resumes. Next 14569h (+350). 150 kVA Cummins, Golden Archer, M-37.",
+    "snoozeUntil": "2027-01-11"
   },
   {
     "dg": "DG-830",
