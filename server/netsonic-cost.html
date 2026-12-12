@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<!-- Deluxe Fleet & Operations Portal — © 2026 Deluxe Heavy Equipment Rental L.L.C & Deluxe Energy Solutions L.L.C. All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Deluxe — Netsonic Cost & ROI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e13">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script src="/otp-verify.js?v=1"></script>
+<style>
+  :root{
+    --bg:#0a0e13; --bg2:#0e141c; --card:#141b24; --card2:#171f29; --glass:rgba(23,31,41,.66);
+    --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.13);
+    --text:#eef3f7; --muted:#93a1b0; --faint:#5f6b78;
+    --amber:#f4a83a; --teal:#33c6c0; --green:#41c98a; --blue:#5aa2e6; --red:#f0655a; --violet:#a98be6; --gold:#e9c56b;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    --mono:ui-monospace,'SF Mono','JetBrains Mono',Menlo,Consolas,monospace;
+    --sh:0 18px 40px -20px rgba(0,0,0,.7); --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:radial-gradient(1200px 600px at 80% -10%,rgba(51,198,192,.08),transparent),var(--bg);color:var(--text);
+    font-family:var(--sans);padding:22px 16px 90px;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1040px;margin:0 auto;}
+  a{color:inherit;text-decoration:none;}
+  .back{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:13px;margin-bottom:16px;}
+  .back:hover{color:var(--text);}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--teal);margin-bottom:7px;}
+  h1{font-size:26px;font-weight:800;letter-spacing:-.01em;margin-bottom:6px;}
+  .sub{color:var(--muted);font-size:14px;line-height:1.55;max-width:700px;margin-bottom:8px;}
+  .card{background:linear-gradient(165deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--sh);}
+  .sec{font-size:12px;font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:30px 4px 12px;display:flex;align-items:center;gap:10px;}
+  .sec .ln{flex:1;height:1px;background:var(--line);}
+
+  .notebar{display:flex;gap:10px;align-items:flex-start;background:rgba(244,168,58,.08);border:1px solid rgba(244,168,58,.22);border-radius:12px;padding:12px 14px;font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:14px;}
+  .notebar b{color:var(--amber);}
+
+  /* ---- costing table ---- */
+  .costbox{padding:6px 4px 10px;margin-top:14px;}
+  .grp{margin:8px 0 2px;}
+  .grp .gh{display:flex;align-items:center;gap:9px;padding:13px 18px 9px;}
+  .grp .gh .gt{font-size:12px;font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text);font-weight:700;}
+  .grp .gh .gp{margin-left:auto;font-size:11px;color:var(--faint);}
+  .row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:11px 18px;border-top:1px solid var(--line);}
+  .row .lbl{font-size:13.5px;color:var(--text);line-height:1.4;}
+  .row .lbl .d{font-size:11.5px;color:var(--faint);margin-top:2px;}
+  .row .lbl .tag{display:inline-block;font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:5px;margin-left:7px;vertical-align:middle;}
+  .tag.done{background:rgba(65,201,138,.15);color:var(--green);}
+  .tag.inhouse{background:rgba(90,162,230,.14);color:var(--blue);}
+  .tag.vendor{background:rgba(244,168,58,.14);color:var(--amber);}
+  .amt{display:flex;align-items:center;gap:6px;justify-content:flex-end;}
+  .amt .cur{font-size:11px;color:var(--faint);}
+  .amt input{width:118px;text-align:right;font-family:var(--mono);font-size:15px;font-weight:700;color:var(--text);background:var(--bg2);border:1px solid var(--line2);border-radius:9px;padding:8px 10px;transition:border-color .15s,box-shadow .15s;}
+  .amt input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(51,198,192,.15);}
+  .amt input::placeholder{color:var(--faint);font-weight:500;font-size:12px;}
+  .amt .pen{color:var(--faint);font-size:12px;}
+
+  /* totals */
+  .totals{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px;}
+  .tot{padding:16px 18px;position:relative;overflow:hidden;}
+  .tot::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;}
+  .tot.one::before{background:linear-gradient(90deg,var(--blue),var(--violet));}
+  .tot.mon::before{background:linear-gradient(90deg,var(--amber),var(--gold));}
+  .tot.yr::before{background:linear-gradient(90deg,var(--teal),var(--green));}
+  .tot .tl{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--faint);}
+  .tot .tv{font-size:24px;font-weight:800;font-family:var(--mono);letter-spacing:-.01em;margin-top:5px;}
+  .tot .tv .c{font-size:12px;color:var(--muted);margin-right:4px;font-weight:600;}
+  .tot .ts{font-size:11px;color:var(--muted);margin-top:4px;}
+
+  /* ROI */
+  .roi{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:14px;}
+  .ro{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;}
+  .ro .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px;margin-bottom:10px;}
+  .ro h4{font-size:14px;font-weight:800;margin-bottom:4px;}
+  .ro p{font-size:12.5px;color:var(--muted);line-height:1.5;}
+  .ro .big{font-size:20px;font-weight:800;font-family:var(--mono);color:var(--teal);}
+
+  .payback{padding:18px 20px;margin-top:14px;display:flex;flex-wrap:wrap;gap:18px;align-items:center;}
+  .payback .q{flex:1;min-width:200px;}
+  .payback .q .ql{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);margin-bottom:6px;}
+  .payback .q input{width:100%;font-family:var(--mono);font-size:15px;color:var(--text);background:var(--bg2);border:1px solid var(--line2);border-radius:9px;padding:9px 11px;}
+  .payback .q input:focus{outline:none;border-color:var(--teal);}
+  .payback .res{min-width:170px;text-align:right;}
+  .payback .res .rl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);}
+  .payback .res .rv{font-size:24px;font-weight:800;font-family:var(--mono);color:var(--green);margin-top:3px;}
+
+  /* ---- live dashboard ---- */
+  .live-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .pill{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;padding:6px 11px;border-radius:9px;}
+  .pill .d{width:8px;height:8px;border-radius:50%;}
+  .pill.verify{background:rgba(90,162,230,.1);border:1px solid rgba(90,162,230,.3);color:var(--blue);} .pill.verify .d{background:var(--blue);}
+  .pill.live{background:rgba(65,201,138,.1);border:1px solid rgba(65,201,138,.3);color:var(--green);} .pill.live .d{background:var(--green);}
+  .pill.wait{background:rgba(244,168,58,.1);border:1px solid rgba(244,168,58,.3);color:var(--amber);} .pill.wait .d{background:var(--amber);}
+
+  .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px;margin-top:14px;}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 16px;}
+  .stat .sl{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);}
+  .stat .sv{font-size:23px;font-weight:800;font-family:var(--mono);line-height:1.15;margin-top:5px;}
+  .stat .sv .c{font-size:11px;color:var(--muted);margin-right:3px;font-weight:600;}
+  .stat .ss{font-size:11px;color:var(--muted);margin-top:3px;}
+  .stat.good .sv{color:var(--green);} .stat.cost .sv{color:var(--amber);} .stat.warn .sv{color:var(--red);}
+
+  .cos2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;}
+  .co2{padding:16px 18px;position:relative;overflow:hidden;}
+  .co2::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;}
+  .co2.h::before{background:linear-gradient(90deg,var(--amber),var(--gold));}
+  .co2.e::before{background:linear-gradient(90deg,var(--teal),var(--green));}
+  .co2 .b{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:3px 9px;border-radius:20px;display:inline-block;margin-bottom:9px;}
+  .co2.h .b{background:rgba(244,168,58,.14);color:var(--amber);} .co2.e .b{background:rgba(51,198,192,.14);color:var(--teal);}
+  .co2 .v{font-size:22px;font-weight:800;font-family:var(--mono);} .co2 .v .c{font-size:12px;color:var(--muted);margin-right:3px;font-weight:600;}
+  .co2 .l{font-size:11px;color:var(--faint);margin-top:2px;text-transform:uppercase;letter-spacing:.05em;}
+
+  /* bars */
+  .bars{padding:16px 18px;margin-top:12px;}
+  .bar{display:grid;grid-template-columns:120px 1fr auto;gap:10px;align-items:center;margin-bottom:10px;}
+  .bar .bl{font-size:12.5px;color:var(--muted);text-transform:capitalize;}
+  .bar .bt{height:10px;border-radius:6px;background:var(--bg2);overflow:hidden;}
+  .bar .bf{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--teal),var(--blue));}
+  .bar .bv{font-family:var(--mono);font-size:12.5px;color:var(--text);min-width:76px;text-align:right;}
+
+  /* genset table */
+  .tbl{width:100%;border-collapse:collapse;margin-top:6px;}
+  .tbl th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);font-weight:700;padding:10px 14px;border-bottom:1px solid var(--line2);}
+  .tbl th.r,.tbl td.r{text-align:right;}
+  .tbl td{padding:11px 14px;border-bottom:1px solid var(--line);font-size:13px;}
+  .tbl tr:hover td{background:var(--card2);}
+  .tbl .dg{font-family:var(--mono);font-weight:700;color:var(--teal);}
+  .tbl .num{font-family:var(--mono);}
+  .tbl .mini{height:6px;border-radius:4px;background:var(--bg2);overflow:hidden;width:90px;display:inline-block;vertical-align:middle;margin-right:8px;}
+  .tbl .mini i{display:block;height:100%;background:linear-gradient(90deg,var(--amber),var(--gold));}
+  .empty{color:var(--faint);font-size:13px;padding:18px;text-align:center;}
+
+  .foot{color:var(--faint);font-size:11.5px;text-align:center;margin-top:34px;line-height:1.7;}
+  .foot a{color:var(--teal);} .foot a:hover{text-decoration:underline;}
+  .foot .ws{display:inline-flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-bottom:8px;}
+
+  @media(max-width:720px){ .totals{grid-template-columns:1fr;} .cos2{grid-template-columns:1fr;} h1{font-size:22px;} .bar{grid-template-columns:90px 1fr auto;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/netsonic">← Netsonic Integration</a>
+  <div class="eyebrow">ERP Integration · Cost &amp; ROI · Deluxe Group</div>
+  <h1>Netsonic Integration — Cost &amp; ROI</h1>
+  <p class="sub">What the Netsonic ERP link costs to run, what it saves, and the live per-genset cost picture it feeds — across <b>Deluxe Heavy</b> (rental) and <b>Deluxe Energy</b> (repair &amp; rewinding).</p>
+  <div class="notebar">✎ <div><b>Editable estimate.</b> Line items marked <span class="tag vendor" style="margin:0">Netsonic</span> are vendor figures — type the real numbers once Netsonic confirms them. In-house build work is already done at no extra cost. Your figures save on this device.</div></div>
+
+  <!-- ===== PART 1 — INTEGRATION COST ===== -->
+  <div class="sec">Part 1 · What the integration costs<span class="ln"></span></div>
+  <section class="card costbox" id="costbox"></section>
+
+  <div class="totals">
+    <div class="tot one card"><div class="tl">One-time (setup)</div><div class="tv"><span class="c">AED</span><span id="totOne">0</span></div><div class="ts">Paid once at go-live</div></div>
+    <div class="tot mon card"><div class="tl">Monthly (recurring)</div><div class="tv"><span class="c">AED</span><span id="totMon">0</span></div><div class="ts">Every month after go-live</div></div>
+    <div class="tot yr card"><div class="tl">First-year total</div><div class="tv"><span class="c">AED</span><span id="totYr">0</span></div><div class="ts">One-time + 12 months</div></div>
+  </div>
+
+  <!-- ===== PART 2 — ROI ===== -->
+  <div class="sec">Part 2 · Why it pays (ROI)<span class="ln"></span></div>
+  <div class="roi">
+    <div class="ro"><div class="ic" style="background:rgba(65,201,138,.14)">⏱️</div><h4>No double entry</h4><p>Office types a hire, invoice or bill <b>once</b> in Netsonic — the portal reads it. No re-keying into two systems.</p></div>
+    <div class="ro"><div class="ic" style="background:rgba(90,162,230,.14)">🎯</div><h4>Fewer errors</h4><p>One source of truth for customers, rates, invoices and bills. No mismatched numbers between ERP and portal.</p></div>
+    <div class="ro"><div class="ic" style="background:rgba(244,168,58,.14)">💰</div><h4>Live per-genset P&amp;L</h4><p>Every supplier bill and fuel slip lands against the right generator — real cost-to-date, automatically.</p></div>
+    <div class="ro"><div class="ic" style="background:rgba(169,139,230,.14)">🔁</div><h4>Both companies, one view</h4><p>Rental (Heavy) income and repair &amp; rewinding (Energy) income roll up together — tagged per company.</p></div>
+  </div>
+
+  <section class="card payback">
+    <div class="q"><div class="ql">Office hours saved / month</div><input id="pbHrs" type="number" inputmode="decimal" value="40"></div>
+    <div class="q"><div class="ql">Office cost / hour (AED)</div><input id="pbRate" type="number" inputmode="decimal" value="35"></div>
+    <div class="res"><div class="rl">Saved / month</div><div class="rv"><span style="font-size:13px;color:var(--muted)">AED </span><span id="pbSave">0</span></div><div class="rl" style="margin-top:8px">Payback</div><div class="rv" id="pbBack" style="color:var(--amber)">—</div></div>
+  </section>
+
+  <!-- ===== PART 3 — LIVE COST DASHBOARD ===== -->
+  <div class="sec">Part 3 · Live cost dashboard — fed by Netsonic<span class="ln"></span></div>
+  <div class="live-head">
+    <span class="pill wait" id="syncPill"><span class="d"></span><span id="syncTxt">Checking sync…</span></span>
+    <span style="font-size:12px;color:var(--faint)" id="syncMeta"></span>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="cos2">
+    <div class="co2 h card"><span class="b">Deluxe Heavy</span><div class="v"><span class="c">AED</span><span id="hInc">—</span></div><div class="l">Rental income (Netsonic)</div></div>
+    <div class="co2 e card"><span class="b">Deluxe Energy</span><div class="v"><span class="c">AED</span><span id="eInc">—</span></div><div class="l">Repair &amp; rewinding income (Netsonic)</div></div>
+  </div>
+
+  <div class="sec" style="margin-top:22px">Cost by category<span class="ln"></span></div>
+  <section class="card bars" id="byType"><div class="empty">Loading…</div></section>
+
+  <div class="sec" style="margin-top:22px">Cost-to-date, per generator<span class="ln"></span></div>
+  <section class="card" style="overflow:hidden">
+    <table class="tbl"><thead><tr><th>Generator</th><th>Share</th><th class="r">Cost to date (AED)</th></tr></thead><tbody id="byDg"><tr><td colspan="3" class="empty">Loading…</td></tr></tbody></table>
+  </section>
+
+  <div class="foot">
+    <div class="ws">
+      <a href="https://www.deluxehe.com" target="_blank" rel="noopener">🌐 www.deluxehe.com</a>
+      <a href="https://www.deluxeenergy.ae" target="_blank" rel="noopener">🌐 www.deluxeenergy.ae</a>
+    </div>
+    Deluxe Heavy Equipment Rental L.L.C · Deluxe Energy Solutions L.L.C<br>
+    Netsonic ERP integration · operations portal
+  </div>
+</div>
+
+<script>
+(function(){
+  var TOKEN=''; try{TOKEN=localStorage.getItem('deluxeFleetToken')||'';}catch(e){}
+  function H(){ var h={}; if(TOKEN) h['Authorization']='Bearer '+TOKEN; return h; }
+  function $(id){return document.getElementById(id);}
+  function money(n){ return (Math.round((Number(n)||0))).toLocaleString('en-US'); }
+  var LS='deluxeNetsonicCosting';
+
+  // ---- costing line items (defaults). amt in AED; per = 'one'|'mon'. ----
+  var ITEMS=[
+    {grp:'ONE-TIME · setup', note:'Paid once at go-live', items:[
+      {id:'api_enable', lbl:'Netsonic read-only API access / key enablement', d:'One-off vendor charge to turn on the read-only API (if any).', tag:'vendor', per:'one', ph:'confirm', amt:0},
+      {id:'api_docs',   lbl:'API documentation + endpoint list', d:'Hires, invoices, customers, service-due, jobs, purchases.', tag:'vendor', per:'one', ph:'confirm', amt:0},
+      {id:'build',      lbl:'Portal-side integration build', d:'Two-company ERP model, adapters, mapping console.', tag:'done', per:'one', ph:'0', amt:0, locked:true},
+      {id:'golive',     lbl:'Field mapping + go-live testing', d:'Verify-only run, confirm samples, switch auto-apply on.', tag:'inhouse', per:'one', ph:'0', amt:0, locked:true}
+    ]},
+    {grp:'MONTHLY · recurring', note:'Every month after go-live', items:[
+      {id:'api_sub',  lbl:'Netsonic API module / subscription add-on', d:'Any monthly fee Netsonic charges for API access.', tag:'vendor', per:'mon', ph:'confirm', amt:0},
+      {id:'hosting',  lbl:'Sync hosting', d:'Already running on the portal host — no extra cost.', tag:'done', per:'mon', ph:'0', amt:0, locked:true},
+      {id:'maint',    lbl:'Maintenance &amp; monitoring', d:'Kept in-house with the portal.', tag:'inhouse', per:'mon', ph:'0', amt:0, locked:true}
+    ]}
+  ];
+
+  function loadSaved(){
+    var s={}; try{ s=JSON.parse(localStorage.getItem(LS)||'{}')||{}; }catch(e){}
+    ITEMS.forEach(function(g){ g.items.forEach(function(it){ if(!it.locked && s[it.id]!=null) it.amt=Number(s[it.id])||0; }); });
+    if(s.__pbHrs!=null) $('pbHrs').value=s.__pbHrs;
+    if(s.__pbRate!=null) $('pbRate').value=s.__pbRate;
+  }
+  function save(){
+    var s={}; ITEMS.forEach(function(g){ g.items.forEach(function(it){ if(!it.locked) s[it.id]=it.amt; }); });
+    s.__pbHrs=$('pbHrs').value; s.__pbRate=$('pbRate').value;
+    try{ localStorage.setItem(LS, JSON.stringify(s)); }catch(e){}
+  }
+
+  function renderCost(){
+    var box=$('costbox'); box.innerHTML='';
+    ITEMS.forEach(function(g){
+      var gd=document.createElement('div'); gd.className='grp';
+      gd.innerHTML='<div class="gh"><span class="gt">'+g.grp+'</span><span class="gp">'+g.note+'</span></div>';
+      g.items.forEach(function(it){
+        var r=document.createElement('div'); r.className='row';
+        var tag=it.tag==='done'?'<span class="tag done">done</span>':it.tag==='inhouse'?'<span class="tag inhouse">in-house</span>':'<span class="tag vendor">Netsonic</span>';
+        var input=it.locked
+          ? '<span style="font-family:var(--mono);font-size:15px;font-weight:700;color:var(--green)">0</span>'
+          : '<input type="number" inputmode="decimal" data-id="'+it.id+'" placeholder="'+it.ph+'" value="'+(it.amt?it.amt:'')+'"><span class="pen">✎</span>';
+        r.innerHTML='<div class="lbl">'+it.lbl+tag+'<div class="d">'+it.d+'</div></div>'
+          +'<div class="amt"><span class="cur">AED</span>'+input+'</div>';
+        gd.appendChild(r);
+      });
+      box.appendChild(gd);
+    });
+    box.querySelectorAll('input[data-id]').forEach(function(inp){
+      inp.addEventListener('input', function(){
+        var id=inp.getAttribute('data-id');
+        ITEMS.forEach(function(g){ g.items.forEach(function(it){ if(it.id===id) it.amt=Number(inp.value)||0; }); });
+        recompute(); save();
+      });
+    });
+  }
+
+  function recompute(){
+    var one=0, mon=0;
+    ITEMS.forEach(function(g){ g.items.forEach(function(it){ if(it.per==='one') one+=Number(it.amt)||0; else mon+=Number(it.amt)||0; }); });
+    $('totOne').textContent=money(one);
+    $('totMon').textContent=money(mon);
+    $('totYr').textContent=money(one+mon*12);
+    // payback
+    var hrs=Number($('pbHrs').value)||0, rate=Number($('pbRate').value)||0;
+    var saved=hrs*rate;
+    $('pbSave').textContent=money(saved);
+    var back='—';
+    if(saved>mon && (saved-mon)>0){
+      var months=one/(saved-mon);
+      if(!isFinite(months)||months<=0) back=(mon<saved?'Immediate':'—');
+      else if(months<1) back='< 1 month';
+      else back=(Math.round(months*10)/10)+' mo';
+    } else if(saved>0 && mon===0 && one===0){ back='Immediate'; }
+    else if(saved<=mon){ back='—'; }
+    $('pbBack').textContent=back;
+  }
+
+  $('pbHrs').addEventListener('input',function(){recompute();save();});
+  $('pbRate').addEventListener('input',function(){recompute();save();});
+
+  // ---------- live dashboard ----------
+  function renderSync(s){
+    var pill=$('syncPill'), txt=$('syncTxt');
+    pill.className='pill';
+    if(!s || !s.configured){ pill.classList.add('wait'); txt.textContent='Awaiting Netsonic API — showing current portal data'; }
+    else if(!s.apply){ pill.classList.add('verify'); txt.textContent='Connected · verify-only'; }
+    else { pill.classList.add('live'); txt.textContent='Live sync on'; }
+    var upd=(s&&s.updatedAt)?new Date(s.updatedAt).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'never';
+    $('syncMeta').textContent='Last sync: '+upd;
+    var bc=(s&&s.byCompany)||{};
+    $('hInc').textContent=money((bc.heavy||{}).income||0);
+    $('eInc').textContent=money((bc.energy||{}).income||0);
+  }
+
+  function renderFinance(f){
+    var sm=(f&&f.summary)||{total:0,byType:{},byDg:{},fuel:{litres:0,cost:0,byKind:{}}};
+    var petty=(f&&f.petty)||{balance:0}; var loans=(f&&f.loans&&f.loans.summary)||{};
+    var fuel=sm.fuel||{litres:0,cost:0};
+    var outstanding = loans.outstanding!=null?loans.outstanding:(loans.net!=null?loans.net:0);
+    var stats=[
+      {l:'Total cost to date', v:'AED '+money(sm.total), s:(sm.count||0)+' bills logged', cls:'cost'},
+      {l:'Fuel cost', v:'AED '+money(fuel.cost), s:money(fuel.litres)+' L (diesel+petrol)', cls:'cost'},
+      {l:'Petty cash balance', v:'AED '+money(petty.balance), s:'in hand', cls:(petty.balance<0?'warn':'good')},
+      {l:'Loans outstanding', v:'AED '+money(outstanding), s:'net across parties', cls:(outstanding>0?'warn':'good')}
+    ];
+    var box=$('stats'); box.innerHTML='';
+    stats.forEach(function(x){
+      var d=document.createElement('div'); d.className='stat '+(x.cls||'');
+      var parts=x.v.split(' ');
+      d.innerHTML='<div class="sl">'+x.l+'</div><div class="sv"><span class="c">'+parts[0]+'</span>'+parts.slice(1).join(' ')+'</div><div class="ss">'+x.s+'</div>';
+      box.appendChild(d);
+    });
+    // by type
+    var bt=sm.byType||{}; var keys=Object.keys(bt).sort(function(a,b){return bt[b]-bt[a];});
+    var max=keys.length?bt[keys[0]]:0; var tb=$('byType'); tb.innerHTML='';
+    if(!keys.length){ tb.innerHTML='<div class="empty">No costs logged yet. They appear here as bills are entered or synced from Netsonic.</div>'; }
+    keys.forEach(function(k){
+      var pct=max>0?Math.max(3,Math.round(bt[k]/max*100)):0;
+      var r=document.createElement('div'); r.className='bar';
+      r.innerHTML='<span class="bl">'+k+'</span><span class="bt"><span class="bf" style="width:'+pct+'%"></span></span><span class="bv">'+money(bt[k])+'</span>';
+      tb.appendChild(r);
+    });
+    // by dg
+    var bd=sm.byDg||{}; var dgs=Object.keys(bd).sort(function(a,b){return bd[b]-bd[a];});
+    var dmax=dgs.length?bd[dgs[0]]:0; var body=$('byDg'); body.innerHTML='';
+    if(!dgs.length){ body.innerHTML='<tr><td colspan="3" class="empty">No per-generator costs yet.</td></tr>'; return; }
+    dgs.forEach(function(dg){
+      var pct=dmax>0?Math.max(4,Math.round(bd[dg]/dmax*100)):0;
+      var isGen=/^DG|^RSG|^DD/i.test(dg);
+      var tr=document.createElement('tr');
+      tr.innerHTML='<td class="dg">'+(isGen?'<a href="/genset?dg='+encodeURIComponent(dg)+'" style="color:var(--teal)">'+dg+'</a>':dg)+'</td>'
+        +'<td><span class="mini"><i style="width:'+pct+'%"></i></span></td>'
+        +'<td class="r num">'+money(bd[dg])+'</td>';
+      body.appendChild(tr);
+    });
+  }
+
+  function load(){
+    fetch('/api/netsonic/status',{headers:H(),cache:'no-store'}).then(function(r){
+      if(r.status===401){ location.href='/menu'; return null; } return r.json();
+    }).then(function(s){ if(s) renderSync(s); }).catch(function(){ $('syncTxt').textContent='Could not reach sync status'; });
+
+    fetch('/api/finance',{headers:H(),cache:'no-store'}).then(function(r){
+      if(r.status===401){ location.href='/menu'; return null; } return r.json();
+    }).then(function(f){ if(f) renderFinance(f); }).catch(function(){
+      $('byType').innerHTML='<div class="empty">Could not load cost data.</div>';
+      $('byDg').innerHTML='<tr><td colspan="3" class="empty">Could not load cost data.</td></tr>';
+    });
+  }
+
+  loadSaved(); renderCost(); recompute(); load();
+})();
+</script>
+</body>
+</html>
