@@ -346,9 +346,9 @@ try {
 // every other unit are left untouched. Rate left 0 - office to fill the rate.
 try {
   const r2 = rentals.applySeed([
-    { dg: 'DG-561', customer: 'BRIGHT ACCORD', rate: 0, startDate: '' },
+    { dg: 'DG-561', customer: 'BRIGHT ACCORD GENERAL CONTRACTING LLC', rate: 0, startDate: '2026-10-28', notes: 'Per Day 9,000 AED. LPO 00026116 (21/10/2026). HC HPP1-000258. Site M-37, Muroor, Abu Dhabi. Credit 90 days. (Rate kept out of monthly income total - per-day basis.)' },
     { dg: 'DG-430', customer: 'HYDRO POWER', rate: 0, startDate: '' },
-  ], 'rentals-add-2026-12-04-561-430');
+  ], 'rentals-add-2026-12-12-561-430');
   if (r2 && r2.applied) console.log('[seed] rental hires updated: ' + r2.applied + ' unit(s)');
 } catch (e) { console.warn('[seed] rental hires update skipped:', e && e.message); }
 
