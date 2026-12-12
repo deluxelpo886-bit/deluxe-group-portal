@@ -117,7 +117,7 @@ try {
   const seedPath = path.join(__dirname, 'seed', 'fleet-service.json');
   if (fs.existsSync(seedPath)) {
     const seed = JSON.parse(fs.readFileSync(seedPath, 'utf8'));
-    const r = serviceLog.applySeed(seed, 'fleet-asset-list-2026-12-11-r410');
+    const r = serviceLog.applySeed(seed, 'fleet-asset-list-2026-12-12-r411');
     if (r && r.applied) console.log('[seed] imported ' + r.applied + ' generator service records');
   }
 } catch (e) { console.warn('[seed] service import skipped:', e && e.message); }
@@ -175,6 +175,14 @@ try {
     { dg: 'DG-547', offHire: false, note: 'On hire - Motor Way, ICAD III (10/12/2026). Freshly overhauled; replaced cross-hire RSG-39.' },
   ], 'hire-2026-12-10-rsg39off-dg547on-icad');
   if (h6 && h6.applied) console.log('[seed] RSG-39 off / DG-547 on at ICAD III (10/12): ' + h6.applied + ' unit(s)');
+  // 12/12: DG-563 deployed to MAG Events (Liwa) replacing DG-834 (DG-834 back
+  // to yard). DG-822 off-hired from City Const (Al Faya) - NOT yet collected.
+  const h7 = hire.applySeed([
+    { dg: 'DG-563', offHire: false, note: 'On hire - MAG Events, Liwa (12/12/2026). Replaced DG-834.' },
+    { dg: 'DG-834', offHire: true, note: 'Off-hired 12/12/2026 - replaced by DG-563; returned to yard.' },
+    { dg: 'DG-822', offHire: true, note: 'Off-hired 12/12/2026 - City Const, Al Faya. NOT yet collected (pending collection to yard).' },
+  ], 'hire-2026-12-12-dg563-834-822');
+  if (h7 && h7.applied) console.log('[seed] 12/12 hire moves (563/834/822): ' + h7.applied + ' unit(s)');
 } catch (e) { console.warn('[seed] hire correction skipped:', e && e.message); }
 
 // Prune non-fleet units the office does not track. We only record DG- units, so
