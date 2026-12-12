@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<!-- Deluxe Fleet & Operations Portal — © 2026 Deluxe Heavy Equipment Rental L.L.C & Deluxe Energy Solutions L.L.C. All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Deluxe — Executive Cost Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e13">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script src="/otp-verify.js?v=1"></script>
+<style>
+  :root{
+    --bg:#0a0e13; --bg2:#0e141c; --card:#141b24; --card2:#171f29;
+    --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.13);
+    --text:#eef3f7; --muted:#93a1b0; --faint:#5f6b78;
+    --amber:#f4a83a; --teal:#33c6c0; --green:#41c98a; --blue:#5aa2e6; --red:#f0655a; --violet:#a98be6; --gold:#e9c56b;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    --mono:ui-monospace,'SF Mono','JetBrains Mono',Menlo,Consolas,monospace;
+    --sh:0 18px 40px -20px rgba(0,0,0,.7); --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:radial-gradient(1200px 600px at 80% -10%,rgba(65,201,138,.08),transparent),var(--bg);color:var(--text);
+    font-family:var(--sans);padding:22px 16px 90px;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px;margin:0 auto;}
+  a{color:inherit;text-decoration:none;}
+  .back{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:13px;margin-bottom:14px;}
+  .back:hover{color:var(--text);}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--green);margin-bottom:7px;}
+  h1{font-size:27px;font-weight:800;letter-spacing:-.01em;margin-bottom:6px;}
+  .sub{color:var(--muted);font-size:14px;line-height:1.55;max-width:720px;margin-bottom:8px;}
+  .asof{font-size:12px;color:var(--faint);margin-top:6px;}
+  .card{background:linear-gradient(165deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--sh);}
+  .sec{font-size:12px;font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:28px 4px 12px;display:flex;align-items:center;gap:10px;}
+  .sec .ln{flex:1;height:1px;background:var(--line);}
+
+  /* headline hero */
+  .hero{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border-radius:var(--radius);overflow:hidden;margin-top:14px;border:1px solid var(--line);}
+  .hh{background:linear-gradient(165deg,var(--card),var(--card2));padding:20px 18px;position:relative;}
+  .hh::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;}
+  .hh.rev::before{background:linear-gradient(90deg,var(--blue),var(--teal));}
+  .hh.cost::before{background:linear-gradient(90deg,var(--amber),var(--gold));}
+  .hh.profit::before{background:linear-gradient(90deg,var(--green),var(--teal));}
+  .hh.margin::before{background:linear-gradient(90deg,var(--violet),var(--blue));}
+  .hh .l{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);}
+  .hh .v{font-size:27px;font-weight:800;font-family:var(--mono);letter-spacing:-.02em;line-height:1.1;margin-top:7px;word-break:break-word;}
+  .hh .v .c{font-size:13px;color:var(--muted);margin-right:4px;font-weight:600;}
+  .hh .s{font-size:11.5px;color:var(--muted);margin-top:5px;}
+  .hh.profit .v{color:var(--green);} .hh.profit .v.neg{color:var(--red);}
+  .hh.margin .v{color:var(--violet);}
+  @media(max-width:860px){.hero{grid-template-columns:repeat(2,1fr);} }
+  @media(max-width:460px){.hero{grid-template-columns:1fr;} }
+
+  /* formula strip */
+  .formula{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:16px 18px;margin-top:12px;}
+  .formula .fx{display:flex;flex-direction:column;align-items:center;gap:3px;}
+  .formula .fx .fl{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);}
+  .formula .fx .fv{font-family:var(--mono);font-size:18px;font-weight:800;}
+  .formula .fx.rev .fv{color:var(--blue);} .formula .fx.cost .fv{color:var(--amber);} .formula .fx.prof .fv{color:var(--green);}
+  .formula .op{font-size:20px;color:var(--faint);font-weight:700;}
+
+  /* secondary tiles */
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:12px;}
+  .tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 16px;}
+  .tile .l{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);}
+  .tile .v{font-size:21px;font-weight:800;font-family:var(--mono);margin-top:5px;}
+  .tile .v .c{font-size:11px;color:var(--muted);margin-right:3px;font-weight:600;}
+  .tile .s{font-size:11px;color:var(--muted);margin-top:3px;}
+  .tile.warn .v{color:var(--amber);} .tile.good .v{color:var(--green);} .tile.bad .v{color:var(--red);}
+
+  /* company split */
+  .cos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;}
+  .co{padding:18px 20px;position:relative;overflow:hidden;}
+  .co::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;}
+  .co.h::before{background:linear-gradient(90deg,var(--amber),var(--gold));}
+  .co.e::before{background:linear-gradient(90deg,var(--teal),var(--green));}
+  .co .b{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:3px 9px;border-radius:20px;display:inline-block;margin-bottom:10px;}
+  .co.h .b{background:rgba(244,168,58,.14);color:var(--amber);} .co.e .b{background:rgba(51,198,192,.14);color:var(--teal);}
+  .co h3{font-size:15px;font-weight:800;margin-bottom:12px;}
+  .co .rowline{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-top:1px solid var(--line);font-size:13px;}
+  .co .rowline .k{color:var(--muted);} .co .rowline .val{font-family:var(--mono);font-weight:700;}
+  .co .rowline.net .val{font-size:16px;}
+
+  /* table */
+  .tblwrap{overflow-x:auto;border-radius:var(--radius);}
+  table.tbl{width:100%;border-collapse:collapse;min-width:640px;}
+  table.tbl th{text-align:right;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);font-weight:700;padding:11px 12px;border-bottom:1px solid var(--line2);white-space:nowrap;cursor:pointer;user-select:none;}
+  table.tbl th.l,table.tbl td.l{text-align:left;}
+  table.tbl th:hover{color:var(--text);}
+  table.tbl th .ar{opacity:0;font-size:9px;} table.tbl th.sorted .ar{opacity:1;}
+  table.tbl td{padding:11px 12px;border-bottom:1px solid var(--line);font-size:13px;text-align:right;white-space:nowrap;}
+  table.tbl tr:hover td{background:var(--card2);}
+  table.tbl .dg{font-family:var(--mono);font-weight:700;color:var(--teal);text-align:left;}
+  table.tbl .cust{color:var(--muted);text-align:left;max-width:180px;overflow:hidden;text-overflow:ellipsis;}
+  table.tbl .num{font-family:var(--mono);}
+  .mg{display:inline-block;padding:2px 8px;border-radius:6px;font-family:var(--mono);font-size:12px;font-weight:700;}
+  .mg.hi{background:rgba(65,201,138,.14);color:var(--green);} .mg.mid{background:rgba(244,168,58,.14);color:var(--amber);} .mg.lo{background:rgba(240,101,90,.14);color:var(--red);} .mg.na{color:var(--faint);}
+  .offtag{font-size:9px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--faint);background:rgba(255,255,255,.05);padding:2px 6px;border-radius:5px;margin-left:6px;}
+  .showall{text-align:center;padding:12px;color:var(--teal);font-size:13px;font-weight:700;cursor:pointer;}
+  .showall:hover{text-decoration:underline;}
+
+  /* bars */
+  .bars{padding:16px 18px;}
+  .bar{display:grid;grid-template-columns:120px 1fr auto;gap:10px;align-items:center;margin-bottom:10px;}
+  .bar .bl{font-size:12.5px;color:var(--muted);text-transform:capitalize;}
+  .bar .bt{height:10px;border-radius:6px;background:var(--bg2);overflow:hidden;}
+  .bar .bf{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--amber),var(--gold));}
+  .bar .bv{font-family:var(--mono);font-size:12.5px;min-width:80px;text-align:right;}
+
+  /* reconciliation */
+  .recon{padding:18px 20px;}
+  .recon .rr{display:flex;align-items:center;gap:11px;padding:11px 0;border-top:1px solid var(--line);font-size:13.5px;}
+  .recon .rr:first-child{border-top:none;}
+  .recon .rr .ck{width:22px;height:22px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;font-size:12px;font-weight:800;}
+  .recon .rr .ck.ok{background:rgba(65,201,138,.16);color:var(--green);} .recon .rr .ck.no{background:rgba(240,101,90,.16);color:var(--red);}
+  .recon .rr .tx{flex:1;color:var(--muted);} .recon .rr .tx b{color:var(--text);}
+  .recon .rr .amt{font-family:var(--mono);font-weight:700;}
+  .recon .proof{background:rgba(65,201,138,.07);border:1px solid rgba(65,201,138,.25);border-radius:12px;padding:12px 14px;margin-top:14px;font-size:12.5px;color:var(--muted);line-height:1.55;}
+  .recon .proof b{color:var(--green);}
+
+  .datahealth{display:flex;gap:11px;align-items:flex-start;background:rgba(244,168,58,.08);border:1px solid rgba(244,168,58,.22);border-radius:12px;padding:13px 15px;font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:14px;}
+  .datahealth b{color:var(--amber);}
+  .datahealth a{color:var(--teal);font-weight:700;}
+
+  /* actions */
+  .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;}
+  .act{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line2);border-radius:11px;padding:11px 15px;font-size:13px;font-weight:700;}
+  .act:hover{border-color:var(--teal);color:var(--text);background:var(--card2);}
+  .act .i{font-size:15px;}
+
+  details.fx-ref{margin-top:14px;}
+  details.fx-ref summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--teal);list-style:none;padding:6px 0;}
+  details.fx-ref summary::-webkit-details-marker{display:none;}
+  details.fx-ref summary::before{content:"▸ ";}
+  details.fx-ref[open] summary::before{content:"▾ ";}
+  details.fx-ref .body{font-size:12.5px;color:var(--muted);line-height:1.7;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:8px;}
+  details.fx-ref .body code{font-family:var(--mono);color:var(--text);background:var(--bg2);padding:2px 6px;border-radius:5px;}
+
+  .foot{color:var(--faint);font-size:11.5px;text-align:center;margin-top:34px;line-height:1.7;}
+  .foot a{color:var(--teal);} .foot .ws{display:inline-flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-bottom:8px;}
+
+  .loading{text-align:center;color:var(--faint);padding:40px;font-size:14px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/menu">← Back to menu</a>
+  <div class="eyebrow">Finance · Executive View · Deluxe Group</div>
+  <h1>Executive Cost Dashboard</h1>
+  <p class="sub">Every dirham, in one screen. Revenue, cost and profit across <b>Deluxe Heavy</b> (rental) and <b>Deluxe Energy</b> (repair &amp; rewinding) — reconciled so the books always tally. All figures in <b>AED</b>.</p>
+  <div class="asof" id="asof">Loading…</div>
+
+  <div id="content" style="display:none">
+    <!-- HEADLINE -->
+    <div class="hero">
+      <div class="hh rev"><div class="l">Revenue · monthly</div><div class="v"><span class="c">AED</span><span id="hRev">—</span></div><div class="s" id="hRevSub">rental run-rate</div></div>
+      <div class="hh cost"><div class="l">Cost · this month</div><div class="v"><span class="c">AED</span><span id="hCost">—</span></div><div class="s" id="hCostSub">all bills this month</div></div>
+      <div class="hh profit"><div class="l">Profit · this month</div><div class="v" id="hProfit"><span class="c">AED</span><span id="hProfitV">—</span></div><div class="s">revenue − cost</div></div>
+      <div class="hh margin"><div class="l">Margin</div><div class="v"><span id="hMargin">—</span></div><div class="s">profit ÷ revenue</div></div>
+    </div>
+
+    <!-- FORMULA -->
+    <section class="card formula">
+      <div class="fx rev"><div class="fl">Revenue / month</div><div class="fv" id="fRev">—</div></div>
+      <span class="op">−</span>
+      <div class="fx cost"><div class="fl">Cost this month</div><div class="fv" id="fCost">—</div></div>
+      <span class="op">=</span>
+      <div class="fx prof"><div class="fl">Profit / month</div><div class="fv" id="fProf">—</div></div>
+    </section>
+
+    <!-- SECONDARY TILES -->
+    <div class="tiles">
+      <div class="tile"><div class="l">Cost to date</div><div class="v"><span class="c">AED</span><span id="tCtd">—</span></div><div class="s" id="tCtdSub">all bills logged</div></div>
+      <div class="tile good"><div class="l">Earning (on hire)</div><div class="v" id="tEarn">—</div><div class="s">units billing now</div></div>
+      <div class="tile warn"><div class="l">Idle units</div><div class="v" id="tIdle">—</div><div class="s" id="tIdleSub">lost potential</div></div>
+      <div class="tile"><div class="l">Petty cash</div><div class="v"><span class="c">AED</span><span id="tPetty">—</span></div><div class="s">in hand</div></div>
+      <div class="tile"><div class="l">Loans (net)</div><div class="v"><span class="c">AED</span><span id="tLoan">—</span></div><div class="s" id="tLoanSub">owed to us − we owe</div></div>
+    </div>
+
+    <!-- COMPANY SPLIT -->
+    <div class="sec">By company<span class="ln"></span></div>
+    <div class="cos">
+      <div class="co h card">
+        <span class="b">Deluxe Heavy</span><h3>Equipment Rental</h3>
+        <div class="rowline"><span class="k">Rental revenue / month</span><span class="val" id="chRev">—</span></div>
+        <div class="rowline"><span class="k">Cost to date</span><span class="val" id="chCost">—</span></div>
+        <div class="rowline"><span class="k">Income via Netsonic</span><span class="val" id="chNs">—</span></div>
+      </div>
+      <div class="co e card">
+        <span class="b">Deluxe Energy</span><h3>Repair &amp; Rewinding</h3>
+        <div class="rowline"><span class="k">Repair income (Netsonic)</span><span class="val" id="ceRev">—</span></div>
+        <div class="rowline"><span class="k">Cost to date</span><span class="val" id="ceCost">—</span></div>
+        <div class="rowline"><span class="k">Status</span><span class="val" id="ceNs" style="font-size:12px;color:var(--muted)">—</span></div>
+      </div>
+    </div>
+
+    <!-- PER-GENSET P&L -->
+    <div class="sec">Per-generator P&amp;L <span style="color:var(--faint);text-transform:none;letter-spacing:0;font-family:var(--sans)">· tap a column to sort</span><span class="ln"></span></div>
+    <section class="card" style="overflow:hidden">
+      <div class="tblwrap">
+        <table class="tbl" id="pnlTbl">
+          <thead><tr>
+            <th class="l" data-k="dg">Unit <span class="ar">↕</span></th>
+            <th class="l" data-k="customer">Customer <span class="ar">↕</span></th>
+            <th data-k="rateMonthly">Rate/mo <span class="ar">↕</span></th>
+            <th data-k="costToDate">Cost to date <span class="ar">↕</span></th>
+            <th data-k="costMonth">Cost/mo <span class="ar">↕</span></th>
+            <th data-k="profitMonth">Profit/mo <span class="ar">↕</span></th>
+            <th data-k="margin">Margin <span class="ar">↕</span></th>
+            <th data-k="costPerHour">Cost/hr <span class="ar">↕</span></th>
+          </tr></thead>
+          <tbody id="pnlBody"></tbody>
+        </table>
+      </div>
+      <div class="showall" id="showAll" style="display:none">Show all units ↓</div>
+    </section>
+
+    <!-- COST BY CATEGORY -->
+    <div class="sec">Where the money goes<span class="ln"></span></div>
+    <section class="card bars" id="byType"><div class="loading">—</div></section>
+
+    <!-- RECONCILIATION -->
+    <div class="sec">Reconciliation · every dirham tallies<span class="ln"></span></div>
+    <section class="card recon" id="recon"></section>
+
+    <div class="datahealth" id="dataHealth" style="display:none"></div>
+
+    <div class="acts">
+      <a class="act" href="/costs"><span class="i">🧮</span> Enter / edit bills</a>
+      <a class="act" href="/invoicing"><span class="i">🧾</span> Tax invoices</a>
+      <a class="act" href="/reconcile"><span class="i">⚖️</span> Full reconciliation &amp; Tally export</a>
+      <a class="act" href="/netsonic-cost"><span class="i">💹</span> Netsonic cost &amp; ROI</a>
+    </div>
+
+    <details class="fx-ref">
+      <summary>How these numbers are worked out (the costing formula)</summary>
+      <div class="body">
+        <b>Revenue (monthly)</b> = sum of the monthly rental rate of every unit currently on hire.<br>
+        <b>Cost to date</b> (per unit) = every bill tagged to that unit — <code>service + breakdown + parts + fuel + rent + salary + transport + other</code>.<br>
+        <b>Cost this month</b> = those bills dated in the current month.<br>
+        <b>Profit (monthly)</b> = <code>revenue − cost this month</code>. &nbsp; <b>Margin</b> = <code>profit ÷ revenue × 100</code>.<br>
+        <b>Cost / running hour</b> = <code>cost to date ÷ running hours</code> (from the controller meter).<br>
+        <b>Reconciliation</b> proves <code>Σ by-category = Σ by-unit (+ general) = grand total</code>, and shows the petty-cash balance and net loan position so nothing is missing.
+      </div>
+    </details>
+  </div>
+
+  <div class="loading" id="loader">Loading the books…</div>
+
+  <div class="foot">
+    <div class="ws">
+      <a href="https://www.deluxehe.com" target="_blank" rel="noopener">🌐 www.deluxehe.com</a>
+      <a href="https://www.deluxeenergy.ae" target="_blank" rel="noopener">🌐 www.deluxeenergy.ae</a>
+    </div>
+    Deluxe Heavy Equipment Rental L.L.C · Deluxe Energy Solutions L.L.C<br>Executive finance · operations portal
+  </div>
+</div>
+
+<script>
+(function(){
+  var TOKEN=''; try{TOKEN=localStorage.getItem('deluxeFleetToken')||'';}catch(e){}
+  function H(){ var h={}; if(TOKEN) h['Authorization']='Bearer '+TOKEN; return h; }
+  function $(id){return document.getElementById(id);}
+  function money(n){ return (Math.round(Number(n)||0)).toLocaleString('en-US'); }
+  function kfmt(n){ n=Number(n)||0; if(Math.abs(n)>=1000000) return (n/1000000).toFixed(2)+'M'; if(Math.abs(n)>=1000) return (n/1000).toFixed(n>=100000?0:1)+'k'; return money(n); }
+  var DATA=null, sortKey='costToDate', sortDir=-1, expanded=false;
+
+  function render(x){
+    DATA=x;
+    $('loader').style.display='none'; $('content').style.display='block';
+    var hd=x.headline||{};
+    $('asof').textContent='As of '+new Date(x.asOf).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+' · month '+x.month+' · all figures AED';
+    $('hRev').textContent=money(hd.revenueMonthly);
+    $('hCost').textContent=money(hd.costThisMonth);
+    var pv=$('hProfitV'); pv.textContent=money(hd.profitMonthly); $('hProfit').classList.toggle('neg',hd.profitMonthly<0);
+    $('hMargin').textContent=(hd.marginMonthly==null?'—':hd.marginMonthly+'%');
+    $('fRev').textContent=kfmt(hd.revenueMonthly);
+    $('fCost').textContent=kfmt(hd.costThisMonth);
+    $('fProf').textContent=kfmt(hd.profitMonthly);
+    $('tCtd').textContent=money(hd.costToDate); $('tCtdSub').textContent=(hd.costToDateCount||0)+' bills logged';
+    $('tEarn').textContent=hd.onHireEarning||0;
+    $('tIdle').textContent=hd.idle||0; $('tIdleSub').textContent='AED '+money(hd.idlePotential)+'/mo if hired';
+    $('tPetty').textContent=money(hd.pettyBalance);
+    var tl=$('tLoan'); tl.textContent=money(Math.abs(hd.loansNet)); $('tLoanSub').textContent=hd.loansNet<0?'net: we owe':'net: owed to us';
+
+    var co=x.company||{Heavy:{},Energy:{}};
+    $('chRev').textContent='AED '+money((co.Heavy||{}).revenueMonthly)+' /mo';
+    $('chCost').textContent='AED '+money((co.Heavy||{}).cost);
+    $('chNs').textContent='AED '+money((co.Heavy||{}).revenueNetsonic);
+    $('ceRev').textContent='AED '+money((co.Energy||{}).revenueNetsonic)+' /mo';
+    $('ceCost').textContent='AED '+money((co.Energy||{}).cost);
+    var ns=x.netsonic||{}; $('ceNs').textContent=ns.configured?(ns.apply?'Netsonic live':'Netsonic verify-only'):'Netsonic not linked yet';
+
+    renderTable();
+    renderByType(x.costByType||{});
+    renderRecon(x.recon||{});
+
+    var hl=$('dataHealth');
+    if((hd.costToDateCount||0)<30){
+      hl.style.display='flex';
+      hl.innerHTML='⚠️ <div><b>Cost data is still being built up.</b> Only '+(hd.costToDateCount||0)+' bills are logged, so cost &amp; profit figures are partial. '
+        +'Enter bills in <a href="/costs">Cost Control</a> — or switch on the <a href="/netsonic">Netsonic link</a> so every supplier bill flows in automatically — and this dashboard fills to the exact dirham.</div>';
+    } else { hl.style.display='none'; }
+  }
+
+  function marginCell(m){
+    if(m==null) return '<span class="mg na">—</span>';
+    var cls=m>=50?'hi':(m>=15?'mid':'lo');
+    return '<span class="mg '+cls+'">'+m+'%</span>';
+  }
+  function renderTable(){
+    var rows=(DATA.gensets||[]).slice();
+    rows.sort(function(a,b){
+      var av=a[sortKey], bv=b[sortKey];
+      if(sortKey==='dg'||sortKey==='customer'){ av=String(av||''); bv=String(bv||''); return sortDir*av.localeCompare(bv); }
+      av=(av==null?-Infinity:av); bv=(bv==null?-Infinity:bv);
+      return sortDir*(av-bv);
+    });
+    var show=expanded?rows:rows.slice(0,15);
+    var body=$('pnlBody'); body.innerHTML='';
+    show.forEach(function(g){
+      var tr=document.createElement('tr');
+      tr.innerHTML='<td class="dg">'+g.dg+(g.offHire?'<span class="offtag">off</span>':'')+'</td>'
+        +'<td class="cust">'+(g.customer||'—')+'</td>'
+        +'<td class="num">'+(g.rateMonthly?money(g.rateMonthly):'<span style="color:var(--faint)">—</span>')+'</td>'
+        +'<td class="num">'+money(g.costToDate)+'</td>'
+        +'<td class="num">'+(g.costMonth?money(g.costMonth):'<span style="color:var(--faint)">0</span>')+'</td>'
+        +'<td class="num">'+(g.profitMonth==null?'<span style="color:var(--faint)">—</span>':(g.profitMonth<0?'<span style="color:var(--red)">'+money(g.profitMonth)+'</span>':money(g.profitMonth)))+'</td>'
+        +'<td>'+marginCell(g.margin)+'</td>'
+        +'<td class="num">'+(g.costPerHour==null?'<span style="color:var(--faint)">—</span>':money(g.costPerHour))+'</td>';
+      body.appendChild(tr);
+    });
+    var sa=$('showAll');
+    if(rows.length>15){ sa.style.display='block'; sa.textContent=expanded?'Show top 15 ↑':('Show all '+rows.length+' units ↓'); }
+    else sa.style.display='none';
+    document.querySelectorAll('#pnlTbl th').forEach(function(th){
+      th.classList.toggle('sorted',th.getAttribute('data-k')===sortKey);
+    });
+  }
+  document.querySelectorAll('#pnlTbl th').forEach(function(th){
+    th.addEventListener('click',function(){
+      var k=th.getAttribute('data-k');
+      if(sortKey===k) sortDir*=-1; else { sortKey=k; sortDir=(k==='dg'||k==='customer')?1:-1; }
+      renderTable();
+    });
+  });
+  $('showAll').addEventListener('click',function(){ expanded=!expanded; renderTable(); });
+
+  function renderByType(bt){
+    var keys=Object.keys(bt).sort(function(a,b){return bt[b]-bt[a];});
+    var max=keys.length?bt[keys[0]]:0; var box=$('byType'); box.innerHTML='';
+    if(!keys.length){ box.innerHTML='<div class="loading">No bills logged yet.</div>'; return; }
+    keys.forEach(function(k){
+      var pct=max>0?Math.max(3,Math.round(bt[k]/max*100)):0;
+      var r=document.createElement('div'); r.className='bar';
+      r.innerHTML='<span class="bl">'+k+'</span><span class="bt"><span class="bf" style="width:'+pct+'%"></span></span><span class="bv">AED '+money(bt[k])+'</span>';
+      box.appendChild(r);
+    });
+  }
+
+  function renderRecon(rc){
+    var box=$('recon'); box.innerHTML='';
+    function row(ok,txt,amt){
+      return '<div class="rr"><span class="ck '+(ok?'ok':'no')+'">'+(ok?'✓':'!')+'</span>'
+        +'<span class="tx">'+txt+'</span><span class="amt">'+amt+'</span></div>';
+    }
+    var html='';
+    html+=row(rc.typesTie, 'Sum of <b>every cost category</b> equals the grand total', 'AED '+money(rc.sumByType));
+    html+=row(rc.unitsTie, 'Sum of <b>per-unit + general</b> equals the grand total', 'AED '+money(rc.sumByUnit));
+    html+=row((rc.assignedPct||0)>=99.9, '<b>'+(rc.assignedPct||0)+'%</b> of spend is tagged to a specific unit', 'AED '+money(rc.assigned)+' tagged');
+    html+=row(true, 'Petty cash balance in hand', 'AED '+money((rc.petty||{}).balance));
+    var ln=rc.loans||{};
+    html+=row(true, 'Loans — owed to us AED '+money(ln.owedToUs)+' · we owe AED '+money(ln.weOwe), (ln.net<0?'−':'')+'AED '+money(Math.abs(ln.net||0))+' net');
+    box.innerHTML=html;
+    var proof=document.createElement('div'); proof.className='proof';
+    var ok=rc.typesTie&&rc.unitsTie;
+    proof.innerHTML=ok
+      ? '<b>✓ The books tally.</b> Every logged dirham (AED '+money(rc.grandTotal)+') is accounted for — it adds up the same whether you total it by category or by generator. '+((rc.unassigned||0)>0?('AED '+money(rc.unassigned)+' is still "general" (not tagged to a unit).'):'Nothing is left untagged.')
+      : '<b style="color:var(--red)">Mismatch detected</b> — the category total and the per-unit total differ. Check the latest entries in Cost Control.';
+    box.appendChild(proof);
+  }
+
+  fetch('/api/exec',{headers:H(),cache:'no-store'}).then(function(r){
+    if(r.status===401){ location.href='/menu'; return null; }
+    return r.json();
+  }).then(function(x){ if(x && !x.error) render(x); else $('loader').textContent='Could not load the finance data.'; })
+  .catch(function(){ $('loader').textContent='Could not reach the portal.'; });
+})();
+</script>
+</body>
+</html>

@@ -1101,6 +1101,8 @@ const GATED_PAGES = new Set([
   '/genset', '/history', '/profile',
   '/netsonic', '/integration', '/erp',
   '/netsonic-cost', '/netsonic-costing', '/integration-cost', '/erp-cost',
+  '/exec', '/exec-dashboard', '/executive', '/finance-dashboard', '/boss',
+  '/invoicing', '/invoice', '/invoices', '/reconcile', '/reconciliation', '/tally',
   '/costs', '/cost-control', '/expenses', '/finance',
   '/hire-status', '/hirelist', '/onoffhire',
   '/promote', '/rentout', '/marketing',
@@ -1978,6 +1980,17 @@ app.get(['/netsonic', '/integration', '/erp'], (req, res) => {
   res.sendFile(path.join(__dirname, 'netsonic.html'), { cacheControl: false });
 });
 
+// Executive cost dashboard — boss-facing revenue/cost/profit + reconciliation.
+app.get(['/exec', '/exec-dashboard', '/executive', '/finance-dashboard', '/boss'], (req, res) => {
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+      + "img-src 'self' data:; connect-src 'self'; font-src 'self' data:; manifest-src 'self';"
+  );
+  res.set('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'exec-dashboard.html'), { cacheControl: false });
+});
+
 // Netsonic integration — cost & ROI + live per-genset cost dashboard.
 app.get(['/netsonic-cost', '/netsonic-costing', '/integration-cost', '/erp-cost'], (req, res) => {
   res.setHeader(
@@ -2492,6 +2505,23 @@ app.get('/api/finance', fleetProtect, (req, res) => {
 app.get('/api/finance/genset', fleetProtect, (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json(costs.forDg(req.query.dg || ''));
+});
+// Executive finance view: revenue, cost, profit, margin, per-company + per-genset
+// P&L and the reconciliation that proves every dirham is accounted for.
+const finance = require('./finance');
+app.get('/api/exec', fleetProtect, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  // running hours per unit (for cost/hour) from the service log
+  const runHours = {};
+  try {
+    (serviceLog.getAll() || []).forEach((r) => {
+      const dg = String(r.dg || '').toUpperCase();
+      const h = Number(r.currentHours != null ? r.currentHours : r.hours);
+      if (dg && isFinite(h) && h > 0) runHours[dg] = h;
+    });
+  } catch (_) { /* best-effort */ }
+  try { res.json(finance.exec(runHours)); }
+  catch (e) { res.status(500).json({ error: (e && e.message) || 'exec failed' }); }
 });
 // Petty cash
 app.post('/api/petty/add', fleetProtect, (req, res) => {
