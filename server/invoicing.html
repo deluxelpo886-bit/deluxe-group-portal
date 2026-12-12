@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<!-- Deluxe Fleet & Operations Portal — © 2026 Deluxe Heavy Equipment Rental L.L.C & Deluxe Energy Solutions L.L.C. All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Deluxe — Tax Invoicing</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e13">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script src="/otp-verify.js?v=1"></script>
+<style>
+  :root{
+    --bg:#0a0e13; --bg2:#0e141c; --card:#141b24; --card2:#171f29;
+    --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.13);
+    --text:#eef3f7; --muted:#93a1b0; --faint:#5f6b78;
+    --amber:#f4a83a; --teal:#33c6c0; --green:#41c98a; --blue:#5aa2e6; --red:#f0655a; --violet:#a98be6; --gold:#e9c56b;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    --mono:ui-monospace,'SF Mono','JetBrains Mono',Menlo,Consolas,monospace;
+    --sh:0 18px 40px -20px rgba(0,0,0,.7); --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:radial-gradient(1200px 600px at 80% -10%,rgba(90,162,230,.08),transparent),var(--bg);color:var(--text);
+    font-family:var(--sans);padding:22px 16px 90px;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1000px;margin:0 auto;}
+  a{color:inherit;text-decoration:none;}
+  .back{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:13px;margin-bottom:14px;}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);margin-bottom:7px;}
+  h1{font-size:26px;font-weight:800;letter-spacing:-.01em;margin-bottom:6px;}
+  .sub{color:var(--muted);font-size:14px;line-height:1.55;max-width:700px;margin-bottom:8px;}
+  .card{background:linear-gradient(165deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--sh);}
+  .sec{font-size:12px;font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:26px 4px 12px;display:flex;align-items:center;gap:10px;}
+  .sec .ln{flex:1;height:1px;background:var(--line);}
+
+  label{display:block;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:0 0 6px;font-weight:700;}
+  input,select,textarea{width:100%;background:var(--bg2);border:1px solid var(--line2);color:var(--text);padding:10px 12px;border-radius:10px;font-size:14px;font-family:inherit;outline:none;transition:border-color .15s;}
+  input:focus,select:focus,textarea:focus{border-color:var(--blue);}
+  input::placeholder{color:var(--faint);}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+  .fld{margin-bottom:12px;}
+  .form{padding:18px 20px;}
+
+  /* company toggle */
+  .cotog{display:flex;gap:8px;margin-bottom:14px;}
+  .cotog button{flex:1;background:var(--bg2);border:1px solid var(--line2);color:var(--muted);padding:11px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;}
+  .cotog button.on{color:var(--text);}
+  .cotog button.h.on{background:rgba(244,168,58,.14);border-color:rgba(244,168,58,.5);color:var(--amber);}
+  .cotog button.e.on{background:rgba(51,198,192,.14);border-color:rgba(51,198,192,.5);color:var(--teal);}
+
+  /* line items */
+  .li{display:grid;grid-template-columns:1fr 70px 110px 110px 32px;gap:8px;align-items:center;margin-bottom:8px;}
+  .li .amt{font-family:var(--mono);font-size:13px;text-align:right;color:var(--text);padding:10px 4px;}
+  .li .del{background:rgba(240,101,90,.12);border:1px solid rgba(240,101,90,.3);color:var(--red);border-radius:8px;height:38px;cursor:pointer;font-size:15px;}
+  .li-head{display:grid;grid-template-columns:1fr 70px 110px 110px 32px;gap:8px;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);font-weight:700;margin-bottom:6px;padding:0 2px;}
+  .addrow{background:var(--card2);border:1px dashed var(--line2);color:var(--muted);border-radius:9px;padding:9px;width:100%;cursor:pointer;font-weight:700;font-size:12.5px;font-family:inherit;margin-top:2px;}
+  .addrow:hover{color:var(--text);border-color:var(--blue);}
+
+  .totbox{display:flex;justify-content:flex-end;margin-top:14px;}
+  .totbox .t{min-width:260px;}
+  .totbox .tr{display:flex;justify-content:space-between;padding:6px 0;font-size:13.5px;color:var(--muted);}
+  .totbox .tr .v{font-family:var(--mono);color:var(--text);font-weight:700;}
+  .totbox .tr.grand{border-top:1px solid var(--line2);margin-top:6px;padding-top:11px;font-size:17px;color:var(--text);}
+  .totbox .tr.grand .v{color:var(--green);font-size:19px;}
+
+  .btn{background:var(--blue);color:#06101c;border:none;padding:12px 20px;border-radius:11px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit;transition:filter .15s,transform .08s;}
+  .btn:hover{filter:brightness(1.07);} .btn:active{transform:scale(.98);} .btn:disabled{opacity:.5;}
+  .btn.sec{background:var(--card2);color:var(--text);border:1px solid var(--line2);}
+  .btn.gh{background:transparent;border:1px solid var(--line2);color:var(--muted);padding:8px 13px;font-size:12.5px;}
+  .msg{font-size:13px;margin-top:10px;min-height:18px;}
+  .msg.err{color:var(--red);} .msg.ok{color:var(--green);}
+
+  /* settings */
+  details.setts{margin-top:12px;}
+  details.setts summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--amber);list-style:none;}
+  details.setts summary::-webkit-details-marker{display:none;}
+  details.setts summary::before{content:"⚙ ";}
+  .warnbar{display:flex;gap:9px;align-items:flex-start;background:rgba(240,101,90,.08);border:1px solid rgba(240,101,90,.25);border-radius:11px;padding:11px 13px;font-size:12.5px;color:var(--muted);line-height:1.5;margin-bottom:14px;}
+  .warnbar b{color:var(--red);}
+
+  /* list */
+  .inv{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:13px 16px;border-top:1px solid var(--line);}
+  .inv:first-child{border-top:none;}
+  .inv .no{font-family:var(--mono);font-weight:700;color:var(--blue);font-size:13px;}
+  .inv .meta{min-width:0;}
+  .inv .meta .c{font-weight:700;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .inv .meta .d{font-size:11.5px;color:var(--muted);margin-top:2px;}
+  .inv .right{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px;}
+  .inv .tot{font-family:var(--mono);font-weight:800;font-size:15px;}
+  .inv .st{font-size:9.5px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:5px;}
+  .st.issued{background:rgba(90,162,230,.14);color:var(--blue);} .st.paid{background:rgba(65,201,138,.14);color:var(--green);}
+  .st.draft{background:rgba(244,168,58,.14);color:var(--amber);} .st.cancelled{background:rgba(240,101,90,.14);color:var(--red);}
+  .inv .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:2px;}
+  .empty{color:var(--faint);text-align:center;padding:26px;font-size:13px;}
+
+  /* modal */
+  .ovl{position:fixed;inset:0;background:rgba(6,9,13,.82);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px;z-index:9000;}
+  .ovl.show{display:flex;}
+  .modal{background:var(--card);border:1px solid var(--line2);border-radius:16px;max-width:600px;width:100%;max-height:84vh;overflow:auto;padding:20px;}
+  .modal .x{float:right;color:var(--muted);cursor:pointer;font-size:22px;line-height:1;}
+  .modal h3{font-size:15px;margin-bottom:8px;}
+  .modal pre{font-family:var(--mono);font-size:11px;color:var(--teal);background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;white-space:pre-wrap;word-break:break-word;margin-top:10px;}
+
+  .foot{color:var(--faint);font-size:11.5px;text-align:center;margin-top:30px;line-height:1.7;}
+  .foot a{color:var(--teal);} .foot .ws{display:inline-flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-bottom:8px;}
+  @media(max-width:700px){.grid2,.grid3{grid-template-columns:1fr;} .li,.li-head{grid-template-columns:1fr 54px 90px 90px 30px;} }
+
+  /* ---- printable tax invoice ---- */
+  #printArea{display:none;}
+  @media print{
+    body{background:#fff;padding:0;}
+    .wrap{display:none !important;}
+    #printArea{display:block;background:#fff;color:#111;padding:26px 30px;font-size:12.5px;}
+  }
+  #printArea .pdoc{max-width:800px;margin:0 auto;color:#111;}
+  #printArea .phead{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #0a2a43;padding-bottom:14px;}
+  #printArea .pco{font-size:18px;font-weight:800;color:#0a2a43;}
+  #printArea .pco small{display:block;font-size:11px;font-weight:600;color:#555;margin-top:3px;}
+  #printArea .ptitle{text-align:right;}
+  #printArea .ptitle .tt{font-size:22px;font-weight:800;letter-spacing:.04em;color:#0a2a43;}
+  #printArea .ptitle .tn{font-family:monospace;font-size:13px;margin-top:4px;}
+  #printArea .pmeta{display:flex;justify-content:space-between;gap:20px;margin-top:16px;}
+  #printArea .pbox{font-size:12px;line-height:1.6;}
+  #printArea .pbox .h{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#888;font-weight:700;margin-bottom:3px;}
+  #printArea table{width:100%;border-collapse:collapse;margin-top:18px;font-size:12px;}
+  #printArea th{background:#0a2a43;color:#fff;text-align:right;padding:8px 10px;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;}
+  #printArea th.l,#printArea td.l{text-align:left;}
+  #printArea td{padding:8px 10px;border-bottom:1px solid #e3e8ee;text-align:right;}
+  #printArea .ptot{display:flex;justify-content:flex-end;margin-top:12px;}
+  #printArea .ptot table{width:300px;margin:0;}
+  #printArea .ptot td{border:none;padding:4px 10px;}
+  #printArea .ptot .g td{border-top:2px solid #0a2a43;font-weight:800;font-size:15px;color:#0a2a43;padding-top:8px;}
+  #printArea .pfoot{margin-top:26px;font-size:10.5px;color:#666;border-top:1px solid #ddd;padding-top:12px;line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/exec">← Executive dashboard</a>
+  <div class="eyebrow">Finance · Tax Invoicing · Deluxe Group</div>
+  <h1>Tax Invoicing</h1>
+  <p class="sub">Raise FTA-style <b>Tax Invoices</b> with 5% VAT and a sequential number, per company — print or save as PDF, and export the <b>e-invoice JSON</b> (ready for FTA e-invoicing when your accredited provider is set up). AED.</p>
+
+  <div class="warnbar" id="trnWarn" style="display:none">⚠️ <div><b>Set your TRN first.</b> A UAE tax invoice must show the supplier's Tax Registration Number. Open <b>Company tax details</b> below and enter the TRN for each company before issuing.</div></div>
+
+  <!-- CREATE -->
+  <div class="sec">New invoice<span class="ln"></span></div>
+  <section class="card form">
+    <div class="cotog" id="cotog">
+      <button type="button" class="h on" data-co="Heavy">Deluxe Heavy (Rental)</button>
+      <button type="button" class="e" data-co="Energy">Deluxe Energy (Repair)</button>
+    </div>
+    <div class="grid2">
+      <div class="fld"><label>Customer name *</label><input id="f_customer" placeholder="Customer L.L.C"></div>
+      <div class="fld"><label>Customer TRN (if registered)</label><input id="f_ctrn" placeholder="100xxxxxxxxxxxx"></div>
+    </div>
+    <div class="fld"><label>Customer address</label><input id="f_caddr" placeholder="Abu Dhabi, UAE"></div>
+    <div class="grid3">
+      <div class="fld"><label>Generator (optional)</label><input id="f_dg" placeholder="DG-561" list="dglist"><datalist id="dglist"></datalist></div>
+      <div class="fld"><label>PO / LPO number</label><input id="f_po" placeholder="LPO-000xxxx"></div>
+      <div class="fld"><label>Period / month</label><input id="f_period" placeholder="e.g. Dec 2026"></div>
+    </div>
+    <div class="grid3">
+      <div class="fld"><label>Invoice date</label><input id="f_date" type="date"></div>
+      <div class="fld"><label>Due date</label><input id="f_due" type="date"></div>
+      <div class="fld"><label>Status</label><select id="f_status"><option value="issued">Issued</option><option value="draft">Draft</option><option value="paid">Paid</option></select></div>
+    </div>
+
+    <label style="margin-top:6px">Line items</label>
+    <div class="li-head"><span>Description</span><span>Qty</span><span>Unit price</span><span style="text-align:right">Amount</span><span></span></div>
+    <div id="lines"></div>
+    <button type="button" class="addrow" id="addRow">+ Add line</button>
+
+    <div class="totbox"><div class="t">
+      <div class="tr"><span>Subtotal (net)</span><span class="v" id="t_net">AED 0</span></div>
+      <div class="tr"><span>VAT <span id="t_rate">5</span>%</span><span class="v" id="t_vat">AED 0</span></div>
+      <div class="tr grand"><span>Total</span><span class="v" id="t_total">AED 0</span></div>
+    </div></div>
+
+    <div class="fld" style="margin-top:14px"><label>Notes (optional)</label><input id="f_notes" placeholder="Payment terms, bank details, thank you…"></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px">
+      <button class="btn" id="saveBtn">Create invoice</button>
+      <span class="msg" id="msg"></span>
+    </div>
+
+    <details class="setts" id="setts">
+      <summary>Company tax details (TRN &amp; address)</summary>
+      <div style="margin-top:12px" class="grid2">
+        <div>
+          <div style="font-weight:700;color:var(--amber);font-size:12px;margin-bottom:8px">Deluxe Heavy</div>
+          <div class="fld"><label>TRN</label><input id="s_h_trn" placeholder="Tax Registration No."></div>
+          <div class="fld"><label>Address</label><input id="s_h_addr"></div>
+          <div class="fld"><label>Invoice prefix</label><input id="s_h_prefix" placeholder="DHE"></div>
+        </div>
+        <div>
+          <div style="font-weight:700;color:var(--teal);font-size:12px;margin-bottom:8px">Deluxe Energy</div>
+          <div class="fld"><label>TRN</label><input id="s_e_trn" placeholder="Tax Registration No."></div>
+          <div class="fld"><label>Address</label><input id="s_e_addr"></div>
+          <div class="fld"><label>Invoice prefix</label><input id="s_e_prefix" placeholder="DES"></div>
+        </div>
+      </div>
+      <button class="btn sec" id="saveSetts">Save tax details</button>
+      <span class="msg" id="settsMsg"></span>
+    </details>
+  </section>
+
+  <!-- LIST -->
+  <div class="sec">Invoices <span id="invCount" style="color:var(--faint);text-transform:none;letter-spacing:0;font-family:var(--sans)"></span><span class="ln"></span></div>
+  <section class="card" style="overflow:hidden"><div id="invList"><div class="empty">Loading…</div></div></section>
+
+  <div class="foot">
+    <div class="ws"><a href="https://www.deluxehe.com" target="_blank" rel="noopener">🌐 www.deluxehe.com</a><a href="https://www.deluxeenergy.ae" target="_blank" rel="noopener">🌐 www.deluxeenergy.ae</a></div>
+    Deluxe Heavy Equipment Rental L.L.C · Deluxe Energy Solutions L.L.C<br>Tax invoicing · e-invoice ready
+  </div>
+</div>
+
+<div class="ovl" id="ovl"><div class="modal"><span class="x" id="ovlX">✕</span><h3 id="ovlT">e-Invoice JSON</h3><div id="ovlB"></div></div></div>
+<div id="printArea"></div>
+
+<script>
+(function(){
+  var TOKEN=''; try{TOKEN=localStorage.getItem('deluxeFleetToken')||'';}catch(e){}
+  function H(extra){ var h={'Content-Type':'application/json'}; if(TOKEN) h['Authorization']='Bearer '+TOKEN; return h; }
+  function $(id){return document.getElementById(id);}
+  function money(n){ return (Math.round((Number(n)||0)*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  var VAT=5, SETTINGS={}, company='Heavy', DATA=[];
+
+  function todayISO(){ return new Date().toISOString().slice(0,10); }
+
+  // ---- line items ----
+  function addRow(desc,qty,price){
+    var d=document.createElement('div'); d.className='li';
+    d.innerHTML='<input class="d" placeholder="Rental of 150 kVA generator — Dec 2026" value="'+esc(desc||'')+'">'
+      +'<input class="q" type="number" inputmode="decimal" value="'+(qty!=null?qty:1)+'">'
+      +'<input class="p" type="number" inputmode="decimal" placeholder="0.00" value="'+(price!=null?price:'')+'">'
+      +'<div class="amt">0.00</div><button type="button" class="del">✕</button>';
+    $('lines').appendChild(d);
+    d.querySelector('.del').addEventListener('click',function(){ d.remove(); recompute(); });
+    d.querySelectorAll('input').forEach(function(i){ i.addEventListener('input',recompute); });
+    recompute();
+  }
+  function rows(){ return Array.prototype.map.call(document.querySelectorAll('#lines .li'),function(d){
+    return { desc:d.querySelector('.d').value, qty:Number(d.querySelector('.q').value)||0, unitPrice:Number(d.querySelector('.p').value)||0, el:d };
+  }); }
+  function recompute(){
+    var net=0;
+    rows().forEach(function(r){ var a=r.qty*r.unitPrice; net+=a; r.el.querySelector('.amt').textContent=money(a); });
+    var vat=net*VAT/100, total=net+vat;
+    $('t_net').textContent='AED '+money(net);
+    $('t_vat').textContent='AED '+money(vat);
+    $('t_total').textContent='AED '+money(total);
+  }
+  $('addRow').addEventListener('click',function(){ addRow(); });
+
+  // ---- company toggle ----
+  Array.prototype.forEach.call(document.querySelectorAll('#cotog button'),function(b){
+    b.addEventListener('click',function(){
+      company=b.getAttribute('data-co');
+      Array.prototype.forEach.call(document.querySelectorAll('#cotog button'),function(x){ x.classList.toggle('on',x===b); });
+      checkTRN();
+    });
+  });
+  function checkTRN(){
+    var st=SETTINGS[company]||{};
+    $('trnWarn').style.display=st.trn?'none':'flex';
+  }
+
+  // ---- create ----
+  $('saveBtn').addEventListener('click',function(){
+    var items=rows().filter(function(r){return r.desc||r.unitPrice;}).map(function(r){return {desc:r.desc,qty:r.qty,unitPrice:r.unitPrice};});
+    var body={ company:company, customer:$('f_customer').value, customerTRN:$('f_ctrn').value, customerAddress:$('f_caddr').value,
+      dg:$('f_dg').value, poNumber:$('f_po').value, period:$('f_period').value,
+      date:$('f_date').value||todayISO(), dueDate:$('f_due').value, status:$('f_status').value, notes:$('f_notes').value, items:items };
+    var m=$('msg'); m.className='msg'; m.textContent='Saving…';
+    fetch('/api/invoices/add',{method:'POST',headers:H(),body:JSON.stringify(body)}).then(function(r){return r.json();}).then(function(d){
+      if(d&&d.ok){ m.className='msg ok'; m.textContent='Invoice '+d.invoice.number+' created.';
+        $('f_customer').value='';$('f_ctrn').value='';$('f_caddr').value='';$('f_dg').value='';$('f_po').value='';$('f_period').value='';$('f_notes').value='';
+        $('lines').innerHTML=''; addRow(); load();
+      } else { m.className='msg err'; m.textContent=(d&&d.error)||'Could not save'; }
+    }).catch(function(){ m.className='msg err'; m.textContent='Network error'; });
+  });
+
+  // ---- settings ----
+  function fillSettings(){
+    var h=SETTINGS.Heavy||{}, e=SETTINGS.Energy||{};
+    $('s_h_trn').value=h.trn||''; $('s_h_addr').value=h.address||''; $('s_h_prefix').value=h.prefix||'';
+    $('s_e_trn').value=e.trn||''; $('s_e_addr').value=e.address||''; $('s_e_prefix').value=e.prefix||'';
+  }
+  $('saveSetts').addEventListener('click',function(){
+    var body={ Heavy:{trn:$('s_h_trn').value,address:$('s_h_addr').value,prefix:$('s_h_prefix').value},
+      Energy:{trn:$('s_e_trn').value,address:$('s_e_addr').value,prefix:$('s_e_prefix').value} };
+    var m=$('settsMsg'); m.className='msg'; m.textContent='Saving…';
+    fetch('/api/invoices/settings',{method:'POST',headers:H(),body:JSON.stringify(body)}).then(function(r){return r.json();}).then(function(d){
+      if(d&&d.ok){ SETTINGS=d.settings; m.className='msg ok'; m.textContent='Saved.'; checkTRN(); }
+      else { m.className='msg err'; m.textContent='Could not save'; }
+    }).catch(function(){ m.className='msg err'; m.textContent='Network error'; });
+  });
+
+  // ---- list ----
+  function stClass(s){ return s||'issued'; }
+  function render(){
+    var box=$('invList'); box.innerHTML=''; $('invCount').textContent=DATA.length?('· '+DATA.length):'';
+    if(!DATA.length){ box.innerHTML='<div class="empty">No invoices yet. Create your first above.</div>'; return; }
+    DATA.forEach(function(v){
+      var d=document.createElement('div'); d.className='inv';
+      d.innerHTML='<div class="no">'+esc(v.number)+'</div>'
+        +'<div class="meta"><div class="c">'+esc(v.customer)+'</div>'
+        +'<div class="d">'+esc(v.date)+(v.dg?' · '+esc(v.dg):'')+(v.period?' · '+esc(v.period):'')+' · '+esc(v.company)+'</div></div>'
+        +'<div class="right"><div class="tot">AED '+money(v.total)+'</div>'
+        +'<span class="st '+stClass(v.status)+'">'+esc(v.status)+'</span>'
+        +'<div class="acts">'
+        +'<button class="btn gh" data-act="print">🖨 Print</button>'
+        +'<button class="btn gh" data-act="einv">e-Invoice</button>'
+        +(v.status!=='paid'?'<button class="btn gh" data-act="paid">Mark paid</button>':'')
+        +'<button class="btn gh" data-act="del">Delete</button>'
+        +'</div></div>';
+      d.querySelector('[data-act=print]').addEventListener('click',function(){ printInvoice(v); });
+      d.querySelector('[data-act=einv]').addEventListener('click',function(){ showEInvoice(v); });
+      var pd=d.querySelector('[data-act=paid]'); if(pd) pd.addEventListener('click',function(){ setStatus(v.id,'paid'); });
+      d.querySelector('[data-act=del]').addEventListener('click',function(){ if(confirm('Delete invoice '+v.number+'?')) del(v.id); });
+      box.appendChild(d);
+    });
+  }
+  function setStatus(id,st){ fetch('/api/invoices/status',{method:'POST',headers:H(),body:JSON.stringify({id:id,status:st})}).then(function(){load();}); }
+  function del(id){ fetch('/api/invoices/remove',{method:'POST',headers:H(),body:JSON.stringify({id:id})}).then(function(){load();}); }
+
+  function showEInvoice(v){
+    $('ovlT').textContent='e-Invoice JSON — '+v.number;
+    $('ovlB').innerHTML='<div class="empty">Loading…</div>'; $('ovl').classList.add('show');
+    fetch('/api/invoices/einvoice?no='+encodeURIComponent(v.number),{headers:H()}).then(function(r){return r.json();}).then(function(j){
+      var txt=JSON.stringify(j,null,2);
+      var blob=new Blob([txt],{type:'application/json'});
+      var url=URL.createObjectURL(blob);
+      $('ovlB').innerHTML='<p style="font-size:12.5px;color:var(--muted);line-height:1.5">UAE PINT / Peppol shape — hand this to your accredited e-invoicing provider when FTA e-invoicing is switched on. Not yet submitted.</p>'
+        +'<a class="btn sec" style="display:inline-block;margin-top:10px;text-decoration:none" href="'+url+'" download="'+v.number+'-einvoice.json">⬇ Download JSON</a>'
+        +'<pre>'+esc(txt)+'</pre>';
+    }).catch(function(){ $('ovlB').innerHTML='<div class="empty">Could not load.</div>'; });
+  }
+  $('ovlX').addEventListener('click',function(){ $('ovl').classList.remove('show'); });
+  $('ovl').addEventListener('click',function(e){ if(e.target===$('ovl')) $('ovl').classList.remove('show'); });
+
+  function printInvoice(v){
+    var st=SETTINGS[v.company]||{};
+    var rowsHtml=(v.items||[]).map(function(it,i){
+      return '<tr><td class="l">'+(i+1)+'. '+esc(it.desc)+'</td><td>'+it.qty+'</td><td>'+money(it.unitPrice)+'</td><td>'+money(it.amount)+'</td></tr>';
+    }).join('');
+    var html='<div class="pdoc">'
+      +'<div class="phead"><div><div class="pco">'+esc(st.name||v.company)+'<small>'+esc(st.address||'')+(st.trn?(' · TRN: '+esc(st.trn)):'')+'</small><small>'+esc(st.website||'')+'</small></div></div>'
+      +'<div class="ptitle"><div class="tt">TAX INVOICE</div><div class="tn">'+esc(v.number)+'</div></div></div>'
+      +'<div class="pmeta">'
+      +'<div class="pbox"><div class="h">Bill to</div><b>'+esc(v.customer)+'</b><br>'+esc(v.customerAddress||'')+(v.customerTRN?('<br>TRN: '+esc(v.customerTRN)):'')+'</div>'
+      +'<div class="pbox" style="text-align:right">'
+      +'<div class="h">Invoice date</div>'+esc(v.date)
+      +(v.supplyDate&&v.supplyDate!==v.date?('<br><span class="h" style="display:inline">Supply date</span> '+esc(v.supplyDate)):'')
+      +(v.dueDate?('<br><span class="h" style="display:inline">Due</span> '+esc(v.dueDate)):'')
+      +(v.poNumber?('<br><span class="h" style="display:inline">PO</span> '+esc(v.poNumber)):'')
+      +(v.dg?('<br><span class="h" style="display:inline">Unit</span> '+esc(v.dg)):'')
+      +(v.period?('<br><span class="h" style="display:inline">Period</span> '+esc(v.period)):'')
+      +'</div></div>'
+      +'<table><thead><tr><th class="l">Description</th><th>Qty</th><th>Unit price (AED)</th><th>Amount (AED)</th></tr></thead><tbody>'+rowsHtml+'</tbody></table>'
+      +'<div class="ptot"><table>'
+      +'<tr><td class="l">Subtotal (net)</td><td style="text-align:right">AED '+money(v.net)+'</td></tr>'
+      +(v.discount?('<tr><td class="l">Discount</td><td style="text-align:right">− AED '+money(v.discount)+'</td></tr>'):'')
+      +'<tr><td class="l">VAT '+v.vatRate+'%</td><td style="text-align:right">AED '+money(v.vat)+'</td></tr>'
+      +'<tr class="g"><td class="l">Total payable</td><td style="text-align:right">AED '+money(v.total)+'</td></tr>'
+      +'</table></div>'
+      +(v.notes?('<div class="pfoot">'+esc(v.notes)+'</div>'):'')
+      +'<div class="pfoot">This is a computer-generated Tax Invoice. VAT @ '+v.vatRate+'% as per UAE Federal Decree-Law No. (8) of 2017. '+esc(st.name||'')+'.</div>'
+      +'</div>';
+    $('printArea').innerHTML=html;
+    window.print();
+  }
+
+  function load(){
+    fetch('/api/invoices',{headers:H(),cache:'no-store'}).then(function(r){
+      if(r.status===401){ location.href='/menu'; return null; }
+      return r.json();
+    }).then(function(d){ if(!d)return; VAT=d.vatRate||5; $('t_rate').textContent=VAT; SETTINGS=d.settings||{}; DATA=d.invoices||[]; fillSettings(); checkTRN(); render(); }).catch(function(){ $('invList').innerHTML='<div class="empty">Could not load.</div>'; });
+    // genset list for the datalist
+    fetch('/api/genset/list',{headers:H()}).then(function(r){return r.json();}).then(function(d){
+      var list=(d&&d.gensets)||[]; var dl=$('dglist'); dl.innerHTML='';
+      list.map(function(g){return (g.dg||g);}).filter(Boolean).sort().forEach(function(dg){ var o=document.createElement('option'); o.value=dg; dl.appendChild(o); });
+    }).catch(function(){});
+  }
+
+  $('f_date').value=todayISO();
+  addRow(); load();
+})();
+</script>
+</body>
+</html>
