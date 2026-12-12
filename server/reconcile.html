@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<!-- Deluxe Fleet & Operations Portal — © 2026 Deluxe Heavy Equipment Rental L.L.C & Deluxe Energy Solutions L.L.C. All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Deluxe — Reconciliation & Tally</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e13">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script src="/otp-verify.js?v=1"></script>
+<style>
+  :root{
+    --bg:#0a0e13; --bg2:#0e141c; --card:#141b24; --card2:#171f29;
+    --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.13);
+    --text:#eef3f7; --muted:#93a1b0; --faint:#5f6b78;
+    --amber:#f4a83a; --teal:#33c6c0; --green:#41c98a; --blue:#5aa2e6; --red:#f0655a; --violet:#a98be6; --gold:#e9c56b;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    --mono:ui-monospace,'SF Mono','JetBrains Mono',Menlo,Consolas,monospace;
+    --sh:0 18px 40px -20px rgba(0,0,0,.7); --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:radial-gradient(1200px 600px at 80% -10%,rgba(169,139,230,.08),transparent),var(--bg);color:var(--text);
+    font-family:var(--sans);padding:22px 16px 90px;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1040px;margin:0 auto;}
+  a{color:inherit;text-decoration:none;}
+  .back{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:13px;margin-bottom:14px;}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--violet);margin-bottom:7px;}
+  h1{font-size:26px;font-weight:800;letter-spacing:-.01em;margin-bottom:6px;}
+  .sub{color:var(--muted);font-size:14px;line-height:1.55;max-width:720px;margin-bottom:8px;}
+  .card{background:linear-gradient(165deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--sh);}
+  .sec{font-size:12px;font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:26px 4px 12px;display:flex;align-items:center;gap:10px;}
+  .sec .ln{flex:1;height:1px;background:var(--line);}
+
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px;margin-top:14px;}
+  .tile{padding:16px 17px;position:relative;overflow:hidden;}
+  .tile::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;}
+  .tile.in::before{background:linear-gradient(90deg,var(--green),var(--teal));}
+  .tile.out::before{background:linear-gradient(90deg,var(--amber),var(--gold));}
+  .tile.net::before{background:linear-gradient(90deg,var(--blue),var(--violet));}
+  .tile.vat::before{background:linear-gradient(90deg,var(--teal),var(--blue));}
+  .tile .l{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);}
+  .tile .v{font-size:22px;font-weight:800;font-family:var(--mono);margin-top:6px;}
+  .tile .v .c{font-size:11px;color:var(--muted);margin-right:3px;font-weight:600;}
+  .tile .s{font-size:11px;color:var(--muted);margin-top:3px;}
+  .tile.in .v{color:var(--green);} .tile.out .v{color:var(--amber);} .tile.net .v.pos{color:var(--green);} .tile.net .v.neg{color:var(--red);}
+
+  .recon{padding:18px 20px;margin-top:14px;}
+  .recon .rr{display:flex;align-items:center;gap:11px;padding:11px 0;border-top:1px solid var(--line);font-size:13.5px;}
+  .recon .rr:first-child{border-top:none;}
+  .recon .rr .ck{width:22px;height:22px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;font-size:12px;font-weight:800;background:rgba(65,201,138,.16);color:var(--green);}
+  .recon .rr .tx{flex:1;color:var(--muted);} .recon .rr .tx b{color:var(--text);}
+  .recon .rr .amt{font-family:var(--mono);font-weight:700;}
+
+  .exports{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+  .xbtn{display:inline-flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:13px 17px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--text);transition:border-color .15s,background .15s;}
+  .xbtn:hover{border-color:var(--violet);background:var(--card2);}
+  .xbtn .i{font-size:17px;}
+  .xbtn small{display:block;font-weight:500;color:var(--muted);font-size:11px;margin-top:1px;}
+  .xmsg{font-size:12.5px;color:var(--muted);margin-top:8px;min-height:16px;}
+
+  .filters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px;}
+  .filters button{background:var(--bg2);border:1px solid var(--line2);color:var(--muted);padding:7px 13px;border-radius:999px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;}
+  .filters button.on{background:rgba(169,139,230,.15);border-color:rgba(169,139,230,.5);color:var(--violet);}
+
+  .tblwrap{overflow-x:auto;}
+  table.tbl{width:100%;border-collapse:collapse;min-width:680px;}
+  table.tbl th{text-align:right;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);font-weight:700;padding:10px 12px;border-bottom:1px solid var(--line2);white-space:nowrap;}
+  table.tbl th.l,table.tbl td.l{text-align:left;}
+  table.tbl td{padding:10px 12px;border-bottom:1px solid var(--line);font-size:12.5px;text-align:right;white-space:nowrap;}
+  table.tbl tr:hover td{background:var(--card2);}
+  table.tbl .num{font-family:var(--mono);}
+  table.tbl .in{color:var(--green);} table.tbl .out{color:var(--amber);}
+  .kind{font-size:9.5px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;padding:2px 7px;border-radius:5px;}
+  .kind.invoice{background:rgba(65,201,138,.14);color:var(--green);}
+  .kind.expense{background:rgba(244,168,58,.14);color:var(--amber);}
+  .kind.petty{background:rgba(90,162,230,.14);color:var(--blue);}
+  .kind.loan{background:rgba(169,139,230,.14);color:var(--violet);}
+  .dgc{font-family:var(--mono);color:var(--teal);}
+  .showall{text-align:center;padding:12px;color:var(--violet);font-size:13px;font-weight:700;cursor:pointer;}
+  .empty{color:var(--faint);text-align:center;padding:24px;font-size:13px;}
+
+  .foot{color:var(--faint);font-size:11.5px;text-align:center;margin-top:30px;line-height:1.7;}
+  .foot a{color:var(--teal);} .foot .ws{display:inline-flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-bottom:8px;}
+  .loading{text-align:center;color:var(--faint);padding:38px;font-size:14px;}
+  @media(max-width:560px){ .tiles{grid-template-columns:1fr 1fr;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/exec">← Executive dashboard</a>
+  <div class="eyebrow">Finance · Reconciliation &amp; Tally · Deluxe Group</div>
+  <h1>Reconciliation &amp; Tally Export</h1>
+  <p class="sub">Every dirham in and out — invoices, bills, petty cash and loans — in one day-book that balances, and a one-click export to <b>Tally</b> (XML) or a CSV day-book. AED.</p>
+
+  <div id="content" style="display:none">
+    <div class="tiles">
+      <div class="tile in card"><div class="l">Invoiced income</div><div class="v"><span class="c">AED</span><span id="tIn">—</span></div><div class="s" id="tInSub">net of VAT</div></div>
+      <div class="tile vat card"><div class="l">VAT collected</div><div class="v"><span class="c">AED</span><span id="tVat">—</span></div><div class="s">output 5%</div></div>
+      <div class="tile out card"><div class="l">Total cost</div><div class="v"><span class="c">AED</span><span id="tOut">—</span></div><div class="s" id="tOutSub">all bills</div></div>
+      <div class="tile net card"><div class="l">Net profit</div><div class="v" id="tNetV"><span class="c">AED</span><span id="tNet">—</span></div><div class="s">income (net) − cost</div></div>
+      <div class="tile card"><div class="l">Petty balance</div><div class="v" style="color:var(--blue)"><span class="c">AED</span><span id="tPetty">—</span></div><div class="s">in hand</div></div>
+      <div class="tile card"><div class="l">Loans (net)</div><div class="v" style="color:var(--violet)"><span class="c">AED</span><span id="tLoan">—</span></div><div class="s" id="tLoanSub">owed to us − we owe</div></div>
+    </div>
+
+    <div class="sec">Export to accounting<span class="ln"></span></div>
+    <section class="card" style="padding:16px 18px">
+      <div class="exports">
+        <button class="xbtn" id="xTally"><span class="i">📒</span><span>Download Tally XML<small>Import Data → Vouchers in Tally</small></span></button>
+        <button class="xbtn" id="xCsv"><span class="i">📄</span><span>Download CSV day-book<small>Opens in Excel / Tally CSV import</small></span></button>
+      </div>
+      <div class="xmsg" id="xMsg">Tally XML posts expenses as Payment vouchers, invoices as Sales vouchers (with Output VAT 5%), petty &amp; loans as Receipt/Payment. Ledger names are plain words — map them to your Tally masters or let Tally auto-create them.</div>
+    </section>
+
+    <div class="sec">Reconciliation · it balances<span class="ln"></span></div>
+    <section class="card recon" id="recon"></section>
+
+    <div class="sec">Day-book · every entry<span class="ln"></span></div>
+    <div class="filters" id="filters">
+      <button class="on" data-f="all">All</button>
+      <button data-f="invoice">Income</button>
+      <button data-f="expense">Costs</button>
+      <button data-f="petty">Petty</button>
+      <button data-f="loan">Loans</button>
+    </div>
+    <section class="card" style="overflow:hidden">
+      <div class="tblwrap"><table class="tbl">
+        <thead><tr><th class="l">Date</th><th class="l">Type</th><th class="l">Ref</th><th class="l">Party / account</th><th class="l">Unit</th><th>Out (AED)</th><th>In (AED)</th></tr></thead>
+        <tbody id="dbBody"></tbody>
+      </table></div>
+      <div class="showall" id="showAll" style="display:none"></div>
+    </section>
+  </div>
+
+  <div class="loading" id="loader">Loading the day-book…</div>
+
+  <div class="foot">
+    <div class="ws"><a href="https://www.deluxehe.com" target="_blank" rel="noopener">🌐 www.deluxehe.com</a><a href="https://www.deluxeenergy.ae" target="_blank" rel="noopener">🌐 www.deluxeenergy.ae</a></div>
+    Deluxe Heavy Equipment Rental L.L.C · Deluxe Energy Solutions L.L.C<br>Reconciliation &amp; Tally export
+  </div>
+</div>
+
+<script>
+(function(){
+  var TOKEN=''; try{TOKEN=localStorage.getItem('deluxeFleetToken')||'';}catch(e){}
+  function H(){ var h={}; if(TOKEN) h['Authorization']='Bearer '+TOKEN; return h; }
+  function $(id){return document.getElementById(id);}
+  function money(n){ return (Math.round((Number(n)||0)*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  var DATA=null, filter='all', expanded=false;
+
+  function render(x){
+    DATA=x; $('loader').style.display='none'; $('content').style.display='block';
+    var inc=x.income||{}, exp=x.expense||{}, ln=x.loans||{};
+    $('tIn').textContent=money(inc.net); $('tInSub').textContent='AED '+money(inc.invoiced)+' incl. VAT';
+    $('tVat').textContent=money(inc.vat);
+    $('tOut').textContent=money(exp.total); $('tOutSub').textContent='AED '+money(exp.thisMonth)+' this month';
+    var np=x.profit||0; var nv=$('tNet'); nv.textContent=money(np); $('tNetV').classList.toggle('pos',np>=0); $('tNetV').classList.toggle('neg',np<0);
+    $('tPetty').textContent=money(x.pettyBalance);
+    var net=(ln.owedToUs||0)-(ln.weOwe||0); $('tLoan').textContent=money(Math.abs(net)); $('tLoanSub').textContent=net<0?'net: we owe':'net: owed to us';
+    renderRecon(x); renderTable();
+  }
+
+  function renderRecon(x){
+    var inc=x.income||{}, exp=x.expense||{}, ln=x.loans||{};
+    var box=$('recon'); box.innerHTML='';
+    function row(txt,amt){ return '<div class="rr"><span class="ck">✓</span><span class="tx">'+txt+'</span><span class="amt">'+amt+'</span></div>'; }
+    var h='';
+    h+=row('<b>Money in</b> — invoices + petty top-ups + loans received','AED '+money(x.totalIn));
+    h+=row('<b>Money out</b> — bills + petty spend + loans given','AED '+money(x.totalOut));
+    h+=row('<b>Net movement</b> (in − out)','AED '+money(x.net));
+    h+=row('<b>Trading profit</b> — invoiced income (net of VAT) − total cost', (x.profit<0?'−':'')+'AED '+money(Math.abs(x.profit)));
+    h+=row('VAT held for FTA (output 5%)','AED '+money(inc.vat));
+    h+=row('Petty cash in hand','AED '+money(x.pettyBalance));
+    h+=row('Loans — owed to us AED '+money(ln.owedToUs)+' · we owe AED '+money(ln.weOwe), 'AED '+money((ln.owedToUs||0)-(ln.weOwe||0))+' net');
+    box.innerHTML=h;
+  }
+
+  function renderTable(){
+    var rows=(DATA.rows||[]).filter(function(r){ return filter==='all'||r.kind===filter; });
+    var show=expanded?rows:rows.slice(0,25);
+    var body=$('dbBody'); body.innerHTML='';
+    if(!rows.length){ body.innerHTML='<tr><td colspan="7" class="empty">No entries yet.</td></tr>'; $('showAll').style.display='none'; return; }
+    show.forEach(function(r){
+      var tr=document.createElement('tr');
+      tr.innerHTML='<td class="l num">'+esc(r.date)+'</td>'
+        +'<td class="l"><span class="kind '+r.kind+'">'+r.kind+'</span></td>'
+        +'<td class="l num" style="color:var(--muted)">'+esc(r.ref||'')+'</td>'
+        +'<td class="l">'+esc(r.party||'')+' <span style="color:var(--faint);font-size:11px">· '+esc(r.account||'')+'</span></td>'
+        +'<td class="l dgc">'+esc(r.dg||'')+'</td>'
+        +'<td class="num out">'+(r.outAmt?money(r.outAmt):'')+'</td>'
+        +'<td class="num in">'+(r.inAmt?money(r.inAmt):'')+'</td>';
+      body.appendChild(tr);
+    });
+    var sa=$('showAll');
+    if(rows.length>25){ sa.style.display='block'; sa.textContent=expanded?'Show fewer ↑':('Show all '+rows.length+' entries ↓'); }
+    else sa.style.display='none';
+  }
+  $('showAll').addEventListener('click',function(){ expanded=!expanded; renderTable(); });
+  Array.prototype.forEach.call(document.querySelectorAll('#filters button'),function(b){
+    b.addEventListener('click',function(){
+      filter=b.getAttribute('data-f'); expanded=false;
+      Array.prototype.forEach.call(document.querySelectorAll('#filters button'),function(x){x.classList.toggle('on',x===b);});
+      renderTable();
+    });
+  });
+
+  // ---- exports (fetch + blob so auth header is sent) ----
+  function download(url,fname,label){
+    var m=$('xMsg'); m.textContent='Preparing '+label+'…';
+    fetch(url,{headers:H()}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.blob(); }).then(function(b){
+      var u=URL.createObjectURL(b); var a=document.createElement('a'); a.href=u; a.download=fname; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(u); },4000);
+      m.textContent=label+' downloaded. Import it into Tally (Gateway → Import Data → Vouchers) or open the CSV in Excel.';
+    }).catch(function(){ m.textContent='Could not generate '+label+'. Try again.'; });
+  }
+  $('xTally').addEventListener('click',function(){ download('/api/export/tally','deluxe-tally-vouchers.xml','Tally XML'); });
+  $('xCsv').addEventListener('click',function(){ download('/api/export/csv','deluxe-daybook.csv','CSV day-book'); });
+
+  fetch('/api/reconcile',{headers:H(),cache:'no-store'}).then(function(r){
+    if(r.status===401){ location.href='/menu'; return null; } return r.json();
+  }).then(function(x){ if(x&&!x.error) render(x); else $('loader').textContent='Could not load the day-book.'; })
+  .catch(function(){ $('loader').textContent='Could not reach the portal.'; });
+})();
+</script>
+</body>
+</html>

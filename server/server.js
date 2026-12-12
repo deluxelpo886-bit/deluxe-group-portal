@@ -1991,6 +1991,17 @@ app.get(['/exec', '/exec-dashboard', '/executive', '/finance-dashboard', '/boss'
   res.sendFile(path.join(__dirname, 'exec-dashboard.html'), { cacheControl: false });
 });
 
+// Reconciliation day-book + Tally / CSV export.
+app.get(['/reconcile', '/reconciliation', '/tally'], (req, res) => {
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+      + "img-src 'self' data:; connect-src 'self'; font-src 'self' data:; manifest-src 'self';"
+  );
+  res.set('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'reconcile.html'), { cacheControl: false });
+});
+
 // Tax invoicing (UAE, AED) — e-invoice ready.
 app.get(['/invoicing', '/invoice', '/invoices'], (req, res) => {
   res.setHeader(
@@ -2561,6 +2572,30 @@ app.get('/api/invoices/einvoice', fleetProtect, (req, res) => {
   if (!e) return res.status(404).json({ error: 'Not found' });
   res.set('Cache-Control', 'no-store');
   res.json(e);
+});
+
+// ---------- Reconciliation day-book + Tally / CSV export ----------
+const tally = require('./tally');
+app.get('/api/reconcile', fleetProtect, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try { res.json(finance.ledger()); }
+  catch (e) { res.status(500).json({ error: (e && e.message) || 'ledger failed' }); }
+});
+app.get('/api/export/tally', fleetProtect, (req, res) => {
+  try {
+    const xml = tally.buildXml(finance.ledger(), 'Deluxe Group');
+    res.set('Content-Type', 'application/xml; charset=utf-8');
+    res.set('Content-Disposition', 'attachment; filename="deluxe-tally-vouchers.xml"');
+    res.send(xml);
+  } catch (e) { res.status(500).json({ error: (e && e.message) || 'export failed' }); }
+});
+app.get('/api/export/csv', fleetProtect, (req, res) => {
+  try {
+    const csv = tally.buildCsv(finance.ledger());
+    res.set('Content-Type', 'text/csv; charset=utf-8');
+    res.set('Content-Disposition', 'attachment; filename="deluxe-daybook.csv"');
+    res.send(csv);
+  } catch (e) { res.status(500).json({ error: (e && e.message) || 'export failed' }); }
 });
 // Petty cash
 app.post('/api/petty/add', fleetProtect, (req, res) => {
