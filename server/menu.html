@@ -234,6 +234,22 @@
   .web-link:hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 10px 22px -10px rgba(233,197,107,.7);}
   .web-link:active{transform:translateY(0) scale(.97);}
   @media(max-width:380px){.web-link span{display:none;}}
+  .web-wrap{position:relative;margin-right:9px;}
+  .web-wrap .web-link{margin-right:0;cursor:pointer;font-family:inherit;}
+  .web-wrap .web-link .cv{font-size:9px;opacity:.75;margin-left:1px;transition:transform .2s;}
+  .web-wrap.open .web-link .cv{transform:rotate(180deg);}
+  .web-menu{position:absolute;top:calc(100% + 8px);right:0;min-width:244px;background:linear-gradient(180deg,rgba(23,31,41,.98),rgba(16,22,30,.99));
+    border:1px solid rgba(255,255,255,.14);border-radius:14px;box-shadow:0 26px 60px -24px rgba(0,0,0,.85);padding:7px;z-index:60;
+    opacity:0;transform:translateY(-6px) scale(.98);pointer-events:none;transition:opacity .16s ease,transform .16s ease;}
+  .web-wrap.open .web-menu{opacity:1;transform:none;pointer-events:auto;}
+  .web-menu .wm-h{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint,#5f6b78);font-weight:800;padding:7px 10px 5px;}
+  .web-menu a{display:flex;align-items:center;gap:11px;padding:10px 11px;border-radius:10px;text-decoration:none;color:var(--text,#eef3f7);}
+  .web-menu a:hover{background:rgba(255,255,255,.07);}
+  .web-menu a .wm-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px;flex:0 0 auto;border:1px solid rgba(255,255,255,.08);}
+  .web-menu a .wm-ic.h{background:rgba(244,168,58,.16);} .web-menu a .wm-ic.e{background:rgba(51,198,192,.16);}
+  .web-menu a b{display:block;font-size:13.5px;font-weight:700;letter-spacing:-.01em;}
+  .web-menu a small{display:block;font-size:11.5px;color:var(--muted,#93a1b0);margin-top:1px;}
+  .web-menu a .go{margin-left:auto;color:var(--faint,#5f6b78);font-size:15px;font-weight:800;}
   /* ---- branded splash / loading screen ---- */
   #splash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;
     background:radial-gradient(130% 100% at 50% -12%,rgba(233,197,107,.18),transparent 62%),linear-gradient(180deg,#101a2b,#0a0e13 60%);
@@ -285,10 +301,31 @@
       <img src="/logo-energy.png?v=7" alt="Deluxe Energy Solutions">
     </div>
     <div class="spacer"></div>
-    <a class="web-link" href="/rent" target="_blank" rel="noopener">🌐 <span>Website</span></a>
+    <div class="web-wrap" id="webWrap">
+      <button class="web-link" id="webBtn" type="button" aria-haspopup="true" aria-expanded="false">🌐 <span>Website</span><span class="cv">▼</span></button>
+      <div class="web-menu" id="webMenu" role="menu">
+        <div class="wm-h">Our websites</div>
+        <a href="https://www.deluxehe.com" target="_blank" rel="noopener" role="menuitem"><span class="wm-ic h">🏗️</span><div><b>Deluxe Heavy</b><small>www.deluxehe.com</small></div><span class="go">↗</span></a>
+        <a href="https://www.deluxeenergy.ae" target="_blank" rel="noopener" role="menuitem"><span class="wm-ic e">⚡</span><div><b>Deluxe Energy</b><small>www.deluxeenergy.ae</small></div><span class="go">↗</span></a>
+      </div>
+    </div>
     <div class="status-pill" id="statusPill"><span class="dot" id="statusDot"></span><span id="statusTxt">LIVE</span></div>
   </div>
 </header>
+<script>
+(function(){
+  var wrap=document.getElementById('webWrap'), btn=document.getElementById('webBtn');
+  if(!wrap||!btn) return;
+  function close(){ wrap.classList.remove('open'); btn.setAttribute('aria-expanded','false'); }
+  function toggle(e){ e.preventDefault(); e.stopPropagation();
+    var open=wrap.classList.toggle('open'); btn.setAttribute('aria-expanded',open?'true':'false'); }
+  btn.addEventListener('click',toggle);
+  document.addEventListener('click',function(e){ if(!wrap.contains(e.target)) close(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+  // a real link click closes the menu too
+  wrap.querySelectorAll('a').forEach(function(a){ a.addEventListener('click',close); });
+})();
+</script>
 
 <div class="wrap">
 
@@ -385,8 +422,6 @@
     <a class="card" href="/promote" style="--cbg:rgba(244,168,58,.20)"><div class="chip">📣</div><div class="c-body"><div class="c-title">Rent-Out &amp; Marketing</div><div class="c-desc">Idle generators + a share-ready "Available for Rent" flyer for WhatsApp.</div></div></a>
     <a class="card" href="/enquiries" style="--cbg:rgba(232,161,58,.20)"><div class="chip">📨</div><div class="c-body"><div class="c-title">Rental Enquiries</div><div class="c-desc">Requests from the public site — call back &amp; convert to hire.</div></div></a>
     <a class="card" href="/rent" target="_blank" style="--cbg:rgba(37,211,102,.16)"><div class="chip">🌐</div><div class="c-body"><div class="c-title">Public Rental Site</div><div class="c-desc">Share this link / app with customers to request a genset.</div></div></a>
-    <a class="card" href="https://www.deluxehe.com" target="_blank" rel="noopener" style="--cbg:rgba(244,168,58,.18)"><div class="chip">🌍</div><div class="c-body"><div class="c-title">Deluxe Heavy — Website</div><div class="c-desc">www.deluxehe.com — Equipment Rental L.L.C corporate site.</div></div></a>
-    <a class="card" href="https://www.deluxeenergy.ae" target="_blank" rel="noopener" style="--cbg:rgba(51,198,192,.18)"><div class="chip">🌍</div><div class="c-body"><div class="c-title">Deluxe Energy — Website</div><div class="c-desc">www.deluxeenergy.ae — Energy Solutions L.L.C corporate site.</div></div></a>
     <a class="card" href="/dispatch" style="--cbg:rgba(139,92,246,.14)"><div class="chip">📲</div><div class="c-body"><div class="c-title">Dispatch to Technicians</div><div class="c-desc">Send a job — the technician gets it on their phone (हिं/EN).</div></div></a>
     <a class="card" href="/vehicles" style="--cbg:rgba(240,101,90,.16)"><div class="chip">🚗</div><div class="c-body"><div class="c-title">Vehicle Tracking</div><div class="c-desc">Company cars from Oversee — live on your fleet map.</div></div></a>
     <a class="card" href="/workshop" style="--cbg:rgba(232,161,58,.14)"><div class="chip">🔧</div><div class="c-body"><div class="c-title">Workshop — Repairs</div><div class="c-desc">Generators in the workshop: queue, parts &amp; history.</div></div></a>
