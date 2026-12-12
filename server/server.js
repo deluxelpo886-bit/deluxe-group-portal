@@ -183,6 +183,12 @@ try {
     { dg: 'DG-822', offHire: true, note: 'Off-hired 12/12/2026 - City Const, Al Faya. NOT yet collected (pending collection to yard).' },
   ], 'hire-2026-12-12-dg563-834-822');
   if (h7 && h7.applied) console.log('[seed] 12/12 hire moves (563/834/822): ' + h7.applied + ' unit(s)');
+  // 12/12: DG-553 (100 kVA Weichai) on-hire to Gulf Contracting & Landscaping,
+  // Khalifa City SE45 04 (DN DEL1-000279). Flips its 05/12 yard off-hire back on.
+  const h8 = hire.applySeed([
+    { dg: 'DG-553', offHire: false, note: 'On hire 12/12/2026 - Gulf Contracting & Landscaping, Khalifa City SE45 04 (DN DEL1-000279).' },
+  ], 'hire-2026-12-12-dg553-gulf-contracting');
+  if (h8 && h8.applied) console.log('[seed] 12/12 DG-553 on-hire Gulf Contracting: ' + h8.applied + ' unit(s)');
 } catch (e) { console.warn('[seed] hire correction skipped:', e && e.message); }
 
 // Prune non-fleet units the office does not track. We only record DG- units, so
