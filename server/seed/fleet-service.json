@@ -5792,5 +5792,22 @@
     "interval": 350,
     "fixedDays": 15,
     "notes": "Serviced 11/12/2026 - CLEARS the overdue. Service meter not on a card yet; ~9839h estimated from 9815h (10/12 controller) at 24 h/day - CONFIRM exact service hours + which filters. Running ~24 h/day continuous (Future Pipe Industries) -> tight 15-day cycle, next ~26/12/2026. 220 kVA Iveco."
+  },
+  {
+    "dg": "DG-553",
+    "hours": 3778,
+    "date": "2026-12-12",
+    "technician": "MIYA & UMAR",
+    "oil": true,
+    "oilFilter": true,
+    "fuelFilter": true,
+    "airFilter": false,
+    "interval": 350,
+    "nextService": 4128,
+    "nextServiceDate": "2027-02-08",
+    "dailyHours": 6,
+    "currentHours": 3778,
+    "currentHoursDate": "2026-12-12",
+    "notes": "Serviced 12/12/2026 @3778h by Miya & Umar at dispatch to Gulf Contracting - oil, oil filter, fuel filter done; AIR FILTER NOT done (dash on card - pending). Weichai controller: 3778h, 1836 starts, 23527 kWh. This is the delivery meter for the Gulf Contracting hire. Next 4128h (+350); date ~08/02/2027 is provisional until new-site daily hours are seen. 100 kVA Weichai."
   }
 ]
