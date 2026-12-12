@@ -27,6 +27,7 @@
 const costs = require('./costs');
 const rentals = require('./rentals');
 const cashbook = require('./cashbook');
+let invoices = null; try { invoices = require('./invoices'); } catch (_) { invoices = null; }
 let hire = null; try { hire = require('./hire'); } catch (_) { hire = null; }
 let netsonic = null; try { netsonic = require('./netsonic'); } catch (_) { netsonic = null; }
 
@@ -157,4 +158,74 @@ function exec(runHoursMap) {
   };
 }
 
-module.exports = { exec, scanCosts };
+// A unified day-book: every money movement as one row (income + expense + petty
+// + loans), newest first, with the running totals the reconciliation proves.
+function ledger() {
+  const rows = [];
+  // expenses (money out)
+  let allCosts = [];
+  try { allCosts = costs.getAll() || []; } catch (_) { allCosts = []; }
+  allCosts.forEach((e) => {
+    rows.push({
+      date: String(e.date || '').slice(0, 10), kind: 'expense',
+      ref: e.billNo || e.id || '', party: e.vendor || e.type || 'expense',
+      account: cap(e.type || 'other') + ' expense', dg: (e.dg || '').toUpperCase(),
+      inAmt: 0, outAmt: r2(e.amount), paidFrom: e.paidFrom || 'cash',
+      note: e.note || e.source || '',
+    });
+  });
+  // invoices (money in / receivable)
+  let allInv = [];
+  try { allInv = (invoices && invoices.getAll()) || []; } catch (_) { allInv = []; }
+  allInv.forEach((v) => {
+    if (v.status === 'cancelled') return;
+    rows.push({
+      date: v.date, kind: 'invoice', ref: v.number, party: v.customer,
+      account: v.company === 'Energy' ? 'Repair income' : 'Rental income',
+      dg: v.dg || '', inAmt: r2(v.total), outAmt: 0, vat: r2(v.vat), net: r2(v.net),
+      status: v.status, company: v.company, note: v.period || '',
+    });
+  });
+  // petty cash
+  let petty = [];
+  try { petty = (cashbook.all() || {}).petty || []; } catch (_) { petty = []; }
+  petty.forEach((p) => {
+    rows.push({
+      date: String(p.date || '').slice(0, 10), kind: 'petty', ref: p.id || '',
+      party: p.note || 'Petty cash', account: 'Petty cash', dg: '',
+      inAmt: p.dir === 'in' ? r2(p.amount) : 0, outAmt: p.dir === 'in' ? 0 : r2(p.amount),
+      note: p.note || '',
+    });
+  });
+  // loans
+  let loans = [];
+  try { loans = (cashbook.all() || {}).loans || []; } catch (_) { loans = []; }
+  loans.forEach((l) => {
+    const inn = (l.type === 'taken' || l.type === 'repaid-in') ? r2(l.amount) : 0;
+    const out = (l.type === 'given' || l.type === 'repaid-out') ? r2(l.amount) : 0;
+    rows.push({
+      date: String(l.date || '').slice(0, 10), kind: 'loan', ref: l.id || '',
+      party: l.party || 'Loan', account: 'Loan — ' + (l.type || ''), dg: '',
+      inAmt: inn, outAmt: out, note: l.note || '',
+    });
+  });
+  rows.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+
+  const totalIn = r2(rows.reduce((s, r) => s + (r.inAmt || 0), 0));
+  const totalOut = r2(rows.reduce((s, r) => s + (r.outAmt || 0), 0));
+  const invSum = (invoices && invoices.summary) ? invoices.summary() : { total: 0, vat: 0, net: 0, outstanding: 0 };
+  const c = scanCosts();
+  const petBal = cashbook.pettyBalance();
+  const loanSum = cashbook.loansSummary();
+  return {
+    rows, totalIn, totalOut, net: r2(totalIn - totalOut),
+    income: { invoiced: invSum.total, net: invSum.net, vat: invSum.vat, outstanding: invSum.outstanding },
+    expense: { total: c.total, thisMonth: c.totalMonth, byType: c.byType },
+    pettyBalance: petBal.balance, loans: loanSum,
+    profit: r2(invSum.net - c.total),
+  };
+}
+
+function cap(s) { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); }
+
+module.exports = { exec, scanCosts, ledger };
