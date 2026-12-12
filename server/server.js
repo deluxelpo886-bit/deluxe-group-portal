@@ -1991,6 +1991,17 @@ app.get(['/exec', '/exec-dashboard', '/executive', '/finance-dashboard', '/boss'
   res.sendFile(path.join(__dirname, 'exec-dashboard.html'), { cacheControl: false });
 });
 
+// Tax invoicing (UAE, AED) — e-invoice ready.
+app.get(['/invoicing', '/invoice', '/invoices'], (req, res) => {
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+      + "img-src 'self' data:; connect-src 'self'; font-src 'self' data:; manifest-src 'self';"
+  );
+  res.set('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'invoicing.html'), { cacheControl: false });
+});
+
 // Netsonic integration — cost & ROI + live per-genset cost dashboard.
 app.get(['/netsonic-cost', '/netsonic-costing', '/integration-cost', '/erp-cost'], (req, res) => {
   res.setHeader(
@@ -2522,6 +2533,34 @@ app.get('/api/exec', fleetProtect, (req, res) => {
   } catch (_) { /* best-effort */ }
   try { res.json(finance.exec(runHours)); }
   catch (e) { res.status(500).json({ error: (e && e.message) || 'exec failed' }); }
+});
+
+// ---------- Tax invoicing (UAE, AED) — e-invoice ready ----------
+const invoices = require('./invoices');
+app.get('/api/invoices', fleetProtect, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ invoices: invoices.getAll(), settings: invoices.getSettings(), summary: invoices.summary(), vatRate: invoices.VAT_RATE });
+});
+app.post('/api/invoices/add', fleetProtect, (req, res) => {
+  try { res.json({ ok: true, invoice: invoices.create(req.body || {}) }); }
+  catch (e) { res.status(400).json({ error: (e && e.message) || 'Invalid invoice' }); }
+});
+app.post('/api/invoices/remove', fleetProtect, (req, res) => {
+  res.json({ ok: !!invoices.remove((req.body || {}).id) });
+});
+app.post('/api/invoices/status', fleetProtect, (req, res) => {
+  const b = req.body || {};
+  res.json({ ok: !!invoices.setStatus(b.id, b.status) });
+});
+app.post('/api/invoices/settings', fleetProtect, (req, res) => {
+  res.json({ ok: true, settings: invoices.saveSettings(req.body || {}) });
+});
+// e-invoice JSON (UAE PINT / Peppol shape) for one invoice — ready for FTA ASP.
+app.get('/api/invoices/einvoice', fleetProtect, (req, res) => {
+  const e = invoices.eInvoice(req.query.no || req.query.id || '');
+  if (!e) return res.status(404).json({ error: 'Not found' });
+  res.set('Cache-Control', 'no-store');
+  res.json(e);
 });
 // Petty cash
 app.post('/api/petty/add', fleetProtect, (req, res) => {
