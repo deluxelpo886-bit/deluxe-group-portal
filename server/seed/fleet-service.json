@@ -5809,5 +5809,39 @@
     "currentHours": 3778,
     "currentHoursDate": "2026-12-12",
     "notes": "Serviced 12/12/2026 @3778h by Miya & Umar at dispatch to Gulf Contracting - oil, oil filter, fuel filter done; AIR FILTER NOT done (dash on card - pending). Weichai controller: 3778h, 1836 starts, 23527 kWh. This is the delivery meter for the Gulf Contracting hire. Next 4128h (+350); date ~08/02/2027 is provisional until new-site daily hours are seen. 100 kVA Weichai."
+  },
+  {
+    "dg": "DG-857",
+    "hours": 2375,
+    "date": "2026-12-13",
+    "technician": "SONU & HOSSAIN",
+    "oil": true,
+    "oilFilter": true,
+    "fuelFilter": true,
+    "airFilter": false,
+    "interval": 450,
+    "nextService": 2825,
+    "nextServiceDate": "2027-01-17",
+    "dailyHours": 12.8,
+    "currentHours": 2375,
+    "currentHoursDate": "2026-12-13",
+    "notes": "Serviced 13/12/2026 @2375h by Sonu & Hossain - oil, oil filter, fuel filter done; AIR FILTER NOT done (card X) - pending. Next 2825h (+450). ~486h since 05/11 (1889h) over 38 days = ~12.8 h/day -> due ~17/01/2027. 250 kVA Kirloskar, Gulf Contracting, Dubai Business Bay."
+  },
+  {
+    "dg": "DG-560",
+    "hours": 1376,
+    "date": "2026-12-13",
+    "technician": "ADEEL & JAR",
+    "oil": true,
+    "oilFilter": true,
+    "fuelFilter": true,
+    "airFilter": false,
+    "interval": 350,
+    "nextService": 1726,
+    "nextServiceDate": "2027-01-05",
+    "dailyHours": 15,
+    "currentHours": 1376,
+    "currentHoursDate": "2026-12-13",
+    "notes": "Serviced 13/12/2026 @1376h by Adeel & Jar - oil, oil filter, fuel filter done; AIR FILTER NOT done (card X) - pending. Controller DSE 1376h confirmed. Next 1726h (+350). ~421h since 15/11 (955h) over 28 days = ~15 h/day -> due ~05/01/2027. 125 kVA Kirloskar, X DOM, Yas Island YN7."
   }
 ]
