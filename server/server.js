@@ -189,6 +189,11 @@ try {
     { dg: 'DG-553', offHire: false, note: 'On hire 12/12/2026 - Gulf Contracting & Landscaping, Khalifa City SE45 04 (DN DEL1-000279).' },
   ], 'hire-2026-12-12-dg553-gulf-contracting');
   if (h8 && h8.applied) console.log('[seed] 12/12 DG-553 on-hire Gulf Contracting: ' + h8.applied + ' unit(s)');
+  // 13/12: DG-548 off-hired from Six Sigma (Jubail Island) - returned to yard.
+  const h9 = hire.applySeed([
+    { dg: 'DG-548', offHire: true, note: 'Off-hired 13/12/2026 - ex Six Sigma, Jubail Island; returned to yard.' },
+  ], 'hire-2026-12-13-dg548-offhire');
+  if (h9 && h9.applied) console.log('[seed] 13/12 DG-548 off-hire: ' + h9.applied + ' unit(s)');
 } catch (e) { console.warn('[seed] hire correction skipped:', e && e.message); }
 
 // Prune non-fleet units the office does not track. We only record DG- units, so
