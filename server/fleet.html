@@ -2430,6 +2430,22 @@ refreshAll();
     return b;
   }});
   map.addControl(new LocateCtl());
+
+  // ---- "Fit to results" button — zoom to the units currently shown ----
+  var FitCtl = L.Control.extend({ options:{position:'topright'}, onAdd:function(){
+    var b=L.DomUtil.create('button','');
+    b.type='button'; b.textContent='⤢'; b.title='Fit map to the units currently shown';
+    b.style.cssText='background:#20262c;color:#e8ecef;border:1px solid #2c333a;padding:7px 10px;border-radius:8px;font-size:15px;line-height:1;cursor:pointer;box-shadow:0 1px 6px rgba(0,0,0,0.5);margin-top:6px;';
+    L.DomEvent.disableClickPropagation(b);
+    L.DomEvent.on(b,'click',function(){
+      var pts=[]; for(var k in genMarkers){ var m=genMarkers[k]&&genMarkers[k].circle; if(m&&m.getLatLng){ var ll=m.getLatLng(); if(ll) pts.push([ll.lat,ll.lng]); } }
+      if(pts.length){ try{ map.fitBounds(L.latLngBounds(pts).pad(0.15),{maxZoom:14}); }catch(e){} }
+      else { try{ map.setView([24.42,54.55],9); }catch(e){} }
+    });
+    return b;
+  }});
+  map.addControl(new FitCtl());
+
   map.on('locationfound', function(e){
     if(locBtn) locBtn.textContent='📍';
     if(locMarker) map.removeLayer(locMarker); if(locCircle) map.removeLayer(locCircle);
