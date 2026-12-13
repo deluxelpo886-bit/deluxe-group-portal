@@ -255,6 +255,14 @@
   .leaflet-marker-icon:hover{z-index:700!important;}
   /* on-map legend: lift + accent the header so the key is noticeable */
   .leaflet-bottom.leaflet-left .leaflet-control{box-shadow:0 10px 26px -12px rgba(0,0,0,.7);}
+  /* live count badge on each filter chip */
+  .mapcat .catn{display:inline-block;margin-left:7px;background:rgba(255,255,255,.14);border-radius:10px;padding:0 7px;font-size:11px;font-weight:800;min-width:18px;text-align:center;line-height:17px;vertical-align:1px;}
+  .mapcat.active .catn{background:rgba(26,19,0,.24);}
+  #mapShown{align-self:center;font-size:12px;color:var(--muted);font-weight:700;margin-left:auto;white-space:nowrap;padding-right:4px;}
+  /* dark-themed zoom controls */
+  .leaflet-control-zoom a{background:#1c2126!important;color:#e8ecef!important;border:1px solid #2c333a!important;border-radius:8px!important;width:34px!important;height:34px!important;line-height:32px!important;font-size:19px!important;margin-bottom:5px!important;box-shadow:0 4px 12px -4px rgba(0,0,0,.6);}
+  .leaflet-control-zoom a:hover{background:#262c33!important;color:#fff!important;border-color:var(--amber)!important;}
+  .leaflet-bar{border:none!important;background:transparent!important;}
   /* Tighter header + calmer warning banner on small screens */
   @media(max-width:720px){
     body{padding:60px 16px 80px!important;}
@@ -995,6 +1003,30 @@ function matchSearch(r){
   return ((r.dg||'')+' '+(r.customer||'')+' '+(r.location||'')+' '+(r.brand||'')+' '+(r.kva||'')).toLowerCase().indexOf(q)>=0;
 }
 function availCount(){ return getFiltered().filter(isReadyToRent).length; }
+// Live counts shown on each map filter chip.
+function countFor(cat){
+  var base=getFiltered().filter(function(r){return r.status!=='Off-Fleet';});
+  if(cat==='all') return base.length;
+  if(cat==='onhire') return base.filter(function(r){return !isAvailable(r);}).length;
+  if(cat==='ready') return base.filter(isReadyToRent).length;
+  if(cat==='repair') return base.filter(isInRepair).length;
+  if(cat==='servicedue') return base.filter(function(r){ if(isAvailable(r))return false; var u=serviceUrgency(r.dg); return !!(u&&(u.level==='overdue'||u.level==='soon')); }).length;
+  return 0;
+}
+function updateCatCounts(){
+  document.querySelectorAll('#mapCats .mapcat').forEach(function(b){
+    var cat=b.getAttribute('data-cat'); if(!cat) return;
+    var n; try{ n=countFor(cat); }catch(_){ return; }
+    var badge=b.querySelector('.catn');
+    if(!badge){ badge=document.createElement('span'); badge.className='catn'; b.appendChild(badge); }
+    badge.textContent=n;
+  });
+}
+function updateShown(n){
+  var el=document.getElementById('mapShown');
+  if(!el){ var box=document.getElementById('mapCats'); if(!box) return; el=document.createElement('span'); el.id='mapShown'; box.appendChild(el); }
+  el.textContent=n+' on map';
+}
 function repairCount(){ return getFiltered().filter(function(r){ return r.status!=='Off-Fleet' && isInRepair(r); }).length; }
 // Which Deluxe company owns the unit (from the Heavy/Energy division).
 function coName(r){ return (r && r.company==='Energy') ? 'Deluxe Energy Solutions L.L.C' : 'Deluxe Heavy Equipment Rental L.L.C'; }
@@ -1102,6 +1134,7 @@ function rebuildMap(){
     m.addTo(genLayer);
     genMarkers[r.dg] = { circle: m, drag: m };
   });
+  try{ updateCatCounts(); updateShown(_visible.length); }catch(_){}
 }
 
 /* ---------- STATS ---------- */
