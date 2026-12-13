@@ -1103,6 +1103,7 @@ const GATED_PAGES = new Set([
   '/netsonic-cost', '/netsonic-costing', '/integration-cost', '/erp-cost',
   '/exec', '/exec-dashboard', '/executive', '/finance-dashboard', '/boss',
   '/invoicing', '/invoice', '/invoices', '/reconcile', '/reconciliation', '/tally',
+  '/quotation', '/quote', '/quotations',
   '/costs', '/cost-control', '/expenses', '/finance',
   '/hire-status', '/hirelist', '/onoffhire',
   '/promote', '/rentout', '/marketing',
@@ -2002,6 +2003,17 @@ app.get(['/reconcile', '/reconciliation', '/tally'], (req, res) => {
   res.sendFile(path.join(__dirname, 'reconcile.html'), { cacheControl: false });
 });
 
+// Quotation generator (rental + repair/rewinding, area-wise rates).
+app.get(['/quotation', '/quote', '/quotations'], (req, res) => {
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+      + "img-src 'self' data:; connect-src 'self'; font-src 'self' data:; manifest-src 'self';"
+  );
+  res.set('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'quotation.html'), { cacheControl: false });
+});
+
 // Tax invoicing (UAE, AED) — e-invoice ready.
 app.get(['/invoicing', '/invoice', '/invoices'], (req, res) => {
   res.setHeader(
@@ -2573,6 +2585,23 @@ app.get('/api/invoices/einvoice', fleetProtect, (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json(e);
 });
+
+// ---------- Quotations (rental + repair/rewinding), area-wise rates ----------
+const quotations = require('./quotations');
+app.get('/api/quotations', fleetProtect, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ quotes: quotations.getAll(), card: quotations.getCard(), vatRate: quotations.VAT_RATE });
+});
+app.post('/api/quotations/add', fleetProtect, (req, res) => {
+  try { res.json({ ok: true, quote: quotations.create(req.body || {}) }); }
+  catch (e) { res.status(400).json({ error: (e && e.message) || 'Invalid quotation' }); }
+});
+app.post('/api/quotations/preview', fleetProtect, (req, res) => {
+  try { const b = req.body || {}; res.json({ ok: true, preview: b.kind === 'repair' ? quotations.buildRepair(b) : quotations.buildRental(b) }); }
+  catch (e) { res.status(400).json({ error: (e && e.message) || 'Invalid' }); }
+});
+app.post('/api/quotations/remove', fleetProtect, (req, res) => { res.json({ ok: !!quotations.remove((req.body || {}).id) }); });
+app.post('/api/quotations/card', fleetProtect, (req, res) => { res.json({ ok: true, card: quotations.saveCard(req.body || {}) }); });
 
 // ---------- Reconciliation day-book + Tally / CSV export ----------
 const tally = require('./tally');

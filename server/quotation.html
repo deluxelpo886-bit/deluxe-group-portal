@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<!-- Deluxe Fleet & Operations Portal — © 2026 Deluxe Heavy Equipment Rental L.L.C & Deluxe Energy Solutions L.L.C. All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Deluxe — Quotation</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e13">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script src="/otp-verify.js?v=1"></script>
+<script src="/finance-nav.js?v=2"></script>
+<style>
+  :root{
+    --bg:#0a0e13; --bg2:#0e141c; --card:#141b24; --card2:#171f29;
+    --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.13);
+    --text:#eef3f7; --muted:#93a1b0; --faint:#5f6b78;
+    --amber:#f4a83a; --teal:#33c6c0; --green:#41c98a; --blue:#5aa2e6; --red:#f0655a; --violet:#a98be6; --gold:#e9c56b;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    --mono:ui-monospace,'SF Mono','JetBrains Mono',Menlo,Consolas,monospace;
+    --sh:0 18px 40px -20px rgba(0,0,0,.7); --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:radial-gradient(1200px 600px at 80% -10%,rgba(233,197,107,.08),transparent),var(--bg);color:var(--text);
+    font-family:var(--sans);padding:22px 16px 90px;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1000px;margin:0 auto;}
+  a{color:inherit;text-decoration:none;}
+  .back{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:13px;margin-bottom:14px;}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:7px;}
+  h1{font-size:26px;font-weight:800;letter-spacing:-.01em;margin-bottom:6px;}
+  .sub{color:var(--muted);font-size:14px;line-height:1.55;max-width:700px;margin-bottom:8px;}
+  .card{background:linear-gradient(165deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--sh);}
+  .sec{font-size:12px;font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:24px 4px 12px;display:flex;align-items:center;gap:10px;}
+  .sec .ln{flex:1;height:1px;background:var(--line);}
+
+  label{display:block;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:0 0 6px;font-weight:700;}
+  input,select,textarea{width:100%;background:var(--bg2);border:1px solid var(--line2);color:var(--text);padding:10px 12px;border-radius:10px;font-size:14px;font-family:inherit;outline:none;transition:border-color .15s;}
+  input:focus,select:focus{border-color:var(--gold);}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;} .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+  .fld{margin-bottom:12px;} .form{padding:18px 20px;}
+
+  .tog{display:flex;gap:8px;margin-bottom:16px;}
+  .tog button{flex:1;background:var(--bg2);border:1px solid var(--line2);color:var(--muted);padding:12px;border-radius:11px;font-weight:700;font-size:13.5px;cursor:pointer;font-family:inherit;}
+  .tog button.on.rent{background:rgba(244,168,58,.14);border-color:rgba(244,168,58,.5);color:var(--amber);}
+  .tog button.on.rep{background:rgba(51,198,192,.14);border-color:rgba(51,198,192,.5);color:var(--teal);}
+
+  .accs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;}
+  .acc{display:flex;align-items:center;gap:9px;background:var(--bg2);border:1px solid var(--line2);border-radius:9px;padding:9px 11px;font-size:12.5px;cursor:pointer;}
+  .acc input{width:auto;} .acc .r{margin-left:auto;font-family:var(--mono);color:var(--muted);font-size:12px;}
+  .acc.on{border-color:var(--gold);}
+
+  .li{display:grid;grid-template-columns:1fr 60px 100px 32px;gap:8px;align-items:center;margin-bottom:8px;}
+  .li .del{background:rgba(240,101,90,.12);border:1px solid rgba(240,101,90,.3);color:var(--red);border-radius:8px;height:38px;cursor:pointer;}
+  .addrow{background:var(--card2);border:1px dashed var(--line2);color:var(--muted);border-radius:9px;padding:9px;width:100%;cursor:pointer;font-weight:700;font-size:12.5px;font-family:inherit;}
+
+  .totbox{display:flex;justify-content:flex-end;margin-top:14px;}
+  .totbox .t{min-width:280px;}
+  .totbox .tr{display:flex;justify-content:space-between;padding:6px 0;font-size:13.5px;color:var(--muted);}
+  .totbox .tr .v{font-family:var(--mono);color:var(--text);font-weight:700;}
+  .totbox .tr.grand{border-top:1px solid var(--line2);margin-top:6px;padding-top:11px;font-size:17px;color:var(--text);}
+  .totbox .tr.grand .v{color:var(--green);font-size:19px;}
+
+  .btn{background:var(--gold);color:#241a00;border:none;padding:12px 20px;border-radius:11px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit;}
+  .btn:hover{filter:brightness(1.07);} .btn.sec{background:var(--card2);color:var(--text);border:1px solid var(--line2);}
+  .btn.gh{background:transparent;border:1px solid var(--line2);color:var(--muted);padding:8px 13px;font-size:12.5px;}
+  .msg{font-size:13px;margin-top:10px;min-height:18px;} .msg.err{color:var(--red);} .msg.ok{color:var(--green);}
+
+  details.card2{margin-top:12px;}
+  details summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--gold);list-style:none;padding:6px 0;}
+  details summary::-webkit-details-marker{display:none;} details summary::before{content:"⚙ ";}
+  .cardedit{margin-top:12px;} .cardedit h4{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:14px 0 8px;}
+  .rc{display:grid;grid-template-columns:1fr 120px;gap:8px;align-items:center;margin-bottom:6px;}
+  .rc span{font-size:12.5px;color:var(--muted);}
+
+  .q{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:13px 16px;border-top:1px solid var(--line);}
+  .q:first-child{border-top:none;}
+  .q .no{font-family:var(--mono);font-weight:700;font-size:13px;}
+  .q .no.h{color:var(--amber);} .q .no.e{color:var(--teal);}
+  .q .meta .c{font-weight:700;font-size:13.5px;} .q .meta .d{font-size:11.5px;color:var(--muted);margin-top:2px;}
+  .q .right{text-align:right;} .q .tot{font-family:var(--mono);font-weight:800;font-size:15px;}
+  .q .acts{display:flex;gap:6px;margin-top:4px;justify-content:flex-end;}
+  .empty{color:var(--faint);text-align:center;padding:24px;font-size:13px;}
+  .foot{color:var(--faint);font-size:11.5px;text-align:center;margin-top:30px;line-height:1.7;}
+  .foot a{color:var(--teal);} .foot .ws{display:inline-flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-bottom:8px;}
+  @media(max-width:700px){.grid2,.grid3,.accs{grid-template-columns:1fr;}}
+
+  /* print document */
+  #printArea{display:none;}
+  @media print{ body>.wrap{display:none !important;} #printArea{display:block !important;} }
+  #printArea .pd{max-width:800px;margin:0 auto;color:#111;font-size:12px;font-family:'Helvetica Neue',Arial,sans-serif;padding:20px;}
+  #printArea .ph{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #0a2a43;padding-bottom:12px;}
+  #printArea .co{font-size:16px;font-weight:800;color:#0a2a43;}
+  #printArea .co small{display:block;font-size:10px;color:#666;font-weight:600;margin-top:3px;}
+  #printArea .tt{font-size:24px;font-weight:800;color:#0a2a43;text-align:right;letter-spacing:.03em;}
+  #printArea .tt small{display:block;font-size:11px;color:#555;font-family:monospace;margin-top:5px;font-weight:600;}
+  #printArea .to{display:flex;justify-content:space-between;gap:20px;margin-top:14px;font-size:11.5px;line-height:1.6;}
+  #printArea .to .h{font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:#8a98a6;font-weight:700;}
+  #printArea table{width:100%;border-collapse:collapse;margin-top:16px;font-size:11.5px;}
+  #printArea th{background:#0a2a43;color:#fff;text-align:left;padding:8px 10px;font-size:10px;text-transform:uppercase;}
+  #printArea th.r,#printArea td.r{text-align:right;}
+  #printArea td{padding:8px 10px;border-bottom:1px solid #e3e8ee;}
+  #printArea .sum{display:flex;justify-content:flex-end;margin-top:10px;}
+  #printArea .sum table{width:300px;margin:0;}
+  #printArea .sum td{border:none;padding:5px 10px;}
+  #printArea .sum .g td{border-top:2px solid #0a2a43;font-weight:800;font-size:15px;color:#0a2a43;padding-top:9px;}
+  #printArea .terms{font-size:10.5px;color:#444;line-height:1.7;margin-top:16px;}
+  #printArea .terms b{color:#0a2a43;}
+  #printArea .pf{margin-top:24px;font-size:10px;color:#777;border-top:1px solid #ddd;padding-top:8px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/exec">← Executive dashboard</a>
+  <div class="eyebrow">Sales · Quotation · Deluxe Group</div>
+  <h1>Quotation Generator</h1>
+  <p class="sub">Auto-priced quotations — generator <b>rental</b> (rate by kVA + accessories + <b>area-wise mobilization</b>) and <b>repair &amp; rewinding</b>. Print, save as PDF, and keep a numbered record. All rates editable; AED, VAT 5%.</p>
+
+  <section class="card form">
+    <div class="tog" id="tog">
+      <button type="button" class="rent on" data-k="rental">⚡ Generator Rental</button>
+      <button type="button" class="rep" data-k="repair">🛠️ Repair &amp; Rewinding</button>
+    </div>
+
+    <!-- customer -->
+    <div class="grid2">
+      <div class="fld"><label>Customer name *</label><input id="f_customer" placeholder="Customer L.L.C"></div>
+      <div class="fld"><label>Attn (contact)</label><input id="f_attn" placeholder="Procurement"></div>
+    </div>
+    <div class="fld"><label>Customer address</label><input id="f_addr" placeholder="Abu Dhabi, UAE"></div>
+
+    <!-- RENTAL fields -->
+    <div id="rentalBox">
+      <div class="grid3">
+        <div class="fld"><label>Generator size (kVA)</label><input id="r_kva" type="number" inputmode="decimal" value="20"></div>
+        <div class="fld"><label>Quantity (packages)</label><input id="r_qty" type="number" inputmode="numeric" value="1"></div>
+        <div class="fld"><label>Rental period (months)</label><input id="r_months" type="number" inputmode="numeric" value="1"></div>
+      </div>
+      <div class="grid2">
+        <div class="fld"><label>Auto rental rate (AED/month)</label><input id="r_rate" type="number" inputmode="decimal"></div>
+        <div class="fld"><label>Delivery area → mobilization</label><select id="r_area"></select></div>
+      </div>
+      <div class="fld"><label>Mobilization &amp; demob per package (AED) — auto, editable</label><input id="r_mob" type="number" inputmode="decimal"></div>
+      <label>Accessories (per package / month)</label>
+      <div class="accs" id="accs"></div>
+    </div>
+
+    <!-- REPAIR fields -->
+    <div id="repairBox" style="display:none">
+      <div class="grid3">
+        <div class="fld"><label>Job type</label><select id="p_type"></select></div>
+        <div class="fld"><label>Machine size (kVA)</label><input id="p_kva" type="number" inputmode="decimal" value="250"></div>
+        <div class="fld"><label>Labour (AED) — auto for rewinding</label><input id="p_labour" type="number" inputmode="decimal"></div>
+      </div>
+      <label>Parts / materials</label>
+      <div class="li" style="font-size:10px;color:var(--faint);text-transform:uppercase"><span>Description</span><span>Qty</span><span style="text-align:right">Unit AED</span><span></span></div>
+      <div id="parts"></div>
+      <button type="button" class="addrow" id="addPart">+ Add part</button>
+    </div>
+
+    <div class="fld" style="margin-top:14px"><label>Subject / notes (optional)</label><input id="f_notes" placeholder="e.g. Rental of 5 × 20 kVA — site Abu Dhabi"></div>
+
+    <div class="totbox"><div class="t">
+      <div class="tr"><span id="l1">Package / job (net)</span><span class="v" id="t_net">AED 0</span></div>
+      <div class="tr" id="mobRow"><span>Mobilization &amp; demob</span><span class="v" id="t_mob">AED 0</span></div>
+      <div class="tr"><span>VAT 5%</span><span class="v" id="t_vat">AED 0</span></div>
+      <div class="tr grand"><span>Total</span><span class="v" id="t_total">AED 0</span></div>
+    </div></div>
+
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px">
+      <button class="btn" id="createBtn">Create &amp; save</button>
+      <button class="btn sec" id="printBtn">Preview / Print</button>
+      <span class="msg" id="msg"></span>
+    </div>
+
+    <details class="card2" id="rcEdit">
+      <summary>Edit rate card (rental by kVA · areas · accessories · rewinding)</summary>
+      <div class="cardedit" id="cardedit"></div>
+      <button class="btn sec" id="saveCard" style="margin-top:10px">Save rate card</button>
+      <span class="msg" id="cardMsg"></span>
+    </details>
+  </section>
+
+  <div class="sec">Saved quotations<span class="ln"></span></div>
+  <section class="card" style="overflow:hidden"><div id="list"><div class="empty">Loading…</div></div></section>
+
+  <div class="foot"><div class="ws"><a href="https://www.deluxehe.com" target="_blank" rel="noopener">🌐 www.deluxehe.com</a><a href="https://www.deluxeenergy.ae" target="_blank" rel="noopener">🌐 www.deluxeenergy.ae</a></div>Deluxe Heavy Equipment Rental L.L.C · Deluxe Energy Solutions L.L.C<br>Quotation generator</div>
+</div>
+<div id="printArea"></div>
+
+<script>
+(function(){
+  var TOKEN=''; try{TOKEN=localStorage.getItem('deluxeFleetToken')||'';}catch(e){}
+  function H(){ var h={'Content-Type':'application/json'}; if(TOKEN) h['Authorization']='Bearer '+TOKEN; return h; }
+  function $(id){return document.getElementById(id);}
+  function money(n){ return (Math.round((Number(n)||0)*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  var CARD=null, VAT=5, kind='rental', QUOTES=[];
+
+  function bandRate(bands,kva){ kva=Number(kva)||0; for(var i=0;i<bands.length;i++){ if(kva<=bands[i].upTo) return bands[i].rate; } return bands.length?bands[bands.length-1].rate:0; }
+
+  function fillStatic(){
+    // area dropdown
+    var sel=$('r_area'); sel.innerHTML='';
+    (CARD.areas||[]).forEach(function(a){ var o=document.createElement('option'); o.value=a.name; o.textContent=a.name+'  (AED '+a.mob+')'; sel.appendChild(o); });
+    sel.addEventListener('change',function(){ var a=(CARD.areas||[]).find(function(x){return x.name===sel.value;}); if(a) $('r_mob').value=a.mob; recompute(); });
+    // accessories
+    var box=$('accs'); box.innerHTML='';
+    (CARD.accessories||[]).forEach(function(a){
+      var d=document.createElement('label'); d.className='acc'; d.setAttribute('data-k',a.key);
+      d.innerHTML='<input type="checkbox" value="'+a.key+'"> '+esc(a.label)+'<span class="r">AED '+a.rate+'</span>';
+      d.querySelector('input').addEventListener('change',function(){ d.classList.toggle('on',this.checked); recompute(); });
+      box.appendChild(d);
+    });
+    // repair types
+    var ps=$('p_type'); ps.innerHTML='';
+    (CARD.repairTypes||[]).forEach(function(t){ var o=document.createElement('option'); o.value=t.key; o.textContent=t.label; ps.appendChild(o); });
+    // defaults
+    var a0=(CARD.areas||[])[0]; if(a0){ sel.value=a0.name; $('r_mob').value=a0.mob; }
+    $('r_rate').value=bandRate(CARD.rentalByKva,$('r_kva').value);
+    $('p_labour').value=bandRate(CARD.rewindByKva,$('p_kva').value);
+    buildCardEditor();
+  }
+
+  function selectedAccs(){ return Array.prototype.map.call(document.querySelectorAll('#accs input:checked'),function(i){return i.value;}); }
+
+  function recompute(){
+    if(kind==='rental'){
+      $('l1').textContent='Rental (packages × months)';
+      $('mobRow').style.display='flex';
+      var kva=Number($('r_kva').value)||0, qty=Math.max(1,Number($('r_qty').value)||1), months=Math.max(1,Number($('r_months').value)||1);
+      var rate=Number($('r_rate').value)||0; var pkg=rate;
+      selectedAccs().forEach(function(k){ var a=(CARD.accessories||[]).find(function(x){return x.key===k;}); if(a) pkg+=a.rate; });
+      var rental=pkg*qty*months; var mob=(Number($('r_mob').value)||0)*qty;
+      var net=rental+mob, vat=net*VAT/100;
+      $('t_net').textContent='AED '+money(rental);
+      $('t_mob').textContent='AED '+money(mob);
+      $('t_vat').textContent='AED '+money(vat);
+      $('t_total').textContent='AED '+money(net+vat);
+    } else {
+      $('l1').textContent='Repair / rewinding (net)';
+      $('mobRow').style.display='none';
+      var labour=Number($('p_labour').value)||0, parts=0;
+      partRows().forEach(function(r){ parts+=r.qty*r.unit; });
+      var net=labour+parts, vat=net*VAT/100;
+      $('t_net').textContent='AED '+money(net);
+      $('t_vat').textContent='AED '+money(vat);
+      $('t_total').textContent='AED '+money(net+vat);
+    }
+  }
+
+  // parts rows
+  function addPart(){ var d=document.createElement('div'); d.className='li';
+    d.innerHTML='<input class="pd" placeholder="Bearing / winding wire / AVR…"><input class="pq" type="number" value="1"><input class="pu" type="number" placeholder="0"><button type="button" class="del">✕</button>';
+    $('parts').appendChild(d);
+    d.querySelector('.del').addEventListener('click',function(){ d.remove(); recompute(); });
+    d.querySelectorAll('input').forEach(function(i){ i.addEventListener('input',recompute); });
+  }
+  function partRows(){ return Array.prototype.map.call(document.querySelectorAll('#parts .li'),function(d){ return {desc:d.querySelector('.pd').value,qty:Number(d.querySelector('.pq').value)||0,unit:Number(d.querySelector('.pu').value)||0}; }); }
+  $('addPart').addEventListener('click',addPart);
+
+  // toggles
+  Array.prototype.forEach.call(document.querySelectorAll('#tog button'),function(b){
+    b.addEventListener('click',function(){
+      kind=b.getAttribute('data-k');
+      Array.prototype.forEach.call(document.querySelectorAll('#tog button'),function(x){ x.classList.toggle('on',x===b); });
+      $('rentalBox').style.display=kind==='rental'?'block':'none';
+      $('repairBox').style.display=kind==='repair'?'block':'none';
+      recompute();
+    });
+  });
+  ['r_kva','r_qty','r_months','r_rate','r_mob'].forEach(function(id){ $(id).addEventListener('input',recompute); });
+  $('r_kva').addEventListener('input',function(){ $('r_rate').value=bandRate(CARD.rentalByKva,$('r_kva').value); recompute(); });
+  $('p_kva').addEventListener('input',function(){ if($('p_type').value==='rewind'){ $('p_labour').value=bandRate(CARD.rewindByKva,$('p_kva').value); } recompute(); });
+  $('p_type').addEventListener('change',function(){ $('p_labour').value=($('p_type').value==='rewind')?bandRate(CARD.rewindByKva,$('p_kva').value):''; recompute(); });
+  $('p_labour').addEventListener('input',recompute);
+
+  function payload(){
+    var base={ customer:$('f_customer').value, attn:$('f_attn').value, customerAddress:$('f_addr').value, notes:$('f_notes').value, subject:$('f_notes').value, kind:kind };
+    if(kind==='rental'){ return Object.assign(base,{ kva:Number($('r_kva').value)||0, qty:Number($('r_qty').value)||1, months:Number($('r_months').value)||1, rentalRate:Number($('r_rate').value)||0, area:$('r_area').value, mobOverride:$('r_mob').value, accessories:selectedAccs() }); }
+    return Object.assign(base,{ kva:Number($('p_kva').value)||0, repairType:$('p_type').value, labour:$('p_labour').value, parts:partRows().map(function(r){return {desc:r.desc,qty:r.qty,unitPrice:r.unit};}) });
+  }
+
+  $('createBtn').addEventListener('click',function(){
+    var m=$('msg'); if(!$('f_customer').value.trim()){ m.className='msg err'; m.textContent='Enter the customer name.'; return; }
+    m.className='msg'; m.textContent='Saving…';
+    fetch('/api/quotations/add',{method:'POST',headers:H(),body:JSON.stringify(payload())}).then(function(r){return r.json();}).then(function(d){
+      if(d&&d.ok){ m.className='msg ok'; m.textContent='Quotation '+d.quote.number+' saved.'; load(); printDoc(d.quote); }
+      else { m.className='msg err'; m.textContent=(d&&d.error)||'Could not save'; }
+    }).catch(function(){ m.className='msg err'; m.textContent='Network error'; });
+  });
+  $('printBtn').addEventListener('click',function(){
+    // preview without saving
+    fetch('/api/quotations/preview',{method:'POST',headers:H(),body:JSON.stringify(payload())}).then(function(r){return r.json();}).then(function(d){
+      if(d&&d.ok){ var q=Object.assign({number:'(draft)',date:new Date().toISOString().slice(0,10),validity:30,customer:$('f_customer').value||'(Customer)',customerAddress:$('f_addr').value,attn:$('f_attn').value,company:(kind==='repair'?'Energy':'Heavy'),subject:$('f_notes').value},d.preview); printDoc(q); }
+    });
+  });
+
+  // ---- print document ----
+  var SUP={ Heavy:{name:'DELUXE HEAVY EQUIPMENT RENTAL L.L.C',tag:'Generator Rental · Power Solutions',web:'www.deluxehe.com'},
+            Energy:{name:'DELUXE ENERGY SOLUTIONS L.L.C',tag:'Repair & Rewinding · Workshop',web:'www.deluxeenergy.ae'} };
+  function printDoc(q){
+    var sup=SUP[q.company]||SUP.Heavy;
+    var rows='';
+    if(q.kind==='rental'){
+      (q.packageLines||[]).forEach(function(l,i){ rows+='<tr><td>'+(i+1)+'. '+esc(l.desc)+'</td><td class="r">'+esc(l.qtyLabel||'')+'</td><td class="r">'+money(l.unit)+'</td></tr>'; });
+      rows+='<tr style="background:#eef3f7;font-weight:700;color:#0a2a43"><td>Package rental total</td><td class="r"></td><td class="r">'+money(q.packageMonthly)+' / month</td></tr>';
+    } else {
+      (q.lines||[]).forEach(function(l,i){ rows+='<tr><td>'+(i+1)+'. '+esc(l.desc)+'</td><td class="r">'+esc(l.qtyLabel||'')+'</td><td class="r">'+money(l.unit)+'</td></tr>'; });
+    }
+    var summ='';
+    if(q.kind==='rental'){
+      summ='<tr><td>Rental ('+q.qty+' pkg × '+q.months+' mo)</td><td class="r">AED '+money(q.rentalTotal)+'</td></tr>'
+        +'<tr><td>Mobilization &amp; demob ('+q.qty+' × '+money(q.mobEach)+')</td><td class="r">AED '+money(q.mobTotal)+'</td></tr>';
+    } else {
+      summ='<tr><td>Net amount</td><td class="r">AED '+money(q.net)+'</td></tr>';
+    }
+    summ+='<tr><td>VAT '+q.vatRate+'%</td><td class="r">AED '+money(q.vat)+'</td></tr>'
+      +'<tr class="g"><td>Total payable</td><td class="r">AED '+money(q.total)+'</td></tr>';
+    var html='<div class="pd">'
+      +'<div class="ph"><div class="co">'+esc(sup.name)+'<small>'+esc(sup.tag)+' · Mussafah, Abu Dhabi · 055 335 6428 / 02 554 5718 · '+esc(sup.web)+'</small></div>'
+      +'<div class="tt">QUOTATION<small>No: '+esc(q.number)+'<br>Date: '+esc(q.date)+'<br>Valid: '+(q.validity||30)+' days</small></div></div>'
+      +'<div class="to"><div><div class="h">Quotation to</div><b>'+esc(q.customer)+'</b><br>'+esc(q.customerAddress||'Abu Dhabi, UAE')+(q.attn?('<br>Attn: '+esc(q.attn)):'')+'</div>'
+      +'<div style="text-align:right"><div class="h">Subject</div>'+esc(q.subject||(q.kind==='rental'?(q.kva+' kVA generator rental'):(q.repairLabel||'Workshop job')))+'</div></div>'
+      +'<table><thead><tr><th>Description</th><th class="r">Basis</th><th class="r">Rate (AED)</th></tr></thead><tbody>'+rows+'</tbody></table>'
+      +'<div class="sum"><table>'+summ+'</table></div>'
+      +'<div class="terms"><b>Payment:</b> As agreed on award. &nbsp;<b>Validity:</b> '+(q.validity||30)+' days. &nbsp;<b>Lead time:</b> 3–5 working days from LPO. &nbsp;<b>Prices:</b> AED, VAT 5% shown separately.'
+      +(q.kind==='rental'?' &nbsp;<b>Includes:</b> delivery, installation, commissioning, initial fuel fill &amp; routine maintenance. <b>Excludes:</b> refuelling after initial fill.':'')
+      +'</div>'
+      +'<div class="pf">This is a computer-generated quotation from '+esc(sup.name)+'. VAT @ 5% as per UAE Federal Decree-Law No. (8) of 2017.</div>'
+      +'</div>';
+    $('printArea').innerHTML=html; window.print();
+  }
+
+  // ---- rate card editor ----
+  function buildCardEditor(){
+    var box=$('cardedit'); box.innerHTML='';
+    function section(title,arr,labelFn){ var h=document.createElement('h4'); h.textContent=title; box.appendChild(h);
+      arr.forEach(function(row,idx){ var d=document.createElement('div'); d.className='rc';
+        d.innerHTML='<span>'+esc(labelFn(row))+'</span><input type="number" value="'+(row.rate!=null?row.rate:row.mob)+'" data-arr="'+title+'" data-i="'+idx+'">';
+        box.appendChild(d);
+      });
+    }
+    section('Rental by kVA',CARD.rentalByKva,function(r){return '≤ '+r.upTo+' kVA → AED/month';});
+    section('Mobilization by area',CARD.areas,function(r){return r.name+' → AED/pkg';});
+    section('Accessories',CARD.accessories,function(r){return r.label+' → AED/month';});
+    section('Rewinding by kVA',CARD.rewindByKva,function(r){return '≤ '+r.upTo+' kVA → AED labour';});
+  }
+  $('saveCard').addEventListener('click',function(){
+    document.querySelectorAll('#cardedit input').forEach(function(inp){
+      var arr=inp.getAttribute('data-arr'), i=Number(inp.getAttribute('data-i')), val=Number(inp.value)||0;
+      if(arr==='Rental by kVA') CARD.rentalByKva[i].rate=val;
+      else if(arr==='Mobilization by area') CARD.areas[i].mob=val;
+      else if(arr==='Accessories') CARD.accessories[i].rate=val;
+      else if(arr==='Rewinding by kVA') CARD.rewindByKva[i].rate=val;
+    });
+    var m=$('cardMsg'); m.className='msg'; m.textContent='Saving…';
+    fetch('/api/quotations/card',{method:'POST',headers:H(),body:JSON.stringify(CARD)}).then(function(r){return r.json();}).then(function(d){
+      if(d&&d.ok){ CARD=d.card; m.className='msg ok'; m.textContent='Rate card saved.'; fillStatic(); recompute(); }
+      else { m.className='msg err'; m.textContent='Could not save'; }
+    }).catch(function(){ m.className='msg err'; m.textContent='Network error'; });
+  });
+
+  // ---- list ----
+  function render(){
+    var box=$('list'); box.innerHTML=''; if(!QUOTES.length){ box.innerHTML='<div class="empty">No quotations yet. Create one above.</div>'; return; }
+    QUOTES.forEach(function(q){
+      var d=document.createElement('div'); d.className='q';
+      d.innerHTML='<div class="no '+(q.company==='Energy'?'e':'h')+'">'+esc(q.number)+'</div>'
+        +'<div class="meta"><div class="c">'+esc(q.customer)+'</div><div class="d">'+esc(q.date)+' · '+(q.kind==='rental'?(q.kva+' kVA × '+q.qty+' × '+q.months+'mo'):('Repair · '+esc(q.repairLabel||'')))+' · '+esc(q.company)+'</div></div>'
+        +'<div class="right"><div class="tot">AED '+money(q.total)+'</div><div class="acts"><button class="btn gh" data-a="print">🖨 Print</button><button class="btn gh" data-a="del">Delete</button></div></div>';
+      d.querySelector('[data-a=print]').addEventListener('click',function(){ printDoc(q); });
+      d.querySelector('[data-a=del]').addEventListener('click',function(){ if(confirm('Delete '+q.number+'?')) fetch('/api/quotations/remove',{method:'POST',headers:H(),body:JSON.stringify({id:q.id})}).then(function(){load();}); });
+      box.appendChild(d);
+    });
+  }
+
+  function load(){
+    fetch('/api/quotations',{headers:H(),cache:'no-store'}).then(function(r){ if(r.status===401){ location.href='/menu'; return null; } return r.json(); })
+    .then(function(d){ if(!d)return; CARD=d.card; VAT=d.vatRate||5; QUOTES=d.quotes||[]; if(!window.__init){ fillStatic(); window.__init=true; } recompute(); render(); })
+    .catch(function(){ $('list').innerHTML='<div class="empty">Could not load.</div>'; });
+    fetch('/api/genset/list',{headers:H()}).then(function(r){return r.json();}).catch(function(){});
+  }
+  load();
+})();
+</script>
+</body>
+</html>
