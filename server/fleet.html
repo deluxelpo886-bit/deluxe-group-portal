@@ -290,6 +290,7 @@
       <option value="Heavy">🟠 Deluxe Heavy</option>
       <option value="Energy">🔵 Deluxe Energy</option>
     </select>
+    <select id="areaFilter" title="Filter the fleet by area / zone"><option value="">All areas</option></select>
     <button class="btn" id="addBtn">+ Add generator</button>
     <button class="btn secondary" id="backupBtn" title="Download a full backup of the live data">⬇ Backup</button>
   </div>
@@ -1002,6 +1003,31 @@ function matchSearch(r){
   if(!q) return true;
   return ((r.dg||'')+' '+(r.customer||'')+' '+(r.location||'')+' '+(r.brand||'')+' '+(r.kva||'')).toLowerCase().indexOf(q)>=0;
 }
+// ---- Area / zone grouping ----
+function zoneOf(r){
+  var s=((r.location||'')+' '+(r.customer||'')).toUpperCase();
+  if(/YARD|WORK ?SHOP|WORKSHOP/.test(s)) return 'Yard / Workshop';
+  if(/LIWA|DHAFRA|MZEER|MADINAT ZAYED|RUWAIS|GHAYATHI|AL DHANNAH|SILA/.test(s)) return 'Al Dhafra (Liwa/Ruwais)';
+  if(/AL AIN/.test(s)) return 'Al Ain';
+  if(/DUBAI|SHARJAH|AJMAN|JADAF|JEBEL ALI|FUJAIRAH|RAK/.test(s)) return 'Dubai / North Emirates';
+  if(/KIZAD|KHALIFA CITY|KHALIFA IND|SE45|KHALIFA PORT/.test(s)) return 'Khalifa City / KIZAD';
+  if(/AL REEM|REEM ISLAND/.test(s)) return 'Al Reem';
+  if(/YAS ISLAND|YAS NORTH|YAS /.test(s)) return 'Yas Island';
+  if(/MUSSAFAH|MUSAFFAH|MUSSAFFAH|\bICAD\b|MOTOR ?WAY/.test(s)) return 'Mussafah / ICAD';
+  if(/MUROOR|SA.?ADAH|ZONE 1|ABU DHABI|CORNICHE|HAZZA|ELECTRA|KHALIDIYA|SHAKHBOUT|MBZ|MOHAMMED BIN ZAYED|SHAMKHA|BANIYAS|SHAHAMA/.test(s)) return 'Abu Dhabi City';
+  return 'Other / Unspecified';
+}
+var ZONE_ORDER=['Mussafah / ICAD','Abu Dhabi City','Khalifa City / KIZAD','Al Reem','Yas Island','Al Ain','Al Dhafra (Liwa/Ruwais)','Dubai / North Emirates','Yard / Workshop','Other / Unspecified'];
+function matchZone(r){ var sel=document.getElementById('areaFilter'); var v=sel?sel.value:''; if(!v) return true; return zoneOf(r)===v; }
+function buildAreaOptions(){
+  var sel=document.getElementById('areaFilter'); if(!sel) return;
+  var prev=sel.value;
+  var base=getFiltered().filter(function(r){return r.status!=='Off-Fleet';});
+  var counts={}; base.forEach(function(r){ var z=zoneOf(r); counts[z]=(counts[z]||0)+1; });
+  var opts='<option value="">All areas ('+base.length+')</option>';
+  ZONE_ORDER.forEach(function(z){ if(counts[z]) opts+='<option value="'+z+'">'+z+' ('+counts[z]+')</option>'; });
+  sel.innerHTML=opts; if(prev) sel.value=prev;
+}
 function availCount(){ return getFiltered().filter(isReadyToRent).length; }
 // Live counts shown on each map filter chip.
 function countFor(cat){
@@ -1049,7 +1075,7 @@ function genWaText(r){
 function rebuildMap(){
   genLayer.clearLayers();
   for(const k in genMarkers) delete genMarkers[k];
-  const _visible = getFiltered().filter(r=>r.status!=='Off-Fleet').filter(matchCat).filter(matchSearch).filter(r=> !availOn || isReadyToRent(r)).filter(r=> r.lat!=null && r.lon!=null);
+  const _visible = getFiltered().filter(r=>r.status!=='Off-Fleet').filter(matchCat).filter(matchSearch).filter(matchZone).filter(r=> !availOn || isReadyToRent(r)).filter(r=> r.lat!=null && r.lon!=null);
   // Several gensets often sit on the SAME point (e.g. Al Reem RT8, Gulf
   // Contracting). Stacked markers hide each other, so fan co-located units out
   // in a small ring and let each popup list the other gensets at that site.
@@ -1357,7 +1383,7 @@ function renderTable(){
   let rows = getFiltered().filter(r=>{
     const mq = !q || (r.dg+ (r.customer||'') +r.location).toLowerCase().includes(q);
     const ms = !sf || r.status===sf;
-    return mq&&ms&&matchCat(r); // the map chips (On hire / Ready / In repair / Service due) filter the table too
+    return mq&&ms&&matchCat(r)&&matchZone(r); // map chips + area filter also narrow the table
   });
   rows.sort((a,b)=>{
     let va=a[sortKey], vb=b[sortKey];
@@ -1604,10 +1630,16 @@ function refreshAll(){
   renderKva();
   renderBdSelect();
   renderDgList();
+  buildAreaOptions();
   renderTable();
   rebuildMap();
 }
 document.getElementById('companyFilter').addEventListener('change', refreshAll);
+document.getElementById('areaFilter').addEventListener('change', function(){
+  renderTable(); rebuildMap();
+  var pts=[]; for(var k in genMarkers){ var m=genMarkers[k]&&genMarkers[k].circle; if(m&&m.getLatLng){ var ll=m.getLatLng(); if(ll) pts.push([ll.lat,ll.lng]); } }
+  if(pts.length){ try{ map.fitBounds(L.latLngBounds(pts).pad(0.15),{maxZoom:14}); }catch(e){} }
+});
 document.getElementById('search').addEventListener('input', function(){ renderTable(); try{ rebuildMap(); }catch(_){} });
 document.getElementById('statusFilter').addEventListener('change', renderTable);
 // Map status-filter chips
