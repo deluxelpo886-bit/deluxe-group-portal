@@ -15,6 +15,7 @@
   var ITEMS = [
     { href: '/menu',         label: 'Menu',        icon: '▤', match: ['/menu'] },
     { href: '/exec',         label: 'Executive',   icon: '📊', match: ['/exec', '/exec-dashboard', '/executive', '/finance-dashboard', '/boss'] },
+    { href: '/quotation',    label: 'Quotation',   icon: '📝', match: ['/quotation', '/quote', '/quotations'] },
     { href: '/costs',        label: 'Cost Control',icon: '🧮', match: ['/costs', '/cost-control', '/expenses', '/finance'] },
     { href: '/invoicing',    label: 'Invoicing',   icon: '🧾', match: ['/invoicing', '/invoice', '/invoices'] },
     { href: '/reconcile',    label: 'Reconcile',   icon: '⚖️', match: ['/reconcile', '/reconciliation', '/tally'] },
@@ -24,7 +25,7 @@
 
   var path = (location.pathname || '/').replace(/\/+$/, '') || '/';
   // Invoicing prints a specific invoice via its own layout, so no whole-page button there.
-  var noPrintBtn = ['/invoicing', '/invoice', '/invoices'].indexOf(path) !== -1;
+  var noPrintBtn = ['/invoicing', '/invoice', '/invoices', '/quotation', '/quote', '/quotations'].indexOf(path) !== -1;
 
   var css = ''
     // ---- screen: nav bar ----
