@@ -5843,5 +5843,22 @@
     "currentHours": 1376,
     "currentHoursDate": "2026-12-13",
     "notes": "Serviced 13/12/2026 @1376h by Adeel & Jar - oil, oil filter, fuel filter done; AIR FILTER NOT done (card X) - pending. Controller DSE 1376h confirmed. Next 1726h (+350). ~421h since 15/11 (955h) over 28 days = ~15 h/day -> due ~05/01/2027. 125 kVA Kirloskar, X DOM, Yas Island YN7."
+  },
+  {
+    "dg": "DG-538",
+    "hours": 4072,
+    "date": "2026-12-13",
+    "technician": "ADEEL & JAXA",
+    "oil": true,
+    "oilFilter": true,
+    "fuelFilter": true,
+    "airFilter": false,
+    "interval": 350,
+    "nextService": 4422,
+    "nextServiceDate": "2027-01-14",
+    "dailyHours": 11,
+    "currentHours": 4072,
+    "currentHoursDate": "2026-12-13",
+    "notes": "Serviced 13/12/2026 @4072h by Adeel & Jaxa - oil, oil filter, fuel filter done; AIR FILTER NOT done (card X) - pending. Controller DSE 4072h 59m confirmed. Next 4422h (+350). ~340h since 12/11 (3732h) over 31 days = ~11 h/day -> due ~14/01/2027. 160 kVA Kirloskar, Bright Accord, Al Jubail Island JS."
   }
 ]
