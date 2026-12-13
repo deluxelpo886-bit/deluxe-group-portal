@@ -285,6 +285,12 @@
     .ms-dg{display:block;font-weight:800;font-size:13.5px;color:#e8ecef;}
     .ms-sub{display:block;font-size:11.5px;color:#8b95a1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;}
     .ms-kva{font-family:monospace;font-size:12px;color:#aeb8c2;flex:0 0 auto;}
+    /* keep the on-map control buttons inside the screen (they overflowed right) */
+    #mapEl .leaflet-top.leaflet-right{right:0!important;max-width:68vw;}
+    #mapEl .leaflet-top.leaflet-right .leaflet-control{float:right;clear:both;margin-right:8px!important;max-width:66vw;}
+    #mapEl .leaflet-top .leaflet-control button,#mapEl .leaflet-bottom .leaflet-control button{
+      font-size:11px!important;padding:6px 9px!important;max-width:66vw!important;white-space:normal!important;line-height:1.18!important;word-break:break-word;text-align:left!important;}
+    #mapEl .leaflet-control-zoom a{width:32px!important;height:32px!important;line-height:30px!important;font-size:17px!important;}
   }
   /* Tighter header + calmer warning banner on small screens */
   @media(max-width:720px){
@@ -2426,7 +2432,12 @@ refreshAll();
 
   // ---- Full-screen map (phone-friendly, works on iOS too) ----
   (function(){ var st=document.createElement('style'); st.textContent=
-      '#mapEl.fs-map{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh !important;z-index:5500;border-radius:0;}'
+      '#mapEl.fs-map{position:fixed;inset:0;left:0!important;right:0!important;width:100vw;height:100vh;height:100dvh !important;z-index:5500;border-radius:0;}'
+      // An animated/transformed ancestor can make position:fixed anchor to it
+      // (plus body padding) instead of the viewport, shifting the map & its
+      // right-side controls off-screen. Zero the padding while full screen so the
+      // fixed map pins to 0,0.
+      +'body.map-is-fs{padding:0!important;}'
       // In full screen, float the status-filter chips over the top of the map so you can still filter.
       +'body.map-is-fs #mapCats{position:fixed;top:54px;left:8px;right:8px;z-index:5650;margin:0;padding:8px;background:rgba(16,19,23,0.9);border:1px solid #2c333a;border-radius:12px;overflow-x:auto;flex-wrap:nowrap;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 4px 16px rgba(0,0,0,.5);}'
       +'body.map-is-fs #mapCats .mapcat{white-space:nowrap;}'
@@ -2485,8 +2496,18 @@ refreshAll();
   fsExitBtn.type='button'; fsExitBtn.textContent='✕ Exit full screen';
   fsExitBtn.style.cssText='position:fixed;top:12px;right:12px;z-index:5600;background:#20262c;color:#e8ecef;border:1px solid #2c333a;padding:9px 14px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;display:none;box-shadow:0 2px 10px rgba(0,0,0,0.5);';
   document.body.appendChild(fsExitBtn);
+  // Remember where the map div lives so we can put it back after full screen.
+  var _mapHome = { parent: mapElRef ? mapElRef.parentNode : null, next: mapElRef ? mapElRef.nextSibling : null };
   function setFullscreen(on){
     if(!mapElRef) return;
+    // A transformed/animated ancestor makes position:fixed anchor to IT instead
+    // of the viewport, which shifted the full-screen map (and its right-side
+    // controls) off the screen edge. Reparent the map to <body> in full screen
+    // so it pins to the real viewport, then restore it on exit.
+    try{
+      if(on){ if(mapElRef.parentNode!==document.body) document.body.appendChild(mapElRef); }
+      else if(_mapHome.parent){ if(_mapHome.next && _mapHome.next.parentNode===_mapHome.parent) _mapHome.parent.insertBefore(mapElRef,_mapHome.next); else _mapHome.parent.appendChild(mapElRef); }
+    }catch(_){}
     mapElRef.classList.toggle('fs-map', on);
     document.body.classList.toggle('map-is-fs', on);
     fsExitBtn.style.display = on ? 'block' : 'none';
