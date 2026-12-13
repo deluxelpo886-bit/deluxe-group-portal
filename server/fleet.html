@@ -245,6 +245,16 @@
   #mapCats{overflow-x:auto; flex-wrap:nowrap!important; scrollbar-width:none; padding-bottom:2px;}
   #mapCats::-webkit-scrollbar{display:none;}
   .mapcat{flex:0 0 auto;}
+  /* --- v4 map polish: chips, clusters, legend --- */
+  .mapcat{padding:8px 15px;font-size:13px;transition:transform .1s ease,border-color .15s,background .15s,box-shadow .15s;}
+  .mapcat:hover{transform:translateY(-1px);}
+  .mapcat.active{box-shadow:0 8px 18px -8px rgba(244,168,58,.75);}
+  #mapCats{gap:8px!important;}
+  .dx-cluster-wrap:hover{transform:scale(1.09);z-index:650;}
+  .leaflet-marker-icon{transition:transform .12s ease;}
+  .leaflet-marker-icon:hover{z-index:700!important;}
+  /* on-map legend: lift + accent the header so the key is noticeable */
+  .leaflet-bottom.leaflet-left .leaflet-control{box-shadow:0 10px 26px -12px rgba(0,0,0,.7);}
   /* Tighter header + calmer warning banner on small screens */
   @media(max-width:720px){
     body{padding:60px 16px 80px!important;}
@@ -978,6 +988,12 @@ function matchCat(r){
   if(mapCat==='servicedue'){ if(isAvailable(r)) return false; var u=serviceUrgency(r.dg); return !!(u && (u.level==='overdue'||u.level==='soon')); }
   return true;
 }
+// Free-text search applied to the MAP markers too (DG / customer / location / brand).
+function matchSearch(r){
+  var el=document.getElementById('search'); var q=(el&&el.value||'').toLowerCase().trim();
+  if(!q) return true;
+  return ((r.dg||'')+' '+(r.customer||'')+' '+(r.location||'')+' '+(r.brand||'')+' '+(r.kva||'')).toLowerCase().indexOf(q)>=0;
+}
 function availCount(){ return getFiltered().filter(isReadyToRent).length; }
 function repairCount(){ return getFiltered().filter(function(r){ return r.status!=='Off-Fleet' && isInRepair(r); }).length; }
 // Which Deluxe company owns the unit (from the Heavy/Energy division).
@@ -1001,7 +1017,7 @@ function genWaText(r){
 function rebuildMap(){
   genLayer.clearLayers();
   for(const k in genMarkers) delete genMarkers[k];
-  const _visible = getFiltered().filter(r=>r.status!=='Off-Fleet').filter(matchCat).filter(r=> !availOn || isReadyToRent(r)).filter(r=> r.lat!=null && r.lon!=null);
+  const _visible = getFiltered().filter(r=>r.status!=='Off-Fleet').filter(matchCat).filter(matchSearch).filter(r=> !availOn || isReadyToRent(r)).filter(r=> r.lat!=null && r.lon!=null);
   // Several gensets often sit on the SAME point (e.g. Al Reem RT8, Gulf
   // Contracting). Stacked markers hide each other, so fan co-located units out
   // in a small ring and let each popup list the other gensets at that site.
@@ -1559,7 +1575,7 @@ function refreshAll(){
   rebuildMap();
 }
 document.getElementById('companyFilter').addEventListener('change', refreshAll);
-document.getElementById('search').addEventListener('input', renderTable);
+document.getElementById('search').addEventListener('input', function(){ renderTable(); try{ rebuildMap(); }catch(_){} });
 document.getElementById('statusFilter').addEventListener('change', renderTable);
 // Map status-filter chips
 (function(){ var box=document.getElementById('mapCats'); if(!box) return;
@@ -1939,7 +1955,11 @@ refreshAll();
         +'</div></div>';
       L.DomEvent.disableClickPropagation(w);
       L.DomEvent.disableScrollPropagation(w);
-      var hd=w.querySelector('#lgHd'), bd=w.querySelector('#lgBd'), tg=w.querySelector('#lgTg'), open=false;
+      var hd=w.querySelector('#lgHd'), bd=w.querySelector('#lgBd'), tg=w.querySelector('#lgTg');
+      // Open by default on desktop so the status key is visible; collapsed on
+      // phones where it would cover the map.
+      var open=(window.innerWidth>820);
+      bd.style.display=open?'block':'none'; tg.textContent=open?'▾':'▸';
       L.DomEvent.on(hd,'click',function(){ open=!open; bd.style.display=open?'block':'none'; tg.textContent=open?'▾':'▸'; });
       return w;
     }
