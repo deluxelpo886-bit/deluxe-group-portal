@@ -566,10 +566,30 @@
     if(window.Notification && Notification.permission==='granted') return '';
     return '<div class="banner-info" onclick="enablePush()"><div class="ic">🔔</div><div><b>Turn on job alerts</b><span>नए काम की घंटी चालू करो — दबाओ<span class="u">نئے کام کی گھنٹی چالو کریں</span></span></div></div>'; }
 
+  // Greeting card: time-of-day greeting (UAE time) with the technician's first name and today's open jobs.
+  function greetCard(openCount){
+    var now=new Date();
+    var h=parseInt(new Intl.DateTimeFormat('en-GB',{hour:'numeric',hour12:false,timeZone:'Asia/Dubai'}).format(now),10);
+    var g,line,icon;
+    if(h<12){ g='Good morning'; line='Have a good day'; icon='🌅'; }
+    else if(h<17){ g='Good afternoon'; line='Have a good afternoon'; icon='☀️'; }
+    else if(h<21){ g='Good evening'; line='Have a good evening'; icon='🌇'; }
+    else { g='Good night'; line='Rest well and drive safe'; icon='🌙'; }
+    var first=String((TECH&&TECH.name)||'').trim().split(/\s+/)[0]||'';
+    var when=new Intl.DateTimeFormat('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',timeZone:'Asia/Dubai'}).format(now);
+    var jobsLine=openCount?('You have '+openCount+' open job'+(openCount>1?'s':'')+' today.'):'No open jobs right now.';
+    return '<div style="position:relative;overflow:hidden;border-radius:18px;padding:16px 18px;margin:0 0 12px;'
+      +'background:linear-gradient(135deg,#1b2f47 0%,#0f3b3a 100%);color:#fff;box-shadow:0 10px 24px -14px rgba(0,0,0,.6);">'
+      +'<div style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.75;">'+esc(when)+'</div>'
+      +'<div style="font-size:24px;font-weight:800;margin-top:4px;line-height:1.2;">'+icon+' '+g+(first?(', '+esc(first)):'')+'</div>'
+      +'<div style="font-size:15px;margin-top:6px;opacity:.92;">'+line+'. '+jobsLine+'</div>'
+      +'</div>';
+  }
+
   function renderList(){ openId=null;
     var active=JOBS.filter(function(j){return j.status!=='done';});
     var done=JOBS.filter(function(j){return j.status==='done';});
-    var html=pushBanner()+
+    var html=pushBanner()+greetCard(active.length)+
       '<div class="two" style="margin-bottom:10px;">'+
       '<button class="act" style="background:#1f6b3b;" onclick="openService(\'\')"><span class="ic">🔧</span>Log service<span class="hi">सर्विस दर्ज करो</span><span class="u">سروس درج کریں</span></button>'+
       '<button class="act" style="background:#b3261e;" onclick="openBreakdown(\'\')"><span class="ic">🚨</span>Report breakdown<span class="hi">ब्रेकडाउन बताओ</span><span class="u">بریک ڈاؤن بتائیں</span></button>'+

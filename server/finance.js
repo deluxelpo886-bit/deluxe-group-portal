@@ -27,6 +27,7 @@
 const costs = require('./costs');
 const rentals = require('./rentals');
 const cashbook = require('./cashbook');
+const income = require('./income');
 let invoices = null; try { invoices = require('./invoices'); } catch (_) { invoices = null; }
 let hire = null; try { hire = require('./hire'); } catch (_) { hire = null; }
 let netsonic = null; try { netsonic = require('./netsonic'); } catch (_) { netsonic = null; }
@@ -82,6 +83,9 @@ function exec(runHoursMap) {
   runHoursMap = runHoursMap || {};
   const hm = hireMap();
   const c = scanCosts();
+  // Hire income billed per unit (Tally invoices) — used for income-to-date and net-to-date.
+  const incomeByDg = income.totalsByDg();
+  const incomeAll = r2(Object.values(incomeByDg).reduce((s, v) => s + v, 0));
   let rent = { totalMonthly: 0, earningCount: 0, idleCount: 0, idlePotential: 0, rentalCount: 0, byCustomer: [] };
   try { rent = rentals.stats(hm) || rent; } catch (_) { /* ignore */ }
   const petty = cashbook.pettyBalance();
@@ -99,8 +103,11 @@ function exec(runHoursMap) {
   const dgs = new Set();
   Object.keys(c.byDg).forEach((d) => dgs.add(d));
   Object.keys(rmap).forEach((d) => dgs.add(d));
+  Object.keys(incomeByDg).forEach((d) => dgs.add(d));
   const gensets = Array.from(dgs).filter(Boolean).map((dg) => {
     const costToDate = r2(c.byDg[dg] || 0);
+    const incomeToDate = r2(incomeByDg[dg] || 0);
+    const netToDate = r2(incomeToDate - costToDate);
     const costMonth = r2(c.byDgMonth[dg] || 0);
     const r = rmap[dg] || {};
     const rateMonthly = r2(r.rate || 0);
@@ -111,6 +118,7 @@ function exec(runHoursMap) {
     return {
       dg, customer: r.customer || '', offHire,
       rateMonthly, costToDate, costMonth,
+      incomeToDate, netToDate,
       profitMonth, margin,
       costPerHour: hours > 0 ? r2(costToDate / hours) : null,
       hours: hours || null,
@@ -148,6 +156,7 @@ function exec(runHoursMap) {
     headline: {
       revenueMonthly, costThisMonth, profitMonthly, marginMonthly,
       costToDate: c.total, costToDateCount: c.count,
+      incomeToDate: incomeAll, netToDate: r2(incomeAll - c.total),
       onHireEarning: rent.earningCount, idle: rent.idleCount, idlePotential: r2(rent.idlePotential),
       pettyBalance: petty.balance, loansNet: r2(loans.owedToUs - loans.weOwe),
     },
