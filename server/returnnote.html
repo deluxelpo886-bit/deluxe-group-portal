@@ -176,7 +176,8 @@
       </div>
       <div class="field">
         <label>Accessories returned</label>
-        <input type="text" id="accessories" placeholder="e.g. 2 batteries, cables, fuel cap" autocomplete="off">
+        <div id="accBox" style="display:grid;gap:6px;margin-bottom:8px;"></div>
+        <input type="text" id="accessories" placeholder="Other / extra (optional), e.g. fuel cap" autocomplete="off">
       </div>
     </div>
     <div class="field">
@@ -268,13 +269,33 @@
   }
 
   /* ---- create note ---- */
+  // Accessories checklist: DB board, cables, changeover switch etc. Each row = tick + quantity.
+  var ACC_DEFAULT=['Distribution board (DB)','Main power cable','Changeover switch / ATS','Earth cable & rod','Batteries (set)','Fuel hose','Control key & manual'];
+  function buildAcc(){
+    var h=ACC_DEFAULT.map(function(t,i){
+      return '<label style="display:flex;align-items:center;gap:8px;font-size:14px;"><input type="checkbox" class="accTick" data-i="'+i+'"> <span style="flex:1;">'+esc(t)+'</span>'
+        +'<input type="number" min="1" value="1" class="accQty" data-i="'+i+'" style="width:70px;"></label>';
+    }).join('');
+    $('accBox').innerHTML=h;
+  }
+  function readAcc(){
+    var out=[];
+    document.querySelectorAll('.accTick').forEach(function(c){
+      if(!c.checked) return;
+      var q=document.querySelector('.accQty[data-i="'+c.dataset.i+'"]');
+      out.push({item:ACC_DEFAULT[+c.dataset.i], qty:q?q.value:1});
+    });
+    return out;
+  }
+  buildAcc();
+
   function currentBody(){
     return {
       dg:$('dg').value, kva:$('kva').value, brand:$('brand').value,
       customer:$('customer').value, site:$('site').value, contact:$('contact').value,
       date:$('date').value, driver:$('driver').value, vehicle:$('vehicle').value,
       meterReading:$('meterReading').value, working:$('working').value, fuelLevel:$('fuelLevel').value,
-      damage:$('damage').value, accessories:$('accessories').value,
+      damage:$('damage').value, accessories:$('accessories').value, accessoryList:readAcc(),
       notes:$('notes').value, setOffHire:$('setOffHire').checked
     };
   }
@@ -313,7 +334,7 @@
         +cell('Working condition', workText(n.working))
         +cell('Fuel level', esc(n.fuelLevel))
         +cell('Physical damage', esc(n.damage))
-        +cell('Accessories returned', esc(n.accessories))
+        +cell('Accessories returned', esc([(n.accessoryList||[]).map(function(a){return a.item+' × '+a.qty;}).join(', '), n.accessories].filter(Boolean).join(' · ')))
         +cell('Collected by (driver)', esc(n.driver))
         +cell('Vehicle', esc(n.vehicle))
       +'</table>'
@@ -352,6 +373,7 @@
   $('newBtn').addEventListener('click',function(){
     show($('noteArea'),false); show($('formPanel'),true);
     ['dg','kva','brand','customer','site','contact','driver','vehicle','meterReading','damage','accessories','notes'].forEach(function(id){ $(id).value=''; });
+    buildAcc();
     $('working').value=''; $('fuelLevel').value=''; $('setOffHire').checked=true; $('date').value=new Date().toISOString().slice(0,10);
     window.scrollTo(0,0);
   });

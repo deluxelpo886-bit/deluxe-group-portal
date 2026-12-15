@@ -216,9 +216,18 @@
 
     // delivery notes
     html+='<div class="docs"><h2><span>📦 Delivery notes</span><span class="muted" style="font-weight:400;text-transform:none;letter-spacing:0;">'+dns.length+'</span></h2>';
-    html+= dns.length ? table(['No.','Date','Site','Meter','Driver'], dns.map(function(n){
-        return ['<span class="mono">'+esc(n.number)+'</span>', fmtDate(n.date), esc(n.site||'-'), n.meterReading!=null?('<span class="mono">'+n.meterReading+'</span>'):'-', esc(n.driver||'-')];
+    var KIND_LBL={'on-hire':'On-hire','replacement':'Replacement','off-hire':'Off-hire'};
+    html+= dns.length ? table(['No.','Type','Date','Site','Meter','Driver'], dns.map(function(n){
+        return ['<span class="mono">'+esc(n.number)+'</span>', esc(KIND_LBL[n.kind]||'On-hire')+(n.kind==='replacement'&&n.replacesDg?(' for '+esc(n.replacesDg)):''), fmtDate(n.date), esc(n.site||'-'), n.meterReading!=null?('<span class="mono">'+n.meterReading+'</span>'):'-', esc(n.driver||'-')];
       })) : '<div class="empty">No delivery note yet. <a class="link" href="/delivery">Raise one →</a></div>';
+    html+='</div>';
+
+    // Equipment supplied under this hire (from the latest delivery note that lists accessories)
+    var acc=(dns.find(function(n){ return n.accessories&&n.accessories.length; })||{}).accessories||[];
+    html+='<div class="docs"><h2><span>🔌 Equipment supplied with the unit</span><span class="muted" style="font-weight:400;text-transform:none;letter-spacing:0;">'+acc.length+'</span></h2>';
+    html+= acc.length ? table(['Item','Qty','Notes'], acc.map(function(a){
+        return [esc(a.item), '<span class="mono">'+esc(a.qty)+'</span>', esc(a.note||'-')];
+      })) : '<div class="empty">No accessories listed yet. The customer is responsible for all equipment supplied with the unit (DB board, cables, changeover switch and the rest), as recorded on the delivery note.</div>';
     html+='</div>';
 
     // return notes

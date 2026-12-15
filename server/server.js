@@ -3370,7 +3370,8 @@ app.post('/api/delivery/create', fleetProtect, (req, res) => {
     const body = req.body || {};
     const note = delivery.create(body);
     // Keep the rest of the system in step with what left the yard.
-    if (body.setOnHire) {
+    // Only on-hire and replacement notes put a unit on hire; an off-hire note never does.
+    if (body.setOnHire && note.kind !== 'off-hire') {
       try { hire.setStatus({ dg: note.dg, offHire: false, since: note.date, note: 'On hire — ' + note.number }); } catch (_) { /* best-effort */ }
     }
     if (note.meterReading != null) {

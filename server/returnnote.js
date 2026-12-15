@@ -63,7 +63,8 @@ function create(rec) {
     // Condition on return
     working: (rec.working === 'no' || rec.working === false) ? 'no' : (rec.working ? 'yes' : ''),
     damage: str(rec.damage),          // description of any physical damage
-    accessories: str(rec.accessories), // what came back (batteries, cables…)
+    accessories: str(rec.accessories), // what came back (batteries, cables…), free text
+    accessoryList: require('./accessories').clean(rec.accessoryList), // structured: DB board, cables, changeover…
     fuelLevel: str(rec.fuelLevel),     // e.g. Full / Half / Empty
     notes: str(rec.notes),
     createdAt: new Date().toISOString(),
