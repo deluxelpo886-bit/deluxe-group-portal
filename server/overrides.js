@@ -35,7 +35,7 @@ const BACKUP = path.join(DIR, 'overrides.backup.json');
 // Fields the office may set. Anything else in a request body is ignored.
 const FIELDS = [
   'lat', 'lon', 'coordsLocked', 'currentHours', 'currentHoursDate',
-  'nextServiceDate', 'location', 'customer', 'removed', 'note',
+  'nextServiceDate', 'location', 'customer', 'removed', 'note', 'status',
 ];
 
 let store = {};

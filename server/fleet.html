@@ -311,6 +311,7 @@
   }
 </style>
 <link rel="stylesheet" href="/theme.css">
+<script src="/dx-theme.js?v=1"></script>
 <script src="/alarm.js?v=4" defer></script>
   <link rel="stylesheet" href="/portal-polish.css?v=3">
   <script src="/otp-verify.js?v=1"></script>
@@ -332,6 +333,8 @@
     <select id="areaFilter" title="Filter the fleet by area / zone"><option value="">All areas</option></select>
     <button class="btn" id="addBtn">+ Add generator</button>
     <button class="btn secondary" id="backupBtn" title="Download a full backup of the live data">⬇ Backup</button>
+    <button class="btn secondary" id="haBtn" type="button" title="Off-hire, return to yard, or replace a unit on a contract">🔄 Hire actions</button>
+    <button class="btn secondary" type="button" data-theme-toggle title="Switch dark / light">🌙 Dark</button>
   </div>
 
   <div class="stats" id="stats"></div>
@@ -675,6 +678,7 @@ function mergeOverrides(ovMap){
     if(o.coordsLocked){ r.coordsLocked=true; }
     if(o.location){ r.location=o.location; }
     if(o.customer){ r.customer=o.customer; }
+    if(o.status){ r.status=o.status; }
     // A hand-typed meter / forced next-date only wins when it is NEWER than the
     // latest service logged for this unit - otherwise a fresh service entered in
     // the app would stay masked by an old override on the map. Compare the
@@ -2799,5 +2803,86 @@ if('serviceWorker' in navigator){
 })();
 </script>
   <script src="/idle-logout.js?v=1" defer></script>
+
+<div id="haOvl" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:9500;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:var(--panel,#1c2126);color:var(--text,#e8ecef);border:1px solid var(--line,#2c333a);border-radius:14px;max-width:470px;width:100%;padding:20px;max-height:88vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.6);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <b style="font-size:16px;">🔄 Hire actions</b><span id="haX" style="cursor:pointer;font-size:20px;color:var(--muted,#93a1b0);">✕</span>
+    </div>
+    <div style="font-size:12.5px;color:var(--muted,#93a1b0);line-height:1.5;margin-bottom:12px;">Changes update the map straight away: off-hire, return to yard, or swap a unit onto the same contract site.</div>
+    <label class="haL">Action</label>
+    <select id="haAct" class="haI">
+      <option value="offhire-yard">Off-hire — return to yard</option>
+      <option value="offhire-pending">Off-hire — still on site (pending collection)</option>
+      <option value="replace">Replace on hire contract (swap units)</option>
+    </select>
+    <label class="haL">Generator</label>
+    <select id="haDg" class="haI"></select>
+    <div id="haRepWrap" style="display:none;">
+      <label class="haL">Replacement generator (goes on hire here)</label>
+      <select id="haNew" class="haI"></select>
+      <label class="haL">Old unit goes to</label>
+      <select id="haOldTo" class="haI">
+        <option value="yard">Yard (returned)</option>
+        <option value="pending">Left on site — pending collection</option>
+      </select>
+    </div>
+    <label class="haL">Date</label>
+    <input type="date" id="haDate" class="haI">
+    <label class="haL">Note (optional)</label>
+    <input id="haNote" class="haI" placeholder="e.g. customer request, LPO / DN reference">
+    <div id="haMsg" style="font-size:12.5px;min-height:18px;margin:6px 0 10px;color:var(--red,#f0655a);"></div>
+    <button id="haGo" type="button" style="width:100%;background:#e8a13a;color:#1a1300;border:none;padding:12px;border-radius:10px;font-weight:800;font-size:14px;cursor:pointer;">Apply</button>
+  </div>
+</div>
+<style>
+  .haL{display:block;font-size:10.5px;color:var(--muted,#93a1b0);text-transform:uppercase;letter-spacing:.05em;margin:10px 0 5px;font-weight:700;}
+  .haI{width:100%;background:var(--panel2,#20262c);color:var(--text,#e8ecef);border:1px solid var(--line2,#2c333a);border-radius:9px;padding:9px 11px;font-size:13.5px;font-family:inherit;outline:none;}
+</style>
+<script>
+(function(){
+  var TOKEN=''; try{TOKEN=localStorage.getItem('deluxeFleetToken')||'';}catch(e){}
+  function $(id){return document.getElementById(id);}
+  function todayDubai(){ return new Date(Date.now()+4*3600*1000).toISOString().slice(0,10); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function unitLabel(r){ return r.dg+' · '+(r.kva!=null?r.kva+' kVA · ':'')+r.status+' · '+(r.customer&&r.customer!=='-'?r.customer:'—'); }
+  function sorted(list){ return list.slice().sort(function(a,b){ return String(a.dg).localeCompare(String(b.dg),undefined,{numeric:true}); }); }
+  function fillUnits(){
+    var units=sorted(DATA);
+    $('haDg').innerHTML=units.map(function(r){ return '<option value="'+esc(r.dg)+'">'+esc(unitLabel(r))+'</option>'; }).join('');
+    // replacement candidates: units not currently on hire
+    var cands=units.filter(function(r){ return r.status!=='On Hire'; });
+    $('haNew').innerHTML=cands.map(function(r){ return '<option value="'+esc(r.dg)+'">'+esc(unitLabel(r))+'</option>'; }).join('')||'<option value="">No units available</option>';
+  }
+  function syncAction(){
+    var rep=$('haAct').value==='replace';
+    $('haRepWrap').style.display=rep?'block':'none';
+  }
+  function open(){
+    fillUnits(); $('haDate').value=todayDubai(); $('haNote').value=''; $('haMsg').textContent=''; syncAction();
+    $('haOvl').style.display='flex';
+  }
+  function close(){ $('haOvl').style.display='none'; }
+  function apply(){
+    var act=$('haAct').value, dg=$('haDg').value, nw=$('haNew').value, msg=$('haMsg');
+    if(!dg){ msg.textContent='Choose a generator.'; return; }
+    if(act==='replace' && (!nw || nw===dg)){ msg.textContent='Choose a different replacement generator.'; return; }
+    msg.style.color='var(--muted,#93a1b0)'; msg.textContent='Saving…';
+    fetch('/api/fleet/hire-action',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+TOKEN},
+      body:JSON.stringify({action:act,dg:dg,newDg:nw,oldTo:$('haOldTo').value,date:$('haDate').value,note:$('haNote').value})})
+    .then(function(r){ return r.json().then(function(b){ return {ok:r.ok,b:b}; }); })
+    .then(function(x){
+      if(x.ok){ msg.style.color='#41c98a'; msg.textContent='Saved — updating the map…'; setTimeout(function(){ location.reload(); },500); }
+      else { msg.style.color='var(--red,#f0655a)'; msg.textContent=(x.b&&x.b.error)||'Could not save.'; }
+    }).catch(function(){ msg.style.color='var(--red,#f0655a)'; msg.textContent='Network error.'; });
+  }
+  $('haBtn').addEventListener('click',open);
+  $('haX').addEventListener('click',close);
+  $('haOvl').addEventListener('click',function(e){ if(e.target===$('haOvl')) close(); });
+  $('haAct').addEventListener('change',syncAction);
+  $('haGo').addEventListener('click',apply);
+})();
+</script>
+
 </body>
 </html>
