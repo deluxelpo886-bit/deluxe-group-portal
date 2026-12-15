@@ -269,6 +269,19 @@
   @keyframes spBar{0%{transform:translateX(-130%);}100%{transform:translateX(330%);}}
   @media(prefers-reduced-motion:reduce){#splash .sp-emb,#splash .sp-bar span{animation:none!important;}}
   @media(prefers-reduced-motion:reduce){*{transition:none!important;}}
+  /* ============ PHONE LAYOUT (≤480px) ============ keep the header on one line and the hero compact */
+  @media (max-width:480px){
+    .appbar-in{flex-wrap:nowrap;gap:8px;padding:9px 12px;}
+    .web-link{padding:6px 10px;font-size:12px;}
+    .web-wrap .web-link > span:first-of-type{display:none;}
+    .brand-hero{padding:14px 12px 12px;margin-top:10px;}
+    .brand-emblem{width:104px;height:104px;}
+    .brand-name{font-size:30px;letter-spacing:4px;}
+    .brand-sub{font-size:12px;letter-spacing:2px;}
+    .install{flex-wrap:wrap;}
+    .install .it{flex:1 1 calc(100% - 60px);}
+    .install .btn{flex:1 1 calc(50% - 6px);text-align:center;}
+  }
   /* ============ LIGHT THEME ============ the dark chrome (header, hero, tab bar, splash) is re-skinned so the light view matches the cards */
   html[data-theme="light"] .appbar{background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,255,255,.86));border-bottom-color:#dbe2ea;box-shadow:0 6px 18px -16px rgba(22,32,43,.35);}
   html[data-theme="light"] .tabbar{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.97) 45%);border-top-color:#dbe2ea;box-shadow:0 -10px 24px -18px rgba(22,32,43,.25);}
