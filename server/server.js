@@ -505,7 +505,7 @@ app.set('trust proxy', 1);
 // style-src 'unsafe-inline' (low XSS risk, and there are ~100 of them).
 // NOTE: if the inline <script> in public/index.html changes, recompute this
 // hash (npm run csp-hash) or the page's own script will be blocked.
-const INLINE_SCRIPT_HASH = "'sha256-StPdvtwulVGqn8wa/HLW6n+CjlOxxUpXM+f5LOb71EQ='";
+const INLINE_SCRIPT_HASH = "'sha256-NgTb4eEcauDnxV7CPHKAYywuGr/SMZiJmNcWQcFx5vY='";
 app.use(helmet({
   contentSecurityPolicy: {
     useDefaults: true,
