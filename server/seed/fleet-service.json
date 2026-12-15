@@ -1076,23 +1076,6 @@
     "currentHoursDate": "2026-10-22"
   },
   {
-    "dg": "DG-839",
-    "hours": 3018,
-    "date": "2026-11-15",
-    "technician": "ROL & ADIL",
-    "oil": true,
-    "oilFilter": true,
-    "fuelFilter": true,
-    "airFilter": true,
-    "dailyHours": 6.9,
-    "nextService": 3468,
-    "nextServiceDate": "2027-01-19",
-    "interval": 450,
-    "currentHours": 3018,
-    "currentHoursDate": "2026-11-15",
-    "notes": "Serviced 15/11/2026 at 3018h by Rol & Adil - oil + oil/fuel/air filters all changed; NEW FAN BELT, NEW ENGINE BELT, NEW AIR FILTER fitted. Controller 3018h 12m / 1220 starts. Next service 3468h (+450). 250 kVA, on hire Trojan (Madinat Zayed Shopping Centre)."
-  },
-  {
     "dg": "DG-538",
     "hours": 3352,
     "date": "2026-07-23",
