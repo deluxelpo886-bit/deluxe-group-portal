@@ -269,6 +269,25 @@
   @keyframes spBar{0%{transform:translateX(-130%);}100%{transform:translateX(330%);}}
   @media(prefers-reduced-motion:reduce){#splash .sp-emb,#splash .sp-bar span{animation:none!important;}}
   @media(prefers-reduced-motion:reduce){*{transition:none!important;}}
+  /* ============ LIGHT THEME ============ the dark chrome (header, hero, tab bar, splash) is re-skinned so the light view matches the cards */
+  html[data-theme="light"] .appbar{background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,255,255,.86));border-bottom-color:#dbe2ea;box-shadow:0 6px 18px -16px rgba(22,32,43,.35);}
+  html[data-theme="light"] .tabbar{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.97) 45%);border-top-color:#dbe2ea;box-shadow:0 -10px 24px -18px rgba(22,32,43,.25);}
+  html[data-theme="light"] .tabbar a{color:#6b7a88;}
+  html[data-theme="light"] .tabbar a.active{color:#c4770a;}
+  html[data-theme="light"] .tabbar a:active{background:rgba(22,32,43,.05);}
+  html[data-theme="light"] .brand-hero{background:radial-gradient(120% 90% at 50% -10%,rgba(233,197,107,.22),transparent 60%),linear-gradient(180deg,#ffffff,#eef3f8);border-color:#c3cdd8;box-shadow:0 18px 40px -26px rgba(22,32,43,.4);}
+  html[data-theme="light"] .brand-emblem{box-shadow:0 12px 26px -12px rgba(22,32,43,.35),0 0 0 2px rgba(201,150,40,.45);}
+  html[data-theme="light"] .brand-name{background:linear-gradient(180deg,#0f1f36,#2d4a72);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+  html[data-theme="light"] .brand-sub{color:#9a6508;}
+  html[data-theme="light"] .brand-sub b{color:#4f5f70;}
+  html[data-theme="light"] .brand-pill{background:linear-gradient(180deg,#fffaf0,#fdf0cc);border-color:rgba(190,140,40,.55);color:#5a4308;}
+  html[data-theme="light"] .brand-tag{color:#5f6f80;}
+  html[data-theme="light"] .brand-greet{color:#4f5f70;border-top-color:rgba(22,32,43,.12);}
+  html[data-theme="light"] .web-link{color:#7a4f00;background:linear-gradient(180deg,#fff7e0,#fdebc0);border-color:rgba(190,140,40,.55);box-shadow:0 6px 14px -10px rgba(190,140,40,.55);}
+  html[data-theme="light"] #splash{background:radial-gradient(130% 100% at 50% -12%,rgba(233,197,107,.22),transparent 62%),linear-gradient(180deg,#ffffff,#eef3f8 60%);}
+  html[data-theme="light"] #splash .sp-name{background:linear-gradient(180deg,#0f1f36,#2d4a72);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+  html[data-theme="light"] #splash .sp-sub{color:#5f6f80;}
+  html[data-theme="light"] #splash .sp-bar{background:rgba(22,32,43,.1);}
 </style>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/portal-sw.js').catch(function(){});});}</script>
 <script src="/alarm.js?v=4" defer></script>
