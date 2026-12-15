@@ -5929,5 +5929,22 @@
     "currentHours": 3018,
     "currentHoursDate": "2026-11-15",
     "notes": "Serviced 15/11/2026 at 3018h by Rol & Adil - oil + oil/fuel/air filters all changed; NEW FAN BELT, NEW ENGINE BELT, NEW AIR FILTER fitted. Controller 3018h 12m / 1220 starts. Next service 3468h (+450). 250 kVA, on hire Trojan (Madinat Zayed Shopping Centre). | 15/12: now in yard (replaced by DG-802 at MAG Events, Madinat Zayed)."
+  },
+  {
+    "dg": "DG-542",
+    "hours": 3073,
+    "date": "2026-12-15",
+    "technician": "JAYRAJ & IMRAN",
+    "oil": true,
+    "oilFilter": false,
+    "fuelFilter": true,
+    "airFilter": true,
+    "interval": 350,
+    "nextService": 3423,
+    "nextServiceDate": "2027-01-08",
+    "dailyHours": 14.5,
+    "currentHours": 3073,
+    "currentHoursDate": "2026-12-15",
+    "notes": "Serviced 15/12/2026 @3073h by Jayraj & Imran - oil, fuel filter and air filter done; OIL FILTER NOT done (blank on card) - pending. Controller 3073h 53m confirmed. ~14.5 h/day since 25/11 (2783h). Next 3423h (+350) -> ~08/01/2027. 100 kVA, Trojan, Yas Island."
   }
 ]
