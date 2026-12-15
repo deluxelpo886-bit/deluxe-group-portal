@@ -244,6 +244,14 @@
     <div id="costList"></div>
   </div>
 
+  <!-- hire income billed (Tally invoices) -->
+  <div class="panel">
+    <div class="sh"><h2><span class="ic">💰</span>Hire Income Billed</h2></div>
+    <div class="accent"></div>
+    <div id="incomeSummary"></div>
+    <div id="incomeList"></div>
+  </div>
+
   <!-- purchase/parts history -->
   <div class="panel">
     <div class="sh"><h2><span class="ic">📦</span>Purchases &amp; Major Parts</h2><button class="btn ghost sm noprint" data-add="purchases">＋ Add purchase</button></div>
@@ -336,7 +344,21 @@
     $('sLast').style.fontSize='15px';
     $('sDue').textContent=(s.nextService!=null?Number(s.nextService).toLocaleString()+'h':(s.nextServiceDate?fmtD(s.nextServiceDate):'—'));
     $('sDue').style.fontSize='15px';
-    renderIdentity(p); renderPurchase(p); renderServices(d); renderBreakdowns(d); renderRepairs(d); renderCost(d); renderPurchases(p); renderNotes(p);
+    renderIdentity(p); renderPurchase(p); renderServices(d); renderBreakdowns(d); renderRepairs(d); renderCost(d); renderIncome(d); renderPurchases(p); renderNotes(p);
+  }
+
+  function renderIncome(d){
+    var n=d.income||{total:0,count:0,rows:[]};
+    $('incomeSummary').innerHTML=n.count
+      ? '<div style="font-size:13px;color:var(--muted);margin-bottom:10px">Hire invoices raised against this generator, Tally 01/01/2025 – 14/12/2026. Shown for history; the P&amp;L still uses the rental register.</div>'
+        +'<div style="font-size:22px;font-weight:800;font-family:var(--mono,monospace);margin-bottom:12px">AED '+Number(n.total).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+' <span style="font-size:12px;color:var(--muted);font-weight:600">· '+n.count+' invoice'+(n.count!==1?'s':'')+'</span></div>'
+      : '<div class="empty-note">No hire invoices recorded for this unit.</div>';
+    var rows=n.rows||[];
+    if(!rows.length){ $('incomeList').innerHTML=''; return; }
+    $('incomeList').innerHTML='<table class="tbl" style="margin-top:12px"><thead><tr><th>Date</th><th>Invoice</th><th>Description</th><th>Amount</th></tr></thead><tbody>'
+      +rows.map(function(r){
+        return '<tr><td>'+fmtD(r.date)+'</td><td>'+esc(r.invoiceNo||'—')+'</td><td>'+esc(r.description||'—')+'</td><td class="k">AED '+Number(r.amount||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+'</td></tr>';
+      }).join('')+'</tbody></table>';
   }
 
   function renderCost(d){
