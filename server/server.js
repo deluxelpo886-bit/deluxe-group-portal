@@ -134,6 +134,18 @@ try {
   }
 } catch (e) { console.warn('[seed] hire import skipped:', e && e.message); }
 
+// Tally "Machinery wise Income & Expense" (ISSUE lines, 01/01/2025-14/12/2026):
+// each generator's parts/service costs, so every genset history page shows them.
+// Runs once (version marker in costs-seed.json); hire invoices are not imported here.
+try {
+  const ledgerPath = path.join(__dirname, 'seed', 'ledger-issues-2026-12-14.txt');
+  if (fs.existsSync(ledgerPath)) {
+    const recs = costs.parseLedgerText(fs.readFileSync(ledgerPath, 'utf8'), 'tally-2026-12-14');
+    const r = costs.applySeed(recs, 'tally-issues-2026-12-14');
+    if (r && r.applied) console.log('[seed] imported ' + r.applied + ' Tally cost lines');
+  }
+} catch (e) { console.warn('[seed] tally cost import skipped:', e && e.message); }
+
 // Targeted on/off-hire updates (05/12, ops-head): DG-871 & DG-837 on hire to MAG
 // Events (Liwa), DG-850 on hire to Motherson (KIZAD), DG-553 returned to yard.
 // Only touches these DGs; everything else keeps its current status.
