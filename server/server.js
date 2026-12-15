@@ -117,7 +117,7 @@ try {
   const seedPath = path.join(__dirname, 'seed', 'fleet-service.json');
   if (fs.existsSync(seedPath)) {
     const seed = JSON.parse(fs.readFileSync(seedPath, 'utf8'));
-    const r = serviceLog.applySeed(seed, 'fleet-asset-list-2026-12-15-r419');
+    const r = serviceLog.applySeed(seed, 'fleet-asset-list-2026-12-15-r420');
     if (r && r.applied) console.log('[seed] imported ' + r.applied + ' generator service records');
   }
 } catch (e) { console.warn('[seed] service import skipped:', e && e.message); }
@@ -189,6 +189,14 @@ try {
     { dg: 'DG-553', offHire: false, note: 'On hire 12/12/2026 - Gulf Contracting & Landscaping, Khalifa City SE45 04 (DN DEL1-000279).' },
   ], 'hire-2026-12-12-dg553-gulf-contracting');
   if (h8 && h8.applied) console.log('[seed] 12/12 DG-553 on-hire Gulf Contracting: ' + h8.applied + ' unit(s)');
+  // 14/12: DG-554 off-hired (ALNAWARS) - reached yard. DG-555 off-hired, replaced by
+  // DG-822 which goes on hire at Hydro Power, Al Nabbagh 3, Al Ain.
+  const h10 = hire.applySeed([
+    { dg: 'DG-554', offHire: true, note: 'Off-hired 14/12/2026 - ex ALNAWARS; reached yard.' },
+    { dg: 'DG-555', offHire: true, note: 'Off-hired 14/12/2026 - replaced by DG-822; pending collection at Al Ain.' },
+    { dg: 'DG-822', offHire: false, note: 'On hire 14/12/2026 - Hydro Power, Al Nabbagh 3, Al Ain (replaced DG-555).' },
+  ], 'hire-2026-12-14-dg554-555-822');
+  if (h10 && h10.applied) console.log('[seed] 14/12 DG-554 yard / DG-555 off / DG-822 on: ' + h10.applied + ' unit(s)');
   // 13/12: DG-548 off-hired from Six Sigma (Jubail Island) - returned to yard.
   const h9 = hire.applySeed([
     { dg: 'DG-548', offHire: true, note: 'Off-hired 13/12/2026 - ex Six Sigma, Jubail Island; returned to yard.' },
