@@ -35,6 +35,13 @@ function forDg(dg) {
   return { dg: key, total: Math.round(total * 100) / 100, count: rows.length, rows };
 }
 
+// Income to date per generator: { DG: total }. Used by the P&L (income - issue costs).
+function totalsByDg() {
+  const m = {};
+  store.forEach((e) => { m[e.dg] = Math.round(((m[e.dg] || 0) + (Number(e.amount) || 0)) * 100) / 100; });
+  return m;
+}
+
 // Seed one-time import, guarded by a marker keyed by version.
 function applySeed(records, version) {
   if (!Array.isArray(records) || !version) return { skipped: true };
@@ -84,4 +91,4 @@ function parseInvoiceText(text, sourceTag) {
   return out;
 }
 
-module.exports = { forDg, applySeed, parseInvoiceText };
+module.exports = { forDg, totalsByDg, applySeed, parseInvoiceText };

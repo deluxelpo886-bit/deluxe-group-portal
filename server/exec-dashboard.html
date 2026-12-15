@@ -203,7 +203,9 @@
             <th class="l" data-k="dg">Unit <span class="ar">↕</span></th>
             <th class="l" data-k="customer">Customer <span class="ar">↕</span></th>
             <th data-k="rateMonthly">Rate/mo <span class="ar">↕</span></th>
-            <th data-k="costToDate">Cost to date <span class="ar">↕</span></th>
+            <th data-k="incomeToDate">Income to date <span class="ar">↕</span></th>
+            <th data-k="costToDate">Issue cost to date <span class="ar">↕</span></th>
+            <th data-k="netToDate">Net to date <span class="ar">↕</span></th>
             <th data-k="costMonth">Cost/mo <span class="ar">↕</span></th>
             <th data-k="profitMonth">Profit/mo <span class="ar">↕</span></th>
             <th data-k="margin">Margin <span class="ar">↕</span></th>
@@ -277,7 +279,7 @@
     $('fRev').textContent=kfmt(hd.revenueMonthly);
     $('fCost').textContent=kfmt(hd.costThisMonth);
     $('fProf').textContent=kfmt(hd.profitMonthly);
-    $('tCtd').textContent=money(hd.costToDate); $('tCtdSub').textContent=(hd.costToDateCount||0)+' bills logged';
+    $('tCtd').textContent=money(hd.costToDate); $('tCtdSub').textContent=(hd.costToDateCount||0)+' bills logged · income AED '+money(hd.incomeToDate)+' · net AED '+money(hd.netToDate);
     $('tEarn').textContent=hd.onHireEarning||0;
     $('tIdle').textContent=hd.idle||0; $('tIdleSub').textContent='AED '+money(hd.idlePotential)+'/mo if hired';
     $('tPetty').textContent=money(hd.pettyBalance);
@@ -323,7 +325,9 @@
       tr.innerHTML='<td class="dg">'+g.dg+(g.offHire?'<span class="offtag">off</span>':'')+'</td>'
         +'<td class="cust">'+(g.customer||'—')+'</td>'
         +'<td class="num">'+(g.rateMonthly?money(g.rateMonthly):'<span style="color:var(--faint)">—</span>')+'</td>'
+        +'<td class="num">'+(g.incomeToDate?money(g.incomeToDate):'<span style="color:var(--faint)">0</span>')+'</td>'
         +'<td class="num">'+money(g.costToDate)+'</td>'
+        +'<td class="num">'+(g.netToDate<0?'<span style="color:var(--red)">'+money(g.netToDate)+'</span>':money(g.netToDate))+'</td>'
         +'<td class="num">'+(g.costMonth?money(g.costMonth):'<span style="color:var(--faint)">0</span>')+'</td>'
         +'<td class="num">'+(g.profitMonth==null?'<span style="color:var(--faint)">—</span>':(g.profitMonth<0?'<span style="color:var(--red)">'+money(g.profitMonth)+'</span>':money(g.profitMonth)))+'</td>'
         +'<td>'+marginCell(g.margin)+'</td>'
