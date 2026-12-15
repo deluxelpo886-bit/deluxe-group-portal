@@ -4549,13 +4549,14 @@
     "oilFilter": true,
     "fuelFilter": true,
     "airFilter": false,
-    "dailyHours": 5.5,
+    "dailyHours": 1.0,
     "nextService": 11719,
     "nextServiceDate": "2026-12-07",
     "interval": 450,
-    "currentHours": 11269,
-    "currentHoursDate": "2026-10-30",
-    "notes": "Serviced 30/10/2026 @ 11269h by Jayraj & Imran - oil, oil filter, fuel filter done; AIR FILTER NOT done (X - pending). Next 11719h (+450 per card; ~07/12), ~5.5 h/day (12h contract floor). 250 kVA Kirloskar, NOV, Mussafah M42."
+    "currentHours": 11316,
+    "currentHoursDate": "2026-12-15",
+    "notes": "Serviced 30/10/2026 @ 11269h by Jayraj & Imran - oil, oil filter, fuel filter done; AIR FILTER NOT done (X - pending). Next 11719h (+450 per card; ~07/12), ~5.5 h/day (12h contract floor). 250 kVA Kirloskar, NOV, Mussafah M42. | 15/12/2026: controller 11316h read from photo (panel paint says DG 473 - owner confirmed this is DG-480). ~1 h/day since 30/10 (47h over 46 days). Service SKIPPED 25 days by office -> snoozed to 09/01/2027. Air filter still pending.",
+    "snoozeUntil": "2027-01-09"
   },
   {
     "dg": "DG-829",
