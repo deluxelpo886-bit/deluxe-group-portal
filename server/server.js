@@ -117,7 +117,7 @@ try {
   const seedPath = path.join(__dirname, 'seed', 'fleet-service.json');
   if (fs.existsSync(seedPath)) {
     const seed = JSON.parse(fs.readFileSync(seedPath, 'utf8'));
-    const r = serviceLog.applySeed(seed, 'fleet-asset-list-2026-12-14-r423');
+    const r = serviceLog.applySeed(seed, 'fleet-asset-list-2026-12-15-r424');
     if (r && r.applied) console.log('[seed] imported ' + r.applied + ' generator service records');
   }
 } catch (e) { console.warn('[seed] service import skipped:', e && e.message); }
@@ -189,6 +189,12 @@ try {
     { dg: 'DG-553', offHire: false, note: 'On hire 12/12/2026 - Gulf Contracting & Landscaping, Khalifa City SE45 04 (DN DEL1-000279).' },
   ], 'hire-2026-12-12-dg553-gulf-contracting');
   if (h8 && h8.applied) console.log('[seed] 12/12 DG-553 on-hire Gulf Contracting: ' + h8.applied + ' unit(s)');
+  // 15/12: DG-802 on hire at MAG Events (Madinat Zayed, same spot as DG-867); DG-839 back to yard.
+  const h11 = hire.applySeed([
+    { dg: 'DG-802', offHire: false, note: 'On hire 15/12/2026 - MAG Events Abu Dhabi, Madinat Zayed Shopping Centre (replaced DG-839).' },
+    { dg: 'DG-839', offHire: true, note: 'In yard 15/12/2026 - replaced by DG-802; repair pending (cylinder head / compressor / radiator).' },
+  ], 'hire-2026-12-15-dg802-magevents-839yard');
+  if (h11 && h11.applied) console.log('[seed] 15/12 DG-802 on MAG Events / DG-839 yard: ' + h11.applied + ' unit(s)');
   // 14/12: DG-554 off-hired (ALNAWARS) - reached yard. DG-555 off-hired, replaced by
   // DG-822 which goes on hire at Hydro Power, Al Nabbagh 3, Al Ain.
   const h10 = hire.applySeed([
@@ -203,9 +209,6 @@ try {
   ], 'hire-2026-12-13-dg548-offhire');
   if (h9 && h9.applied) console.log('[seed] 13/12 DG-548 off-hire: ' + h9.applied + ' unit(s)');
 } catch (e) { console.warn('[seed] hire correction skipped:', e && e.message); }
-
-// 14/12: DG-839 removed from the fleet (ops head). Drop its service history too.
-try { if (serviceLog.getAll().some(r => r.dg === 'DG-839')) { serviceLog.remove('DG-839'); console.log('[seed] removed DG-839 from service log'); } } catch (e) { /* best-effort */ }
 
 // Prune non-fleet units the office does not track. We only record DG- units, so
 // any stray non-DG asset (e.g. DC-804, G-54) is removed from the service and

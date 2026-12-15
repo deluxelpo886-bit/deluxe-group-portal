@@ -5912,5 +5912,22 @@
     "currentHours": 29739,
     "currentHoursDate": "2026-12-14",
     "notes": "Serviced 14/12/2026 @29739h by Jayraj & Imran (card read as DG-854 - confirm unit number on the panel). Oil, oil filter, fuel filter and air filter ticked. Next 30189h (+450). Usage ~12.4 h/day -> next ~19/01/2027."
+  },
+  {
+    "dg": "DG-839",
+    "hours": 3018,
+    "date": "2026-11-15",
+    "technician": "ROL & ADIL",
+    "oil": true,
+    "oilFilter": true,
+    "fuelFilter": true,
+    "airFilter": true,
+    "dailyHours": 6.9,
+    "nextService": 3468,
+    "nextServiceDate": "2027-01-19",
+    "interval": 450,
+    "currentHours": 3018,
+    "currentHoursDate": "2026-11-15",
+    "notes": "Serviced 15/11/2026 at 3018h by Rol & Adil - oil + oil/fuel/air filters all changed; NEW FAN BELT, NEW ENGINE BELT, NEW AIR FILTER fitted. Controller 3018h 12m / 1220 starts. Next service 3468h (+450). 250 kVA, on hire Trojan (Madinat Zayed Shopping Centre). | 15/12: now in yard (replaced by DG-802 at MAG Events, Madinat Zayed)."
   }
 ]
