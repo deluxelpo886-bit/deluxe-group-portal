@@ -98,6 +98,20 @@
   <div class="panel" id="formPanel">
     <div class="row">
       <div class="field">
+        <label>Note type</label>
+        <select id="kind">
+          <option value="on-hire">On-hire delivery</option>
+          <option value="replacement">Replacement (swap a unit)</option>
+          <option value="off-hire">Off-hire (hire ended)</option>
+        </select>
+      </div>
+      <div class="field" id="replacesWrap" style="display:none;">
+        <label>Unit being replaced (DG)</label>
+        <input type="text" id="replacesDg" placeholder="e.g. DG-481" autocomplete="off">
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
         <label>Generator (DG) number</label>
         <input type="text" id="dg" list="dglist" placeholder="e.g. DG-537" autocomplete="off">
         <datalist id="dglist"></datalist>
@@ -159,6 +173,10 @@
         <label>Rate (AED)</label>
         <input type="number" id="rate" min="0" placeholder="e.g. 6500">
       </div>
+    </div>
+    <div class="field">
+      <label>Accessories supplied with the unit</label>
+      <div id="accBox" style="display:grid;gap:6px;"></div>
     </div>
     <div class="field">
       <label>Notes / condition (optional)</label>
@@ -250,12 +268,45 @@
   }
 
   /* ---- create note ---- */
+  // Accessories checklist: DB board, cables, changeover switch etc. Each row = tick + quantity.
+  var ACC_DEFAULT=['Distribution board (DB)','Main power cable','Changeover switch / ATS','Earth cable & rod','Batteries (set)','Fuel hose','Control key & manual'];
+  function buildAcc(){
+    var h=ACC_DEFAULT.map(function(t,i){
+      return '<label style="display:flex;align-items:center;gap:8px;font-size:14px;"><input type="checkbox" class="accTick" data-i="'+i+'"> <span style="flex:1;">'+esc(t)+'</span>'
+        +'<input type="number" min="1" value="1" class="accQty" data-i="'+i+'" style="width:70px;"></label>';
+    }).join('');
+    h+='<div style="display:flex;gap:8px;align-items:center;"><input type="text" id="accOther" placeholder="Other item (optional)" style="flex:1;">'
+      +'<input type="number" min="1" value="1" id="accOtherQty" style="width:70px;"></div>';
+    $('accBox').innerHTML=h;
+  }
+  function readAcc(){
+    var out=[];
+    document.querySelectorAll('.accTick').forEach(function(c){
+      if(!c.checked) return;
+      var q=document.querySelector('.accQty[data-i="'+c.dataset.i+'"]');
+      out.push({item:ACC_DEFAULT[+c.dataset.i], qty:q?q.value:1});
+    });
+    var o=$('accOther').value.trim();
+    if(o) out.push({item:o, qty:$('accOtherQty').value||1});
+    return out;
+  }
+  buildAcc();
+  // Note type: replacement shows the unit being swapped out; off-hire never puts the unit on hire.
+  $('kind').addEventListener('change',function(){
+    var k=$('kind').value;
+    $('replacesWrap').style.display=(k==='replacement')?'':'none';
+    if(k==='off-hire'){ $('setOnHire').checked=false; $('setOnHire').disabled=true; }
+    else { $('setOnHire').disabled=false; $('setOnHire').checked=true; }
+  });
+
   function currentBody(){
     return {
+      kind:$('kind').value, replacesDg:$('replacesDg').value,
       dg:$('dg').value, kva:$('kva').value, brand:$('brand').value,
       customer:$('customer').value, site:$('site').value, contact:$('contact').value,
       date:$('date').value, driver:$('driver').value, vehicle:$('vehicle').value,
       meterReading:$('meterReading').value, rateType:$('rateType').value, rate:$('rate').value,
+      accessories:readAcc(),
       notes:$('notes').value, setOnHire:$('setOnHire').checked
     };
   }
@@ -281,7 +332,7 @@
       '<div class="head">'
         +'<div class="logos"><img src="/logo-emblem.png?v=7" alt="Deluxe Heavy Equipment Rental LLC"><img src="/logo-energy.png?v=7" alt="Deluxe Energy Solutions LLC">'
           +'<div class="co">Deluxe Heavy Equipment Rental LLC<br>Deluxe Energy Solutions LLC<br>Abu Dhabi, United Arab Emirates</div></div>'
-        +'<div class="title"><div class="t">DELIVERY / ON-HIRE NOTE</div><div class="n">'+esc(n.number)+'</div><div class="d">Date: '+esc(n.date)+'</div></div>'
+        +'<div class="title"><div class="t">'+({'on-hire':'DELIVERY / ON-HIRE NOTE','replacement':'REPLACEMENT NOTE','off-hire':'OFF-HIRE NOTE'}[n.kind]||'DELIVERY / ON-HIRE NOTE')+'</div><div class="n">'+esc(n.number)+'</div><div class="d">Date: '+esc(n.date)+'</div></div>'
       +'</div>'
       +'<table>'
         +cell('Generator (DG)','<span class="big">'+esc(n.dg)+'</span>')
@@ -294,7 +345,12 @@
         +cell('Rate', rate?esc(String(rate)):'')
         +cell('Driver / delivered by', esc(n.driver))
         +cell('Vehicle', esc(n.vehicle))
+        +(n.kind==='replacement'?cell('Replaces unit (DG)','<b>'+esc(n.replacesDg)+'</b>'):'')
       +'</table>'
+      +(n.accessories&&n.accessories.length
+        ? '<div class="k" style="font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#444;margin:10px 0 4px;">Accessories supplied with the unit</div>'
+          +'<table>'+n.accessories.map(function(a){return cell(a.item,'Qty '+esc(a.qty)+(a.note?(' — '+esc(a.note)):''));}).join('')+'</table>'
+        : '')
       +'<div class="k" style="font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#444;margin-bottom:4px;">Notes / condition on delivery</div>'
       +'<div class="notes">'+esc(n.notes)+'</div>'
       +'<div class="signs">'

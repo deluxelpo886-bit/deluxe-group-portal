@@ -42,6 +42,9 @@ function persist() {
 
 function num(n) { return 'DN-' + String(n).padStart(4, '0'); }
 
+const KINDS = ['on-hire', 'replacement', 'off-hire'];
+const accessories = require('./accessories');
+
 // Create a delivery note. Only DG is strictly required; everything else is
 // captured as given so a note can be raised quickly at the gate.
 function create(rec) {
@@ -65,6 +68,10 @@ function create(rec) {
     meterReading: (rec && rec.meterReading !== '' && isFinite(Number(rec.meterReading))) ? Number(rec.meterReading) : null,
     rateType: str(rec.rateType),
     rate: (rec && rec.rate !== '' && isFinite(Number(rec.rate))) ? Number(rec.rate) : null,
+    // Note type: on-hire (first delivery), replacement (swap for a faulty unit), off-hire (hire ended).
+    kind: KINDS.includes(rec.kind) ? rec.kind : 'on-hire',
+    replacesDg: str(rec.replacesDg).toUpperCase(),   // for replacement notes: the unit being swapped out
+    accessories: accessories.clean(rec.accessories),  // DB board, cables, changeover switch…
     notes: str(rec.notes),
     createdAt: new Date().toISOString(),
   };
