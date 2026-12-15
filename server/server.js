@@ -117,7 +117,7 @@ try {
   const seedPath = path.join(__dirname, 'seed', 'fleet-service.json');
   if (fs.existsSync(seedPath)) {
     const seed = JSON.parse(fs.readFileSync(seedPath, 'utf8'));
-    const r = serviceLog.applySeed(seed, 'fleet-asset-list-2026-12-14-r421');
+    const r = serviceLog.applySeed(seed, 'fleet-asset-list-2026-12-14-r422');
     if (r && r.applied) console.log('[seed] imported ' + r.applied + ' generator service records');
   }
 } catch (e) { console.warn('[seed] service import skipped:', e && e.message); }
@@ -203,6 +203,9 @@ try {
   ], 'hire-2026-12-13-dg548-offhire');
   if (h9 && h9.applied) console.log('[seed] 13/12 DG-548 off-hire: ' + h9.applied + ' unit(s)');
 } catch (e) { console.warn('[seed] hire correction skipped:', e && e.message); }
+
+// 14/12: DG-839 removed from the fleet (ops head). Drop its service history too.
+try { if (serviceLog.getAll().some(r => r.dg === 'DG-839')) { serviceLog.remove('DG-839'); console.log('[seed] removed DG-839 from service log'); } } catch (e) { /* best-effort */ }
 
 // Prune non-fleet units the office does not track. We only record DG- units, so
 // any stray non-DG asset (e.g. DC-804, G-54) is removed from the service and
