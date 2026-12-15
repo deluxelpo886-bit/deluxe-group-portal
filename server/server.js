@@ -63,6 +63,7 @@ const leads = require('./leads');
 const rentals = require('./rentals');
 const lpo = require('./lpo');
 const costs = require('./costs');
+const income = require('./income');
 const enquiries = require('./enquiries');
 const technicians = require('./technicians');
 const jobs = require('./jobs');
@@ -133,6 +134,28 @@ try {
     if (r && r.applied) console.log('[seed] set ' + r.applied + ' generators off-hire');
   }
 } catch (e) { console.warn('[seed] hire import skipped:', e && e.message); }
+
+// Tally "Machinery wise Income & Expense" (ISSUE lines, 01/01/2025-14/12/2026):
+// each generator's parts/service costs, so every genset history page shows them.
+// Runs once (version marker in costs-seed.json).
+try {
+  const ledgerPath = path.join(__dirname, 'seed', 'ledger-issues-2026-12-14.txt');
+  if (fs.existsSync(ledgerPath)) {
+    const recs = costs.parseLedgerText(fs.readFileSync(ledgerPath, 'utf8'), 'tally-2026-12-14');
+    const r = costs.applySeed(recs, 'tally-issues-2026-12-14');
+    if (r && r.applied) console.log('[seed] imported ' + r.applied + ' Tally cost lines');
+  }
+} catch (e) { console.warn('[seed] tally cost import skipped:', e && e.message); }
+
+// Tally hire INVOICES per generator (income history on each genset page; not in the P&L).
+try {
+  const invPath = path.join(__dirname, 'seed', 'hire-invoices-2026-12-14.txt');
+  if (fs.existsSync(invPath)) {
+    const recs = income.parseInvoiceText(fs.readFileSync(invPath, 'utf8'), 'tally-invoices-2026-12-14');
+    const r = income.applySeed(recs, 'tally-invoices-2026-12-14');
+    if (r && r.applied) console.log('[seed] imported ' + r.applied + ' Tally hire invoices');
+  }
+} catch (e) { console.warn('[seed] tally invoice import skipped:', e && e.message); }
 
 // Targeted on/off-hire updates (05/12, ops-head): DG-871 & DG-837 on hire to MAG
 // Events (Liwa), DG-850 on hire to Motherson (KIZAD), DG-553 returned to yard.
@@ -482,7 +505,7 @@ app.set('trust proxy', 1);
 // style-src 'unsafe-inline' (low XSS risk, and there are ~100 of them).
 // NOTE: if the inline <script> in public/index.html changes, recompute this
 // hash (npm run csp-hash) or the page's own script will be blocked.
-const INLINE_SCRIPT_HASH = "'sha256-StPdvtwulVGqn8wa/HLW6n+CjlOxxUpXM+f5LOb71EQ='";
+const INLINE_SCRIPT_HASH = "'sha256-NgTb4eEcauDnxV7CPHKAYywuGr/SMZiJmNcWQcFx5vY='";
 app.use(helmet({
   contentSecurityPolicy: {
     useDefaults: true,
@@ -2516,11 +2539,14 @@ app.get('/api/genset', fleetProtect, (req, res) => {
   const costByType = {};
   cost.rows.forEach((c) => { costByType[c.type] = (costByType[c.type] || 0) + (Number(c.amount) || 0); });
   stats.totalCost = cost.total;
+  const inc = income.forDg(dg);   // hire invoices billed against this unit (history only, not P&L)
+  stats.totalIncome = inc.total;
   res.json({
     dg,
     header: { kva: dir.kva || profile.kva || '', brand: dir.brand || profile.make || '', company: dir.company || '', status: dir.status || '', customer: dir.customer || '', location: dir.location || '' },
     profile, liveServices, liveBreakdowns, repairJobs, stats,
     cost: { total: cost.total, count: cost.count, byType: costByType, rows: cost.rows },
+    income: { total: inc.total, count: inc.count, rows: inc.rows },
   });
 });
 app.post('/api/genset/save', fleetProtect, (req, res) => {

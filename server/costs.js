@@ -52,7 +52,7 @@ function existsRef(ref) {
   return !!r && store.some((e) => e.ref === r);
 }
 
-function add(rec) {
+function add(rec, noPersist) {
   rec = rec || {};
   const ref = String(rec.ref || '').trim().slice(0, 80);
   if (ref && existsRef(ref)) return store.find((e) => e.ref === ref);   // don't duplicate a synced bill
@@ -86,7 +86,7 @@ function add(rec) {
     if (isFinite(rate) && rate > 0) entry.rate = Math.round(rate * 1000) / 1000;
   }
   store.push(entry);
-  persist();
+  if (!noPersist) persist();
   return entry;
 }
 
@@ -152,7 +152,8 @@ function applySeed(records, version) {
   try { if (fs.existsSync(marker)) applied = JSON.parse(fs.readFileSync(marker, 'utf8')) || {}; } catch (_) { applied = {}; }
   if (applied[version]) return { skipped: true, version };
   let n = 0;
-  for (const r of records) { try { add(r); n += 1; } catch (_) { /* skip bad row */ } }
+  for (const r of records) { try { add(r, true); n += 1; } catch (_) { /* skip bad row */ } }
+  persist();   // one write for the whole batch
   applied[version] = { at: new Date().toISOString(), count: n };
   try {
     if (!fs.existsSync(DIR)) fs.mkdirSync(DIR, { recursive: true });
@@ -161,4 +162,36 @@ function applySeed(records, version) {
   return { applied: n, version };
 }
 
-module.exports = { add, remove, getAll, summary, forDg, existsRef, applySeed, TYPES, PAID_FROM };
+// Parse the Tally "Machinery wise" ISSUE lines (server/seed/ledger-issues-*.txt).
+// Each data line is:  DG|dd/mm/yyyy|ISS number|description|amount
+// TOTAL|... lines are the report's own subtotals and are skipped here.
+function parseLedgerText(text, sourceTag) {
+  const out = [];
+  String(text || '').split(/\r?\n/).forEach((raw, i) => {
+    const line = raw.trim();
+    if (!line || line.charAt(0) === '#') return;
+    const p = line.split('|');
+    if (p.length < 5 || p[0] === 'TOTAL') return;
+    const dg = String(p[0]).trim().toUpperCase();
+    const m = String(p[1]).trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    const amount = Number(String(p[4]).replace(/,/g, ''));
+    if (!dg || !m || !isFinite(amount) || amount <= 0) return;
+    const iss = String(p[2]).trim();
+    const desc = String(p[3]).trim();
+    const unreconciled = iss === 'UNRECONCILED';
+    const routine = /filter|oil|coolant|abu dhabi|labour|service|overhaul|repair|test|weld|fabricat|pressure|site visit|electrical|diagnos|trip/i.test(desc);
+    out.push({
+      ref: sourceTag + ':L' + (i + 1),   // unique per line, so re-running never doubles a cost
+      dg,
+      type: unreconciled ? 'other' : (routine ? 'service' : 'parts'),
+      amount,
+      date: m[3] + '-' + m[2] + '-' + m[1],
+      note: desc + (unreconciled ? '' : ' · ' + iss) + ' (Tally ledger)',
+      billNo: unreconciled ? '' : iss,
+      source: sourceTag,
+    });
+  });
+  return out;
+}
+
+module.exports = { add, remove, getAll, summary, forDg, existsRef, applySeed, parseLedgerText, TYPES, PAID_FROM };
