@@ -1813,6 +1813,55 @@ app.post('/api/fleet/override', fleetProtect, (req, res) => {
     return res.status(400).json({ error: (e && e.message) || 'Invalid' });
   }
 });
+// Hire actions from the map: off-hire (return to yard or pending collection),
+// and replacing a unit on a hire contract. Writes the hire status AND the map
+// position/customer/status overrides, so the change shows on the map at once.
+app.post('/api/fleet/hire-action', fleetProtect, (req, res) => {
+  try {
+    const b = req.body || {};
+    const action = String(b.action || '');
+    const dg = String(b.dg || '').trim().toUpperCase();
+    if (!dg) throw new Error('Choose a generator');
+    const date = (b.date && /^\d{4}-\d\d-\d\d/.test(String(b.date))) ? String(b.date).slice(0, 10) : new Date().toISOString().slice(0, 10);
+    const YARD = { location: 'YARD', customer: 'WORK SHOP', lat: 24.3462062, lon: 54.4998379, status: 'Available' };
+    const clean = (o) => { const out = {}; Object.keys(o).forEach((k) => { if (o[k] !== undefined && o[k] !== null && o[k] !== '') out[k] = o[k]; }); return out; };
+    const eff = (u) => Object.assign({}, directory.get(u) || {}, overrides.get(u) || {});
+    const site = (u) => { const e = eff(u); return { customer: e.customer, location: e.location, lat: e.lat, lon: e.lon }; };
+    const pendingLoc = (loc) => String(loc || '').replace(/\s*—\s*PENDING COLLECTION.*$/i, '') + ' — PENDING COLLECTION';
+    const note = String(b.note || '').slice(0, 200);
+
+    if (action === 'offhire-yard' || action === 'offhire-pending') {
+      if (action === 'offhire-yard') {
+        overrides.set(dg, clean(Object.assign({ coordsLocked: true }, YARD)), 'office');
+        hire.setStatus({ dg, offHire: true, since: date, note: note || 'Off-hired - returned to yard' });
+      } else {
+        const s0 = site(dg);
+        overrides.set(dg, clean({ status: 'Off Hire', location: pendingLoc(s0.location) }), 'office');
+        hire.setStatus({ dg, offHire: true, since: date, note: note || 'Off-hired - pending collection' });
+      }
+    } else if (action === 'replace') {
+      const newDg = String(b.newDg || '').trim().toUpperCase();
+      if (!newDg || newDg === dg) throw new Error('Choose the replacement generator');
+      const s0 = site(dg);
+      // The replacement takes over the old unit's contract site.
+      overrides.set(newDg, clean({ status: 'On Hire', customer: s0.customer, location: s0.location, lat: s0.lat, lon: s0.lon, coordsLocked: true }), 'office');
+      hire.setStatus({ dg: newDg, offHire: false, since: date, note: note || ('On hire - replaced ' + dg) });
+      // The old unit comes off: back to yard, or left on site awaiting collection.
+      if (String(b.oldTo || '') === 'pending') {
+        overrides.set(dg, clean({ status: 'Off Hire', location: pendingLoc(s0.location) }), 'office');
+      } else {
+        overrides.set(dg, clean(Object.assign({ coordsLocked: true }, YARD)), 'office');
+      }
+      hire.setStatus({ dg, offHire: true, since: date, note: note || ('Off-hired - replaced by ' + newDg) });
+    } else {
+      throw new Error('Unknown action');
+    }
+    res.json({ ok: true });
+  } catch (e) {
+    res.status(400).json({ error: (e && e.message) || 'Failed' });
+  }
+});
+
 // Clear a unit's override entirely (revert to the base list).
 app.post('/api/fleet/override/clear', fleetProtect, (req, res) => {
   const dg = String((req.body || {}).dg || '').trim().toUpperCase();
