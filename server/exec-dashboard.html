@@ -60,7 +60,7 @@
   .formula .op{font-size:20px;color:var(--faint);font-weight:700;}
 
   /* secondary tiles */
-  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:12px;}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:12px;}
   .tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 16px;}
   .tile .l{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);}
   .tile .v{font-size:21px;font-weight:800;font-family:var(--mono);margin-top:5px;}
@@ -170,7 +170,9 @@
 
     <!-- SECONDARY TILES -->
     <div class="tiles">
-      <div class="tile"><div class="l">Cost to date</div><div class="v"><span class="c">AED</span><span id="tCtd">—</span></div><div class="s" id="tCtdSub">all bills logged</div></div>
+      <div class="tile"><div class="l">Issue cost to date</div><div class="v"><span class="c">AED</span><span id="tCtd">—</span></div><div class="s" id="tCtdSub">all bills logged</div></div>
+      <div class="tile good"><div class="l">Income to date</div><div class="v"><span class="c">AED</span><span id="tInc">—</span></div><div class="s">hire invoices billed</div></div>
+      <div class="tile"><div class="l">Net to date</div><div class="v"><span class="c">AED</span><span id="tNet">—</span></div><div class="s">income − issue cost</div></div>
       <div class="tile good"><div class="l">Earning (on hire)</div><div class="v" id="tEarn">—</div><div class="s">units billing now</div></div>
       <div class="tile warn"><div class="l">Idle units</div><div class="v" id="tIdle">—</div><div class="s" id="tIdleSub">lost potential</div></div>
       <div class="tile"><div class="l">Petty cash</div><div class="v"><span class="c">AED</span><span id="tPetty">—</span></div><div class="s">in hand</div></div>
@@ -279,7 +281,8 @@
     $('fRev').textContent=kfmt(hd.revenueMonthly);
     $('fCost').textContent=kfmt(hd.costThisMonth);
     $('fProf').textContent=kfmt(hd.profitMonthly);
-    $('tCtd').textContent=money(hd.costToDate); $('tCtdSub').textContent=(hd.costToDateCount||0)+' bills logged · income AED '+money(hd.incomeToDate)+' · net AED '+money(hd.netToDate);
+    $('tCtd').textContent=money(hd.costToDate); $('tCtdSub').textContent=(hd.costToDateCount||0)+' bills logged';
+    $('tInc').textContent=money(hd.incomeToDate); $('tNet').textContent=money(hd.netToDate);
     $('tEarn').textContent=hd.onHireEarning||0;
     $('tIdle').textContent=hd.idle||0; $('tIdleSub').textContent='AED '+money(hd.idlePotential)+'/mo if hired';
     $('tPetty').textContent=money(hd.pettyBalance);
