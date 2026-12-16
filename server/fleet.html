@@ -701,13 +701,28 @@ function mergeOverrides(ovMap){
     }
   });
 }
+// On-hire / off-hire from the hire records (set in the portal) takes precedence over the
+// status typed in this built-in list, so a unit put on hire shows on hire on the map.
+function mergeHire(list){
+  (list||[]).forEach(function(h){
+    var r=DATA.find(function(x){ return String(x.dg).toUpperCase()===String(h.dg||'').toUpperCase(); });
+    if(!r) return;
+    r.status = h.offHire ? 'Off Hire' : 'On Hire';
+    if(!h.offHire && (!r.customer || /yard/i.test(r.customer))) r.customer='To confirm';
+  });
+}
 function loadOverrides(){
   var tok=localStorage.getItem('deluxeFleetToken')||'';
   if(!tok) return Promise.resolve();
+  var hireP=fetch('/api/hire',{cache:'no-store',headers:{Authorization:'Bearer '+tok}})
+    .then(function(r){ return r.ok?r.json():null; })
+    .then(function(d){ if(d&&d.hire) mergeHire(d.hire); })
+    .catch(function(){ /* keep the built-in status */ });
   return fetch('/api/fleet/overrides',{cache:'no-store',headers:{Authorization:'Bearer '+tok}})
     .then(function(r){ return r.ok?r.json():null; })
     .then(function(d){ if(d&&d.overrides){ window.OV_MAP=d.overrides; mergeOverrides(d.overrides); recalcDates(); } })
-    .catch(function(){ /* map still works on the base list */ });
+    .catch(function(){ /* map still works on the base list */ })
+    .then(function(){ return hireP; });
 }
 const TODAY = new Date(2026,7,13);
 function recalcDates(){
