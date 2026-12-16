@@ -1150,7 +1150,7 @@ const GATED_PAGES = new Set([
   '/enquiries', '/spares', '/specs', '/strategy', '/health', '/breakdowns', '/flags',
   '/growth', '/sales', '/marketing', '/utilisation', '/usage', '/workshop',
   '/vehicles', '/cars', '/tracking',
-  '/genset', '/history', '/profile',
+  '/genset', '/history', '/profile', '/assets-master',
   '/netsonic', '/integration', '/erp',
   '/netsonic-cost', '/netsonic-costing', '/integration-cost', '/erp-cost',
   '/exec', '/exec-dashboard', '/executive', '/finance-dashboard', '/boss',
@@ -2031,6 +2031,38 @@ app.get('/schedule', (req, res) => {
 // ---------- Morning route plan ----------
 // Each generator's location / GPS pin / customer, for the area-grouped morning
 // route plan. Cached from the fleet map's data (see directory.js).
+// Asset master: add a generator from the portal. It appears in the directory,
+// the genset list, the home page count and the service views straight away.
+const assetMaster = require('./assets');
+app.get('/assets-master', (req, res) => {
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+      + "img-src 'self' data:; connect-src 'self'; font-src 'self' data:; manifest-src 'self';"
+  );
+  res.set('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'assets-master.html'), { cacheControl: false });
+});
+app.get('/api/assets', fleetProtect, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ assets: assetMaster.getAll(), companies: assetMaster.COMPANIES, statuses: assetMaster.STATUSES });
+});
+app.post('/api/assets/add', fleetProtect, (req, res) => {
+  try {
+    const existing = new Set(Object.keys(directory.getMap()));
+    const a = assetMaster.add(req.body || {}, existing);
+    // On Hire units are on hire; anything else starts off hire in the yard.
+    try {
+      hire.setStatus({ dg: a.dg, offHire: a.status !== 'On Hire', since: new Date().toISOString().slice(0, 10), note: 'Added to asset master' });
+    } catch (_) { /* best-effort */ }
+    res.json({ ok: true, asset: a });
+  } catch (e) {
+    res.status(400).json({ error: (e && e.message) || 'Could not add generator' });
+  }
+});
+app.post('/api/assets/remove', fleetProtect, (req, res) => {
+  res.json({ ok: assetMaster.remove((req.body || {}).dg) });
+});
 app.get('/api/fleet/directory', fleetProtect, (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json({ directory: directory.getMap() });

@@ -162,6 +162,20 @@ function load() {
     }
     out[dg] = rec;
   });
+  // Generators added from the asset master (see assets.js). Never replaces a
+  // built-in record; a unit the office removed stays hidden.
+  require('./assets').getAll().forEach((a) => {
+    const dg = String(a.dg || '').trim().toUpperCase();
+    if (!dg || out[dg]) return;
+    const o = ov[dg];
+    if (o && o.removed) return;
+    out[dg] = {
+      dg, location: a.location || '', zone: zoneOf(a.location || ''), lat: null, lon: null,
+      customer: a.customer || '', contact: '', kva: a.kva || null, brand: a.brand || '',
+      company: a.company || '', status: a.status || '', rate: a.rate || null,
+      maps_link: null, gatePass: false,
+    };
+  });
   return out;
 }
 
