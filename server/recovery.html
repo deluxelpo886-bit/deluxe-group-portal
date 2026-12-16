@@ -206,6 +206,13 @@
   </div>
 </div>
 
+<div id="shiftCard" style="margin:12px;padding:14px;border-radius:14px;border:1px solid #2a3442;background:#141b24;color:#eef3f7;font-family:-apple-system,Segoe UI,Roboto,sans-serif;">
+  <div style="font-weight:800;font-size:15px;">📍 Shift location</div>
+  <div style="font-size:13px;color:#93a1b0;margin:6px 0 10px;line-height:1.45;">During your shift, while this screen is open and your phone is on, your location is sent to the office about once a minute, so they know where the crew is. It stops when you end the shift or close the app. Nothing is recorded outside your shift. Records are kept for 30 days.</div>
+  <label id="shiftConsentRow" style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.4;"><input type="checkbox" id="shiftConsent" style="margin-top:3px;"> <span>I understand and agree that my location is shared during my shift.</span></label>
+  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;"><button id="shiftStart" style="width:auto;padding:10px 16px;">Start shift</button><button id="shiftEnd" style="display:none;width:auto;padding:10px 16px;background:#f0655a;color:#fff;">End shift</button></div>
+  <div id="shiftMsg" style="font-size:13px;margin-top:8px;color:#93a1b0;min-height:18px;"></div>
+</div>
 <div id="overlay">
   <div class="card2">
     <h2>Recovery — Sign in</h2>
@@ -255,7 +262,7 @@
     }catch(e){ $('loginDriver').innerHTML='<option value="">(could not load names)</option>'; }
   }
   function showLogin(msg){ $('overlay').style.display='flex'; if(msg)$('loginErr').textContent=msg; loadDrivers(); }
-  function hideLogin(){ $('overlay').style.display='none'; boot(); }
+  function hideLogin(){ $('overlay').style.display='none'; boot(); shiftLoad(); }
   async function doLogin(){
     var driver=$('loginDriver').value, pin=$('loginPin').value.trim();
     if(!driver){ $('loginErr').textContent='Select your name.'; return; }
@@ -496,7 +503,61 @@
       });
     }catch(e){ /* page still works without the DG list */ }
   }
-  if(TOKEN) boot(); else showLogin();
+  // ---- Shift location (foreground only): sends position about once a minute while
+  // a shift is active and this screen is open. Stops on End shift or when the page closes.
+  var watchId=null, lastSent=0;
+  function shiftMsg(t){ $('shiftMsg').textContent=t||''; }
+  function setShiftUI(active){
+    $('shiftStart').style.display=active?'none':'';
+    $('shiftEnd').style.display=active?'':'none';
+    $('shiftConsentRow').style.display=active?'none':'flex';
+    $('shiftCard').style.borderColor=active?'#41c98a':'#2a3442';
+  }
+  function sendPing(p){
+    lastSent=Date.now();
+    fetch('/api/shift/ping',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},authHeaders()),body:JSON.stringify({lat:p.coords.latitude,lon:p.coords.longitude,accuracy:p.coords.accuracy})}).catch(function(){});
+  }
+  function startWatch(){
+    if(!navigator.geolocation){ shiftMsg('This phone cannot share location.'); return; }
+    if(watchId!==null) return;
+    watchId=navigator.geolocation.watchPosition(function(p){
+      if(Date.now()-lastSent>=60000) sendPing(p);
+    },function(err){
+      shiftMsg('Location unavailable'+(err&&err.message?': '+err.message:'')+'. Check that phone location is on.');
+    },{enableHighAccuracy:true,maximumAge:15000,timeout:30000});
+  }
+  function stopWatch(){ if(watchId!==null){ navigator.geolocation.clearWatch(watchId); watchId=null; } }
+  window.addEventListener('pagehide',stopWatch);
+  async function shiftLoad(){
+    if(!TOKEN) return;
+    try{
+      var r=await fetch('/api/shift/status',{headers:authHeaders(),cache:'no-store'});
+      if(!r.ok) return;
+      var d=await r.json();
+      setShiftUI(!!d.active);
+      if(d.active){ startWatch(); shiftMsg('Sharing your location. Keep this screen open; it stops if you close the app.'); }
+      else shiftMsg('');
+    }catch(e){}
+  }
+  $('shiftStart').addEventListener('click',async function(){
+    if(!$('shiftConsent').checked){ shiftMsg('Please tick the box to agree first.'); return; }
+    shiftMsg('Starting…');
+    try{
+      var r=await fetch('/api/shift/start',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},authHeaders()),body:JSON.stringify({consent:true})});
+      var d=await r.json().catch(function(){return{};});
+      if(!r.ok) throw new Error(d.error||'Could not start the shift');
+      setShiftUI(true); startWatch();
+      shiftMsg('Sharing your location. Keep this screen open; it stops if you close the app.');
+    }catch(e){ shiftMsg(e.message||'Could not start the shift'); }
+  });
+  $('shiftEnd').addEventListener('click',async function(){
+    stopWatch();
+    try{ await fetch('/api/shift/end',{method:'POST',headers:authHeaders()}); }catch(e){}
+    setShiftUI(false); $('shiftConsent').checked=false;
+    shiftMsg('Shift ended. Location sharing is off.');
+  });
+
+  if(TOKEN){ boot(); shiftLoad(); } else showLogin();
 })();
 </script>
 </body>
