@@ -123,6 +123,19 @@ try {
   }
 } catch (e) { console.warn('[seed] service import skipped:', e && e.message); }
 
+// 15/12 services entered by the office: DG-481 (350 h) and DG-471 (450 h). One-time.
+try {
+  const r = serviceLog.applyManualEntries([
+    { dg: "DG-481", date: "2026-12-15", hours: 24562, nextService: 24912, interval: 350, technician: "Jayraj & Imran",
+      checks: { oil: true, oilFilter: true, fuelFilter: true, airFilter: false },
+      notes: "Serviced 15/12/2026 at 24562h. Next service 24912h (+350). Air filter not recorded - check." },
+    { dg: "DG-471", date: "2026-12-15", hours: 32819, nextService: 33269, interval: 450, technician: "Jayraj & Imran",
+      checks: { oil: true, oilFilter: true, fuelFilter: true, airFilter: false },
+      notes: "Serviced 15/12/2026 at 32819h. Next service 33269h (+450). AIR FILTER NOT DONE - pending." },
+  ], "manual-services-2026-12-15-dg481-dg471");
+  if (r && r.applied) console.log("[seed] logged " + r.applied + " services for DG-481 / DG-471 (15/12)");
+} catch (e) { console.warn("[seed] manual services skipped:", e && e.message); }
+
 // One-time import of on-hire/off-hire status from the final asset list:
 // everything not "ON HIRE" (in the workshop/yard/repair) starts off-hire so its
 // service is paused. Runs once per version.
