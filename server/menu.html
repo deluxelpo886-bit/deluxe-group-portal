@@ -593,11 +593,12 @@
         // count is the real asset number; cross-hire units are shown separately.
         var owned=gens.filter(function(g){return /^DG-/i.test(g.dg);});
         var cross=gens.filter(function(g){return !/^DG-/i.test(g.dg);});
-        var onhire=0,due=0,plan=0,dueNames=[];
+        var onhire=0,due=0,plan=0,toCheck=0,dueNames=[];
         gens.forEach(function(g){   // service alarms cover everything deployed, incl. cross-hire
           var st=g.due&&g.due.state;
           if(st==='due'){ due++; if(!g.offHire) dueNames.push(g.dg); }
           else if(st==='plan') plan++;
+          else if(st==='confirm') toCheck++;   // overdue or due soon by date - meter reading needed to confirm
         });
         owned.forEach(function(g){ if(!g.offHire) onhire++; });   // on-hire = owned only
         setNum('kFleet',owned.length);
@@ -607,7 +608,7 @@
         setNum('kPlan',plan);
         // context tags
         if(owned.length) setTag('kHireTag', Math.round(onhire/owned.length*100)+'%');
-        setTag('kDueTag', due>0 ? 'now' : '');
+        setTag('kDueTag', due>0 ? 'now' : (toCheck>0 ? toCheck+' to check' : ''));
         setTag('kPlanTag', plan>0 ? '7 days' : '');
         // live alert strip
         var strip=document.getElementById('alertStrip');
@@ -618,11 +619,15 @@
             document.getElementById('alertTitle').textContent = due+' generator'+(due!==1?'s':'')+' need service now'+(plan?(' · '+plan+' due soon'):'');
             document.getElementById('alertSub').textContent = dueNames.length ? (dueNames.slice(0,3).join(', ')+(dueNames.length>3?' +'+(dueNames.length-3)+' more':'')) : 'Tap to open the service plan';
             strip.hidden=false;
-          } else if(plan>0){
+          } else if(plan>0 || toCheck>0){
             strip.classList.remove('ok'); strip.setAttribute('href','/serviceplan');
-            document.getElementById('alertIc').textContent='🗓️';
-            document.getElementById('alertTitle').textContent = plan+' generator'+(plan!==1?'s':'')+' due soon';
-            document.getElementById('alertSub').textContent = 'Plan them into this week’s route';
+            document.getElementById('alertIc').textContent= toCheck>0 ? '🔍' : '🗓️';
+            document.getElementById('alertTitle').textContent = toCheck>0
+              ? (toCheck+' generator'+(toCheck!==1?'s':'')+' to check (meter reading needed)')
+              : (plan+' generator'+(plan!==1?'s':'')+' due soon');
+            document.getElementById('alertSub').textContent = toCheck>0
+              ? 'Confirm the hours, then plan the service'
+              : 'Plan them into this week’s route';
             strip.hidden=false;
           } else {
             strip.classList.add('ok'); strip.setAttribute('href','/serviceplan');

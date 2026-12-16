@@ -1720,6 +1720,18 @@ app.get('/api/service/status', fleetProtect, (req, res) => {
     g.due = serviceLog.classifyDue(g, todayStr);
     return g;
   });
+  // Owned units in the fleet directory with no service history yet (e.g. new
+  // assets such as DG-566/567/568) are listed too, so the owned-fleet count matches
+  // the directory. They have no service due until a service or reading is logged.
+  const listed = new Set(generators.map((g) => String(g.dg || '').toUpperCase()));
+  Object.keys(dirMap).forEach((k) => {
+    if (listed.has(k) || !/^DG-/i.test(k)) return;
+    const o = ov[k];
+    if (o && o.removed) return;
+    const g = { dg: k, kva: dirMap[k].kva, brand: dirMap[k].brand || '', offHire: !!(hm[k] && hm[k].offHire) };
+    g.due = serviceLog.classifyDue(g, todayStr);
+    generators.push(g);
+  });
   res.json({ generators, hire: hire.getAll() });
 });
 
