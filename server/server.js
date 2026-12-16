@@ -180,6 +180,28 @@ try {
   if (h6 && h6.applied) console.log("[seed] 3 new yard assets set off-hire (DG-566/567/568)");
 } catch (e) { console.warn("[seed] new-assets hire seed skipped:", e && e.message); }
 
+// 16/12: DG-548 back on hire (customer to confirm) at the Liwa site, with its accessories
+// recorded on a delivery note: 4 heavy single-core cables and diesel tank DD-818. One-time.
+try {
+  const h7 = hire.applySeed([
+    { dg: "DG-548", offHire: false, since: "2026-12-16", note: "On hire 16/12/2026 - customer to confirm (Liwa site)" },
+  ], "dg548-on-hire-2026-12-16");
+  if (h7 && h7.applied) console.log("[seed] DG-548 set on hire (16/12)");
+  const already = delivery.getAll().some((x) => x.dg === "DG-548" && x.date === "2026-12-16" && String(x.notes || "").includes("one-time 16/12"));
+  if (!already) {
+    delivery.create({
+      dg: "DG-548", kind: "on-hire", date: "2026-12-16", kva: "100", brand: "CATERPILLAR",
+      site: "Liwa, Etihad Rail site (GPS 23.120219, 53.818825) - per contract",
+      customer: "", notes: "one-time 16/12 - customer name to confirm",
+      accessories: [
+        { item: "Heavy single-core cable", qty: 4 },
+        { item: "Diesel tank DD-818", qty: 1 },
+      ],
+    });
+    console.log("[seed] DG-548 on-hire delivery note created (16/12)");
+  }
+} catch (e) { console.warn("[seed] DG-548 on-hire skipped:", e && e.message); }
+
 // Targeted on/off-hire updates (05/12, ops-head): DG-871 & DG-837 on hire to MAG
 // Events (Liwa), DG-850 on hire to Motherson (KIZAD), DG-553 returned to yard.
 // Only touches these DGs; everything else keeps its current status.
