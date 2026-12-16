@@ -446,4 +446,25 @@ function classifyDue(g, todayStr, opts) {
   return { state: 'ok', send: false, confirmed: false, label: 'Not due' };
 }
 
-module.exports = { logService, logReading, getAll, getPhoto, remove, applySeed, classifyDue, DEFAULT_INTERVAL, intervalForKva };
+// One-time services entered by the office (saved exactly as if typed on the
+// Service page). Unlike applySeed this never rebuilds a unit or drops its history,
+// and each entry is stored as manual so a later seed cannot overwrite it.
+function applyManualEntries(entries, version) {
+  if (!Array.isArray(entries) || !version) return { skipped: true };
+  const marker = path.join(DIR, "service-manual-seed.json");
+  let applied = {};
+  try { if (fs.existsSync(marker)) applied = JSON.parse(fs.readFileSync(marker, "utf8")) || {}; } catch (_) { applied = {}; }
+  if (applied[version]) return { skipped: true, version };
+  let n = 0;
+  for (const e of entries) {
+    try { logService(Object.assign({}, e, { source: "manual" })); n += 1; } catch (_) { /* skip a bad row */ }
+  }
+  applied[version] = { at: new Date().toISOString(), count: n };
+  try {
+    if (!fs.existsSync(DIR)) fs.mkdirSync(DIR, { recursive: true });
+    fs.writeFileSync(marker, JSON.stringify(applied, null, 2));
+  } catch (_) { /* best-effort */ }
+  return { applied: n, version };
+}
+
+module.exports = { logService, logReading, getAll, getPhoto, remove, applySeed, applyManualEntries, classifyDue, DEFAULT_INTERVAL, intervalForKva };
