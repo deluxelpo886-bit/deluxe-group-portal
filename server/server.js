@@ -1150,7 +1150,7 @@ const GATED_PAGES = new Set([
   '/enquiries', '/spares', '/specs', '/strategy', '/health', '/breakdowns', '/flags',
   '/growth', '/sales', '/marketing', '/utilisation', '/usage', '/workshop',
   '/vehicles', '/cars', '/tracking',
-  '/genset', '/history', '/profile',
+  '/genset', '/history', '/profile', '/assets-master', '/shifts-live',
   '/netsonic', '/integration', '/erp',
   '/netsonic-cost', '/netsonic-costing', '/integration-cost', '/erp-cost',
   '/exec', '/exec-dashboard', '/executive', '/finance-dashboard', '/boss',
@@ -2031,6 +2031,47 @@ app.get('/schedule', (req, res) => {
 // ---------- Morning route plan ----------
 // Each generator's location / GPS pin / customer, for the area-grouped morning
 // route plan. Cached from the fleet map's data (see directory.js).
+// Asset master: add a generator from the portal. It appears in the directory,
+// the genset list, the home page count and the service views straight away.
+const assetMaster = require('./assets');
+app.get('/shifts-live', (req, res) => {
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+      + "img-src 'self' data:; connect-src 'self'; font-src 'self' data:; manifest-src 'self';"
+  );
+  res.set('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'shifts-live.html'), { cacheControl: false });
+});
+app.get('/assets-master', (req, res) => {
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+      + "img-src 'self' data:; connect-src 'self'; font-src 'self' data:; manifest-src 'self';"
+  );
+  res.set('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'assets-master.html'), { cacheControl: false });
+});
+app.get('/api/assets', fleetProtect, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ assets: assetMaster.getAll(), companies: assetMaster.COMPANIES, statuses: assetMaster.STATUSES });
+});
+app.post('/api/assets/add', fleetProtect, (req, res) => {
+  try {
+    const existing = new Set(Object.keys(directory.getMap()));
+    const a = assetMaster.add(req.body || {}, existing);
+    // On Hire units are on hire; anything else starts off hire in the yard.
+    try {
+      hire.setStatus({ dg: a.dg, offHire: a.status !== 'On Hire', since: new Date().toISOString().slice(0, 10), note: 'Added to asset master' });
+    } catch (_) { /* best-effort */ }
+    res.json({ ok: true, asset: a });
+  } catch (e) {
+    res.status(400).json({ error: (e && e.message) || 'Could not add generator' });
+  }
+});
+app.post('/api/assets/remove', fleetProtect, (req, res) => {
+  res.json({ ok: assetMaster.remove((req.body || {}).dg) });
+});
 app.get('/api/fleet/directory', fleetProtect, (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json({ directory: directory.getMap() });
@@ -2391,6 +2432,37 @@ app.post('/api/recovery/login', loginLimiter, (req, res) => {
   const d = drivers.login(b.driver, b.pin);
   if (!d) return res.status(401).json({ error: 'Wrong PIN' });
   res.json({ ok: true, token: d.token, driver: { id: d.id, name: d.name } });
+});
+// Shift location (foreground only): the driver's own token identifies them. See
+// server/shifts.js for what is stored and how long it is kept.
+const shifts = require('./shifts');
+function driverOnly(req, res, next) {
+  const h = req.get('authorization') || '';
+  const tok = h.replace(/^Bearer\s+/i, '').trim();
+  const d = tok ? drivers.byToken(tok) : null;
+  if (!d) return res.status(401).json({ error: 'Sign in to the Recovery app first' });
+  req.driver = d;
+  next();
+}
+app.get('/api/shift/status', driverOnly, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json(Object.assign({ consentVersion: shifts.CONSENT_VERSION, retainDays: shifts.RETAIN_DAYS }, shifts.status(req.driver)));
+});
+app.post('/api/shift/start', driverOnly, (req, res) => {
+  try { res.json({ ok: true, shift: shifts.start(req.driver, (req.body || {}).consent === true) }); }
+  catch (e) { res.status(400).json({ error: (e && e.message) || 'Could not start' }); }
+});
+app.post('/api/shift/ping', driverOnly, (req, res) => {
+  try { res.json(shifts.ping(req.driver, req.body || {})); }
+  catch (e) { res.status(400).json({ error: (e && e.message) || 'Could not record' }); }
+});
+app.post('/api/shift/end', driverOnly, (req, res) => {
+  res.json({ ok: true, shift: shifts.end(req.driver) });
+});
+// Office: who is on shift now and where they last reported (signed-in staff only).
+app.get('/api/shift/live', fleetProtect, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ shifts: shifts.live(), retainDays: shifts.RETAIN_DAYS });
 });
 app.get('/api/recovery/dglist', recoveryAuth, (req, res) => {
   res.set('Cache-Control', 'no-store');

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Asset master – add generator</title>
+<style>
+  :root{--bg:#0a0e13;--card:#141b24;--card2:#171f29;--line:rgba(255,255,255,.1);--text:#eef3f7;--muted:#93a1b0;--amber:#f4a83a;--green:#41c98a;--red:#f0655a;--sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);padding:16px;}
+  .wrap{max-width:720px;margin:0 auto;}
+  h1{font-size:22px;margin:6px 0 4px;}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 16px;}
+  .back{color:var(--amber);text-decoration:none;font-size:14px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  @media(max-width:520px){.grid{grid-template-columns:1fr;}}
+  label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;}
+  input,select,textarea{width:100%;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:15px;font-family:inherit;}
+  textarea{min-height:60px;resize:vertical;}
+  .full{grid-column:1/-1;}
+  button{background:var(--amber);color:#1a1200;border:none;border-radius:12px;padding:13px 18px;font-size:15px;font-weight:800;cursor:pointer;}
+  button.ghost{background:transparent;color:var(--red);border:1px solid rgba(240,101,90,.4);padding:8px 12px;font-size:13px;}
+  .msg{font-size:14px;margin-top:10px;min-height:20px;}
+  .ok{color:var(--green);} .bad{color:var(--red);}
+  table{width:100%;border-collapse:collapse;font-size:14px;}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em;font-weight:700;}
+  .empty{color:var(--muted);font-size:14px;padding:10px 0;}
+</style>
+<script src="/dx-theme.js?v=1"></script>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/menu">← Back to menu</a>
+  <h1>Add a generator</h1>
+  <p class="sub">A new generator added here appears on the home page count, the genset list and the service views straight away.</p>
+
+  <div class="card">
+    <div class="grid">
+      <div><label for="dg">Generator (DG)</label><input id="dg" placeholder="e.g. DG-569" autocomplete="off" style="text-transform:uppercase;"></div>
+      <div><label for="kva">kVA</label><input id="kva" type="number" min="1" max="5000" placeholder="e.g. 250" inputmode="numeric"></div>
+      <div><label for="brand">Brand</label><input id="brand" placeholder="e.g. Kirloskar"></div>
+      <div><label for="serial">Serial number</label><input id="serial" placeholder="optional"></div>
+      <div><label for="company">Company</label><select id="company"><option>Heavy</option><option>Energy</option></select></div>
+      <div><label for="status">Status</label><select id="status"><option value="Available">Available (in yard)</option><option value="On Hire">On hire</option></select></div>
+      <div><label for="customer">Customer</label><input id="customer" placeholder="if on hire"></div>
+      <div><label for="location">Location</label><input id="location" placeholder="e.g. YARD or site name"></div>
+      <div><label for="rate">Rate (AED / month)</label><input id="rate" type="number" min="0" placeholder="optional"></div>
+      <div class="full"><label for="notes">Notes</label><textarea id="notes" placeholder="optional"></textarea></div>
+    </div>
+    <div style="margin-top:14px;"><button id="save">Add generator</button></div>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:16px;margin:0 0 10px;">Added from this page</h2>
+    <div id="list"><div class="empty">Loading…</div></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var TOKEN = null; try { TOKEN = localStorage.getItem('deluxeFleetToken'); } catch (e) {}
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function say(t, ok){ $('msg').textContent = t; $('msg').className = 'msg ' + (ok ? 'ok' : 'bad'); }
+  function hdrs(){ return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (TOKEN || '') }; }
+
+  function load(){
+    fetch('/api/assets', { headers: hdrs(), cache: 'no-store' })
+      .then(function(r){ if (!r.ok) throw new Error('http' + r.status); return r.json(); })
+      .then(function(d){ render(d.assets || []); })
+      .catch(function(){ $('list').innerHTML = '<div class="empty">Could not load. Sign in again from the menu, then reopen this page.</div>'; });
+  }
+  function render(rows){
+    if (!rows.length) { $('list').innerHTML = '<div class="empty">No generators added yet.</div>'; return; }
+    $('list').innerHTML = '<table><thead><tr><th>DG</th><th>kVA</th><th>Brand</th><th>Company</th><th>Status</th><th>Location</th><th></th></tr></thead><tbody>' +
+      rows.map(function(a){
+        return '<tr><td><b>' + esc(a.dg) + '</b></td><td>' + esc(a.kva) + '</td><td>' + esc(a.brand || '—') + '</td><td>' + esc(a.company) +
+          '</td><td>' + esc(a.status) + (a.customer ? ' · ' + esc(a.customer) : '') + '</td><td>' + esc(a.location || '—') +
+          '</td><td><button class="ghost" data-dg="' + esc(a.dg) + '">Remove</button></td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+
+  $('save').addEventListener('click', function(){
+    say('', true);
+    var body = {
+      dg: $('dg').value, kva: $('kva').value, brand: $('brand').value, serial: $('serial').value,
+      company: $('company').value, status: $('status').value, customer: $('customer').value,
+      location: $('location').value, rate: $('rate').value, notes: $('notes').value
+    };
+    $('save').disabled = true;
+    fetch('/api/assets/add', { method: 'POST', headers: hdrs(), body: JSON.stringify(body) })
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ return { ok: r.ok, d: d, status: r.status }; }); })
+      .then(function(x){
+        if (x.status === 401) { say('Please sign in again from the menu.', false); return; }
+        if (!x.ok) { say(x.d.error || 'Could not add the generator.', false); return; }
+        say(x.d.asset.dg + ' added. It now shows on the home page and in the genset list.', true);
+        ['dg','kva','brand','serial','customer','location','rate','notes'].forEach(function(id){ $(id).value = ''; });
+        load();
+      })
+      .catch(function(){ say('Could not reach the server. Try again.', false); })
+      .then(function(){ $('save').disabled = false; });
+  });
+
+  $('list').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-dg]'); if (!b) return;
+    if (!confirm('Remove ' + b.getAttribute('data-dg') + ' from the asset master?')) return;
+    fetch('/api/assets/remove', { method: 'POST', headers: hdrs(), body: JSON.stringify({ dg: b.getAttribute('data-dg') }) })
+      .then(function(r){ return r.json(); })
+      .then(function(){ load(); })
+      .catch(function(){ say('Could not remove. Try again.', false); });
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>

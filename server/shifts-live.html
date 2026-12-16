@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Crew on shift</title>
+<style>
+  :root{--bg:#0a0e13;--card:#141b24;--card2:#171f29;--line:rgba(255,255,255,.1);--text:#eef3f7;--muted:#93a1b0;--amber:#f4a83a;--green:#41c98a;--sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);padding:16px;}
+  .wrap{max-width:720px;margin:0 auto;}
+  h1{font-size:22px;margin:6px 0 4px;}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 16px;line-height:1.45;}
+  .back{color:var(--amber);text-decoration:none;font-size:14px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;}
+  .row{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap;}
+  .name{font-weight:800;font-size:16px;}
+  .meta{color:var(--muted);font-size:13px;margin-top:4px;line-height:1.45;}
+  .pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(65,201,138,.15);color:var(--green);}
+  .pill.old{background:rgba(244,168,58,.15);color:var(--amber);}
+  a.map{color:var(--amber);font-weight:700;text-decoration:none;font-size:14px;}
+  .empty{color:var(--muted);font-size:14px;padding:12px 0;}
+</style>
+<script src="/dx-theme.js?v=1"></script>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/menu">← Back to menu</a>
+  <h1>Crew on shift</h1>
+  <p class="sub">Drivers who have started a shift in the Recovery app, with their last reported position. Location is only shared during a shift and is kept for <span id="keep">30</span> days.</p>
+  <div id="list"><div class="empty">Loading…</div></div>
+</div>
+<script>
+(function(){
+  var TOKEN=null; try{ TOKEN=localStorage.getItem('deluxeFleetToken'); }catch(e){}
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function ago(iso){
+    var m=Math.round((Date.now()-Date.parse(iso))/60000);
+    if(m<1) return 'just now'; if(m<60) return m+' min ago';
+    var h=Math.round(m/60); return h<24? h+' h ago' : Math.round(h/24)+' d ago';
+  }
+  function load(){
+    fetch('/api/shift/live',{headers:{'Authorization':'Bearer '+(TOKEN||'')},cache:'no-store'})
+      .then(function(r){ if(!r.ok) throw new Error('http'+r.status); return r.json(); })
+      .then(function(d){
+        if(d.retainDays) document.getElementById('keep').textContent=d.retainDays;
+        var rows=d.shifts||[];
+        if(!rows.length){ document.getElementById('list').innerHTML='<div class="empty">Nobody is on shift right now.</div>'; return; }
+        document.getElementById('list').innerHTML=rows.map(function(s){
+          var last=s.last;
+          var stale=last && (Date.now()-Date.parse(last.at))>10*60000;
+          var where=last
+            ? ('<a class="map" href="https://www.google.com/maps?q='+last.lat+','+last.lon+'" target="_blank" rel="noopener">Open map</a>')
+            : '<span class="meta">No position yet</span>';
+          return '<div class="card"><div class="row"><div><div class="name">'+esc(s.name)+'</div>'
+            +'<div class="meta">On shift since '+esc(new Date(s.startedAt).toLocaleString('en-GB',{timeZone:'Asia/Dubai',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}))+' · '+s.pingCount+' positions</div>'
+            +(last?'<div class="meta">Last position '+ago(last.at)+(last.accuracy?' · ±'+esc(last.accuracy)+' m':'')+'</div>':'')
+            +'</div><div style="text-align:right;">'+(last?'<span class="pill'+(stale?' old':'')+'">'+(stale?'Old position':'Live')+'</span><br>':'')+where+'</div></div></div>';
+        }).join('');
+      })
+      .catch(function(){ document.getElementById('list').innerHTML='<div class="empty">Could not load. Sign in again from the menu, then reopen this page.</div>'; });
+  }
+  load(); setInterval(load,60000);
+})();
+</script>
+</body>
+</html>
