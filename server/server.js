@@ -157,6 +157,16 @@ try {
   }
 } catch (e) { console.warn('[seed] tally invoice import skipped:', e && e.message); }
 
+// 16/12: three new yard assets (DG-566 250 kVA, DG-567 150 kVA, DG-568 60 kVA). Not on hire yet.
+try {
+  const h6 = hire.applySeed([
+    { dg: "DG-566", offHire: true, since: "2026-12-16", note: "New asset in yard (16/12) - 250 kVA, not yet on hire" },
+    { dg: "DG-567", offHire: true, since: "2026-12-16", note: "New asset in yard (16/12) - 150 kVA, not yet on hire" },
+    { dg: "DG-568", offHire: true, since: "2026-12-16", note: "New asset in yard (16/12) - 60 kVA, not yet on hire" },
+  ], "new-assets-2026-12-16");
+  if (h6 && h6.applied) console.log("[seed] 3 new yard assets set off-hire (DG-566/567/568)");
+} catch (e) { console.warn("[seed] new-assets hire seed skipped:", e && e.message); }
+
 // Targeted on/off-hire updates (05/12, ops-head): DG-871 & DG-837 on hire to MAG
 // Events (Liwa), DG-850 on hire to Motherson (KIZAD), DG-553 returned to yard.
 // Only touches these DGs; everything else keeps its current status.
