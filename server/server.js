@@ -1185,7 +1185,7 @@ const GATED_PAGES = new Set([
   '/enquiries', '/spares', '/specs', '/strategy', '/health', '/breakdowns', '/flags',
   '/growth', '/sales', '/marketing', '/utilisation', '/usage', '/workshop',
   '/vehicles', '/cars', '/tracking',
-  '/genset', '/history', '/profile', '/assets-master', '/shifts-live',
+  '/genset', '/history', '/profile', '/assets-master', '/shifts-live', '/daily-log',
   '/netsonic', '/integration', '/erp',
   '/netsonic-cost', '/netsonic-costing', '/integration-cost', '/erp-cost',
   '/exec', '/exec-dashboard', '/executive', '/finance-dashboard', '/boss',
@@ -2106,6 +2106,32 @@ app.post('/api/assets/add', fleetProtect, (req, res) => {
 });
 app.post('/api/assets/remove', fleetProtect, (req, res) => {
   res.json({ ok: assetMaster.remove((req.body || {}).dg) });
+});
+// Daily log: spare-part issues and breakdowns (see server/dailylog.js).
+const dailylog = require('./dailylog');
+app.get('/daily-log', (req, res) => {
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+      + "img-src 'self' data:; connect-src 'self'; font-src 'self' data:; manifest-src 'self';"
+  );
+  res.set('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'daily-log.html'), { cacheControl: false });
+});
+app.get('/api/dailylog', fleetProtect, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json(dailylog.forDate(req.query.date));
+});
+app.post('/api/dailylog/add', fleetProtect, (req, res) => {
+  try { res.json({ ok: true, item: dailylog.add(req.body || {}) }); }
+  catch (e) { res.status(400).json({ error: (e && e.message) || 'Could not save' }); }
+});
+app.post('/api/dailylog/update', fleetProtect, (req, res) => {
+  try { res.json({ ok: true, item: dailylog.update(String((req.body || {}).id || ''), req.body || {}) }); }
+  catch (e) { res.status(400).json({ error: (e && e.message) || 'Could not update' }); }
+});
+app.post('/api/dailylog/remove', fleetProtect, (req, res) => {
+  res.json({ ok: dailylog.remove(String((req.body || {}).id || '')) });
 });
 app.get('/api/fleet/directory', fleetProtect, (req, res) => {
   res.set('Cache-Control', 'no-store');
