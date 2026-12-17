@@ -2280,7 +2280,10 @@ refreshAll();
     loadServiceInfo();
     loadSites();
     if(!pollTimer) pollTimer=setInterval(poll,30000);
-    if(!svcTimer) svcTimer=setInterval(loadServiceInfo, 5*60*1000);
+    // Refresh service data often so readings saved in the morning plan show here soon.
+    if(!svcTimer) svcTimer=setInterval(loadServiceInfo, 30*1000);
+    // ...and straight away when this tab is brought back into view.
+    if(!window._svcVisBound){ window._svcVisBound=true; document.addEventListener("visibilitychange", function(){ if(!document.hidden && TOKEN) loadServiceInfo(); }); }
     if(!siteTimer) siteTimer=setInterval(loadSites, 5*60*1000);
   }
   // keep the "Ns ago" label ticking between polls
