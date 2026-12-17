@@ -627,6 +627,7 @@ function svcCard(g){
       '<button class="mbtn upd" onclick="svcUpdateMeter(\''+dg+'\')">📟 Update</button>'+
       '<button class="mbtn svc" onclick="toggleSvcCard(\''+dg+'\')">🔧 Serviced'+(svcOpen[g.dg]?' ▾':'')+'</button>'+
     '</div>'+
+    '<div class="meterbar"><input id="nd-'+dg+'" type="date" title="Next service date (when the hour meter is pending)"><button class="mbtn upd" onclick="svcSetNextDate(\''+dg+'\')">📅 Set next service date</button></div>'+
     contactLine+
     '<div class="svclog">'+
       '<div style="font-weight:700;font-size:12.5px;margin-bottom:8px">🔧 Log completed service — advances to the next '+(Number(g.interval)||350)+'h cycle</div>'+
@@ -683,6 +684,13 @@ function svcUpdateMeter(dg){
   var hrs=parseFloat(inp.value); if(!isFinite(hrs)||hrs<0){toast('Enter the current hours first');inp.focus();return;}
   var today=new Date().toISOString().slice(0,10);
   apiPost('/api/service/reading',{dg:dg,hours:hrs,date:today,source:'morning'}).then(function(){ toast('📟 '+dg+' → '+hrs+'h · schedule updated'); loadAll(); }).catch(function(){toast('Update failed — check connection');});
+}
+// Next service date set from the plan (for a unit whose hour meter is pending).
+// Saved the same way as the map: the plan and the map both follow it.
+function svcSetNextDate(dg){
+  var inp=document.getElementById('nd-'+dg); var v=inp?inp.value:'';
+  if(!v){toast('Pick the next service date first'); if(inp) inp.focus(); return;}
+  apiPost('/api/fleet/override',{dg:dg,nextServiceDate:v}).then(function(){ toast('📅 '+dg+' next service '+v+' · map updated'); loadAll(); }).catch(function(){toast('Could not save the date — check connection');});
 }
 function svcLogService(dg,kva){
   var hi=document.getElementById('sl-h-'+dg); var h=parseFloat(hi?hi.value:'');
