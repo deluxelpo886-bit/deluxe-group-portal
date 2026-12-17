@@ -2303,6 +2303,21 @@ app.get('/pnl', (req, res) => {
 });
 
 // Public rental marketing site (no login) - also installable as an app.
+// Search engines: only the public rental pages are open to crawlers; everything else is private.
+function publicBase() { return String(process.env.PUBLIC_URL || 'https://deluxe-group-portal.onrender.com').replace(/\/+$/, ''); }
+app.get('/robots.txt', (req, res) => {
+  res.type('text/plain').send([
+    'User-agent: *', 'Allow: /rent', 'Allow: /install', 'Disallow: /',
+    'Sitemap: ' + publicBase() + '/sitemap.xml', '',
+  ].join('\n'));
+});
+app.get('/sitemap.xml', (req, res) => {
+  const pages = ['/rent', '/install'];
+  res.type('application/xml').send(
+    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    pages.map((p) => '  <url><loc>' + publicBase() + p + '</loc></url>').join('\n') + '\n</urlset>\n'
+  );
+});
 app.get('/rent', (req, res) => {
   res.setHeader(
     'Content-Security-Policy',
