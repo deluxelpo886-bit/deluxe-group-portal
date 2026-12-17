@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Daily log – parts and breakdowns</title>
+<style>
+  :root{--bg:#0a0e13;--card:#141b24;--card2:#171f29;--line:rgba(255,255,255,.1);--text:#eef3f7;--muted:#93a1b0;--amber:#f4a83a;--green:#41c98a;--red:#f0655a;--sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);padding:14px;}
+  .wrap{max-width:900px;margin:0 auto;}
+  h1{font-size:22px;margin:6px 0 4px;}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 14px;line-height:1.45;}
+  .back{color:var(--amber);text-decoration:none;font-size:14px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  @media(max-width:560px){.grid{grid-template-columns:1fr;}}
+  label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em;}
+  input,select,textarea{width:100%;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 11px;font-size:15px;font-family:inherit;}
+  textarea{min-height:52px;resize:vertical;}
+  .full{grid-column:1/-1;}
+  .chk{display:flex;align-items:center;gap:8px;font-size:14px;}
+  .chk input{width:auto;}
+  button{background:var(--amber);color:#1a1200;border:none;border-radius:11px;padding:11px 16px;font-size:14px;font-weight:800;cursor:pointer;}
+  button.sec{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:700;}
+  button.small{padding:6px 10px;font-size:12px;}
+  button.red{background:transparent;color:var(--red);border:1px solid rgba(240,101,90,.4);}
+  .tabs{display:flex;gap:8px;margin-bottom:10px;}
+  .tab{background:transparent;color:var(--muted);border:1px solid var(--line);}
+  .tab.on{background:var(--amber);color:#1a1200;border-color:transparent;}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+  .chip{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;}
+  .chip b{font-size:18px;display:block;margin-top:2px;}
+  .chip.bad{border-color:rgba(240,101,90,.5);} .chip.bad b{color:var(--red);}
+  .chip.ok b{color:var(--green);}
+  .msg{font-size:14px;min-height:20px;margin-top:8px;}
+  .ok{color:var(--green);} .bad-t{color:var(--red);}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em;}
+  .tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;}
+  .tag.part{background:rgba(90,162,230,.18);color:#8fc1f0;}
+  .tag.bd{background:rgba(240,101,90,.18);color:#f6a097;}
+  .empty{color:var(--muted);padding:12px 0;}
+  @media print{ .noprint{display:none !important;} body{background:#fff;color:#000;} .card{border:none;} th,td{color:#000;} }
+</style>
+<script src="/dx-theme.js?v=1"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="noprint"><a class="back" href="/menu">← Back to menu</a></div>
+  <h1>Daily log</h1>
+  <p class="sub">Every spare part issued and every breakdown, one row each. Mark a part as <b>in NetSonic</b> once it is entered there, and close a breakdown when it is fixed. Anything not yet in NetSonic is flagged at the top.</p>
+
+  <div class="card noprint">
+    <div class="row" style="justify-content:space-between;">
+      <div style="min-width:180px;flex:1;"><label for="day">Day</label><input id="day" type="date"></div>
+      <div class="row noprint"><button class="sec" id="print">🖨️ Print the day</button></div>
+    </div>
+  </div>
+
+  <div class="chips" id="chips"></div>
+
+  <div class="card noprint">
+    <div class="tabs">
+      <button class="tab on" id="tabPart" data-kind="part">📦 Spare part issued</button>
+      <button class="tab" id="tabBd" data-kind="breakdown">🛠️ Breakdown</button>
+    </div>
+
+    <div id="formPart">
+      <div class="grid">
+        <div><label for="p_time">Time</label><input id="p_time" type="time"></div>
+        <div><label for="p_dg">Generator (DG)</label><input id="p_dg" placeholder="e.g. DG-481" style="text-transform:uppercase;"></div>
+        <div><label for="p_job">Job no.</label><input id="p_job" placeholder="e.g. SER1-000701"></div>
+        <div><label for="p_part">Part</label><input id="p_part" placeholder="e.g. Oil filter"></div>
+        <div><label for="p_qty">Quantity</label><input id="p_qty" type="number" min="0" step="any" value="1"></div>
+        <div><label for="p_issue">NetSonic issue no.</label><input id="p_issue" placeholder="e.g. ISS1-001230"></div>
+        <div><label for="p_by">Issued by</label><input id="p_by" placeholder="your name"></div>
+        <div class="chk" style="align-self:end;"><input id="p_net" type="checkbox"> <span>Already entered in NetSonic</span></div>
+        <div class="full"><label for="p_notes">Notes</label><textarea id="p_notes" placeholder="optional"></textarea></div>
+      </div>
+    </div>
+
+    <div id="formBd" style="display:none;">
+      <div class="grid">
+        <div><label for="b_time">Time</label><input id="b_time" type="time"></div>
+        <div><label for="b_dg">Generator (DG)</label><input id="b_dg" placeholder="e.g. DG-471" style="text-transform:uppercase;"></div>
+        <div class="full"><label for="b_problem">What failed</label><input id="b_problem" placeholder="e.g. Engine overheating, low oil pressure"></div>
+        <div class="full"><label for="b_action">What was done</label><input id="b_action" placeholder="e.g. Replaced thermostat, topped up coolant"></div>
+        <div><label for="b_parts">Parts used</label><input id="b_parts" placeholder="optional"></div>
+        <div><label for="b_by">Reported / attended by</label><input id="b_by" placeholder="your name"></div>
+        <div class="chk"><input id="b_open" type="checkbox" checked> <span>Still open</span></div>
+        <div class="full"><label for="b_notes">Notes</label><textarea id="b_notes" placeholder="optional"></textarea></div>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:12px;"><button id="save">Save entry</button></div>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:16px;margin:0 0 10px;">Entries for <span id="dayLabel"></span></h2>
+    <div id="list"><div class="empty">Loading…</div></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var TOKEN=null; try{ TOKEN=localStorage.getItem('deluxeFleetToken'); }catch(e){}
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function hdrs(){ return {'Content-Type':'application/json','Authorization':'Bearer '+(TOKEN||'')}; }
+  function say(t,ok){ $('msg').textContent=t||''; $('msg').className='msg '+(ok?'ok':'bad-t'); }
+  function todayDubai(){ return new Date(Date.now()+4*3600000).toISOString().slice(0,10); }
+  function dayValue(){ return $('day').value || todayDubai(); }
+  var kind='part';
+
+  function setKind(k){
+    kind=k;
+    $('tabPart').classList.toggle('on',k==='part'); $('tabBd').classList.toggle('on',k==='breakdown');
+    $('formPart').style.display=k==='part'?'':'none'; $('formBd').style.display=k==='breakdown'?'':'none';
+    $('save').textContent=k==='part'?'Save part issue':'Save breakdown';
+  }
+  $('tabPart').addEventListener('click',function(){ setKind('part'); });
+  $('tabBd').addEventListener('click',function(){ setKind('breakdown'); });
+
+  function load(){
+    var d=dayValue();
+    $('dayLabel').textContent=d;
+    fetch('/api/dailylog?date='+encodeURIComponent(d),{headers:hdrs(),cache:'no-store'})
+      .then(function(r){ if(!r.ok) throw new Error('http'+r.status); return r.json(); })
+      .then(function(data){ render(data); })
+      .catch(function(){ $('list').innerHTML='<div class="empty">Could not load. Sign in again from the menu, then reopen this page.</div>'; });
+  }
+
+  function render(data){
+    var s=data.summary||{};
+    $('chips').innerHTML=
+      '<div class="chip"><span>Parts issued</span><b>'+(s.parts||0)+'</b></div>'+
+      '<div class="chip '+((s.partsNotInNetsonic||0)>0?'bad':'ok')+'"><span>Not yet in NetSonic</span><b>'+(s.partsNotInNetsonic||0)+'</b></div>'+
+      '<div class="chip"><span>Breakdowns</span><b>'+(s.breakdowns||0)+'</b></div>'+
+      '<div class="chip '+((s.breakdownsOpen||0)>0?'bad':'ok')+'"><span>Still open</span><b>'+(s.breakdownsOpen||0)+'</b></div>';
+    var items=data.items||[];
+    if(!items.length){ $('list').innerHTML='<div class="empty">Nothing logged for this day yet.</div>'; return; }
+    $('list').innerHTML='<table><thead><tr><th>Time</th><th>Type</th><th>DG</th><th>Job</th><th>Details</th><th>NetSonic / status</th><th></th></tr></thead><tbody>'+
+      items.map(function(x){
+        var tag=x.type==='part'?'<span class="tag part">Part</span>':'<span class="tag bd">Breakdown</span>';
+        var details, status;
+        if(x.type==='part'){
+          details=esc(x.part)+' × '+esc(x.qty)+(x.issuedBy?(' · by '+esc(x.issuedBy)):'');
+          status='<button class="small '+(x.inNetsonic?'sec':'')+'" data-net="'+esc(x.id)+'" data-val="'+(x.inNetsonic?'0':'1')+'">'+(x.inNetsonic?'✓ In NetSonic':'Not in NetSonic – mark done')+'</button>'+
+            (x.issueNo?('<div style="color:var(--muted);font-size:12px;margin-top:4px;">'+esc(x.issueNo)+'</div>'):'');
+        } else {
+          details=esc(x.problem)+(x.action?(' → '+esc(x.action)):'')+(x.partsUsed?(' · parts: '+esc(x.partsUsed)):'');
+          status='<button class="small '+(x.open?'red':'sec')+'" data-open="'+esc(x.id)+'" data-val="'+(x.open?'0':'1')+'">'+(x.open?'Open – mark closed':'✓ Closed – reopen')+'</button>';
+        }
+        return '<tr><td>'+esc(x.time||'—')+'</td><td>'+tag+'</td><td><b>'+esc(x.dg)+'</b></td><td>'+esc(x.job||'—')+'</td><td>'+details+(x.notes?('<div style="color:var(--muted);font-size:12px;">'+esc(x.notes)+'</div>'):'')+'</td><td>'+status+'</td><td class="noprint"><button class="small red" data-del="'+esc(x.id)+'">Delete</button></td></tr>';
+      }).join('')+'</tbody></table>';
+  }
+
+  $('save').addEventListener('click',function(){
+    say('',true);
+    var body;
+    if(kind==='part'){
+      body={type:'part',date:dayValue(),time:$('p_time').value,dg:$('p_dg').value,job:$('p_job').value,part:$('p_part').value,qty:$('p_qty').value,issueNo:$('p_issue').value,issuedBy:$('p_by').value,inNetsonic:$('p_net').checked,notes:$('p_notes').value};
+    } else {
+      body={type:'breakdown',date:dayValue(),time:$('b_time').value,dg:$('b_dg').value,problem:$('b_problem').value,action:$('b_action').value,partsUsed:$('b_parts').value,reportedBy:$('b_by').value,open:$('b_open').checked,notes:$('b_notes').value};
+    }
+    $('save').disabled=true;
+    fetch('/api/dailylog/add',{method:'POST',headers:hdrs(),body:JSON.stringify(body)})
+      .then(function(r){ return r.json().catch(function(){return{};}).then(function(d){ return {ok:r.ok,status:r.status,d:d}; }); })
+      .then(function(x){
+        if(x.status===401){ say('Please sign in again from the menu.',false); return; }
+        if(!x.ok){ say(x.d.error||'Could not save.',false); return; }
+        say('Saved.',true);
+        if(kind==='part'){ ['p_time','p_dg','p_job','p_part','p_issue','p_notes'].forEach(function(id){ $(id).value=''; }); $('p_qty').value='1'; $('p_net').checked=false; }
+        else { ['b_time','b_dg','b_problem','b_action','b_parts','b_notes'].forEach(function(id){ $(id).value=''; }); $('b_open').checked=true; }
+        load();
+      })
+      .catch(function(){ say('Could not reach the server. Try again.',false); })
+      .then(function(){ $('save').disabled=false; });
+  });
+
+  $('list').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    var id, url, body;
+    if(b.hasAttribute('data-net')){ url='/api/dailylog/update'; body={id:b.getAttribute('data-net'),inNetsonic:b.getAttribute('data-val')==='1'}; }
+    else if(b.hasAttribute('data-open')){ url='/api/dailylog/update'; body={id:b.getAttribute('data-open'),open:b.getAttribute('data-val')==='1'}; }
+    else if(b.hasAttribute('data-del')){
+      if(!confirm('Delete this entry?')) return;
+      fetch('/api/dailylog/remove',{method:'POST',headers:hdrs(),body:JSON.stringify({id:b.getAttribute('data-del')})}).then(function(){ load(); }).catch(function(){ say('Could not delete.',false); });
+      return;
+    } else return;
+    fetch(url,{method:'POST',headers:hdrs(),body:JSON.stringify(body)})
+      .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+      .then(function(){ load(); })
+      .catch(function(){ say('Could not update. Try again.',false); });
+  });
+
+  $('day').value=todayDubai();
+  $('day').addEventListener('change',load);
+  $('print').addEventListener('click',function(){ window.print(); });
+  setKind('part');
+  load();
+})();
+</script>
+</body>
+</html>
