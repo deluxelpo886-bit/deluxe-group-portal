@@ -1705,7 +1705,7 @@ app.get('/api/service/status', fleetProtect, (req, res) => {
           g.currentHours = Number(o.currentHours);
           if (o.currentHoursDate) g.currentHoursDate = o.currentHoursDate;
         }
-        if (o.nextServiceDate) g.nextServiceDate = o.nextServiceDate;
+        if (o.nextServiceDate) { g.nextServiceDate = o.nextServiceDate; g.forcedNextDate = true; }
       }
     }
     const h = hm[g.dg];

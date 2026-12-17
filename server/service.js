@@ -409,7 +409,8 @@ function classifyDue(g, todayStr, opts) {
     return { state: 'snoozed', send: false, confirmed: false, snoozeUntil: String(g.snoozeUntil).slice(0, 10), label: 'Skipped until ' + String(g.snoozeUntil).slice(0, 10) };
   }
 
-  const hasReading = g.currentHours != null && isFinite(Number(g.currentHours));
+  // A next-service date set by the office (forcedNextDate) takes priority over an older hour reading.
+  const hasReading = g.currentHours != null && isFinite(Number(g.currentHours)) && !g.forcedNextDate;
   if (hasReading) {
     const reading = Number(g.currentHours);
     const left = Math.round(Number(g.nextService) - reading);
