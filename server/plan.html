@@ -281,7 +281,8 @@
       +'<button class="msave" data-save="'+esc(dg)+'">✓ Save</button>'
       +'<button class="mserv" data-serv="'+esc(dg)+'" title="Mark serviced — advance to next cycle">🔧</button>'
       +'<span class="mdelta" id="md-'+esc(dg)+'"></span>'
-      +'</span></div>';
+      +'</span></div>'
+      +'<div class="mtr"><span class="ml">📅 Next service date</span><span class="mx"><input type="date" id="nd-'+esc(dg)+'"><button class="msave" data-setnd="'+esc(dg)+'">📅 Set date</button><span class="mdelta" id="ndm-'+esc(dg)+'"></span></span></div>';
   }
   function flashPlanDelta(dg,hours,next){
     var el=$('md-'+dg); if(!el) return;
@@ -289,6 +290,16 @@
       el.textContent=(left<=0?(Math.abs(left)+'h OVER'):(left+'h left'));
       el.className='mdelta '+(left<=0?'bad':(left<=50?'warn':'ok'));
     } else { el.textContent='saved ✓'; el.className='mdelta ok'; }
+  }
+  // Next service date set from the plan (hour meter pending). Saved as the map does, so the plan and map both follow it.
+  function saveNextDate(dg){
+    var inp=document.getElementById('nd-'+dg); var v=inp?inp.value:'';
+    if(!v){ if(inp) inp.focus(); return; }
+    var btn=document.querySelector('button[data-setnd="'+dg+'"]'); if(btn) btn.textContent='…';
+    fetch('/api/fleet/override',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},authHeaders()),body:JSON.stringify({dg:dg,nextServiceDate:v})})
+      .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+      .then(function(){ if(btn){ btn.textContent='✓ Set'; btn.classList.add('done'); } load(); })
+      .catch(function(){ if(btn) btn.textContent='Retry'; var m=$('ndm-'+dg); if(m){ m.textContent='not saved — check connection'; m.className='mdelta bad'; } });
   }
   function savePlanMeter(dg){
     var inp=document.querySelector('input[data-mdg="'+dg+'"]'); if(!inp) return;
@@ -541,6 +552,9 @@
     // Save a reading to the system (updates hours-left / schedule live).
     $('out').querySelectorAll('button[data-save]').forEach(function(b){
       b.addEventListener('click',function(){ savePlanMeter(b.getAttribute('data-save')); });
+    });
+    $('out').querySelectorAll('button[data-setnd]').forEach(function(b){
+      b.addEventListener('click',function(){ saveNextDate(b.getAttribute('data-setnd')); });
     });
     // Mark serviced — logs the service and advances the unit to its next cycle.
     $('out').querySelectorAll('button[data-serv]').forEach(function(b){
