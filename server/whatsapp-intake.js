@@ -10,8 +10,8 @@
  * keeps a mistyped message from changing real records.
  *
  * Environment variables:
- *   WHATSAPP_WEBHOOK_TOKEN     shared secret the provider sends in the
- *                              x-webhook-token header. Unset = intake disabled.
+ *   WHATSAPP_WEBHOOK_TOKEN     shared secret, sent as the x-webhook-token header
+ *                              or as ?token= in the webhook URL. Unset = disabled.
  *   WHATSAPP_ALLOWED_NUMBERS   technicians allowed to report, as digits with
  *                              a name: "971551234567:Ramesh,971541234567:Sonu".
  *                              Unset = every message is refused.
@@ -24,6 +24,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const express = require('express');
 
 const DIR = path.dirname(process.env.DB_PATH || path.join(__dirname, '..', 'data', 'deluxe.db'));
 const FILE = path.join(DIR, 'whatsapp-inbox.json');
@@ -106,10 +107,13 @@ function register(app, deps) {
 
   // Provider webhook. Accepts {from, text, name, messageId} or Twilio-style
   // {From: "whatsapp:+971...", Body, MessageSid}.
-  app.post('/api/whatsapp/inbound', (req, res) => {
+  // Twilio posts form data and cannot send custom headers, so the token may be
+  // sent as a header or as ?token= in the webhook URL.
+  app.post('/api/whatsapp/inbound', express.urlencoded({ extended: false }), (req, res) => {
     const expected = process.env.WHATSAPP_WEBHOOK_TOKEN || '';
     if (!expected) return res.status(503).json({ error: 'WhatsApp intake is not configured' });
-    if (req.get('x-webhook-token') !== expected) return res.status(401).json({ error: 'Unauthorised' });
+    const given = req.get('x-webhook-token') || String(req.query.token || '');
+    if (given !== expected) return res.status(401).json({ error: 'Unauthorised' });
     const b = req.body || {};
     const from = String(b.from || b.From || '').replace(/^whatsapp:/i, '');
     const text = String(b.text || b.Body || '');
