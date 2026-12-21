@@ -110,6 +110,22 @@ if (!STORAGE_PERSISTENT) {
 } else {
   console.log('[STORAGE] Persistent storage enabled (DB_PATH set): ' + DATA_DIR);
 }
+// Write test: most stores save quietly and ignore write errors, so an entry can
+// look saved while nothing reaches the disk. Prove the folder is writable at
+// boot, log it loudly if not, and expose the result on /api/health.
+const STORAGE_WRITABLE = (() => {
+  try {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    const probe = path.join(DATA_DIR, '.write-test');
+    fs.writeFileSync(probe, new Date().toISOString());
+    fs.unlinkSync(probe);
+    console.log('[STORAGE] Write test passed: ' + DATA_DIR);
+    return true;
+  } catch (e) {
+    console.error('[STORAGE] WRITE TEST FAILED in ' + DATA_DIR + ': ' + (e && e.message) + ' - entries will NOT be saved.');
+    return false;
+  }
+})();
 
 // One-time import of the full fleet's service data from the final asset list.
 // Guarded by a marker file per version, so it's safe to leave wired in across
@@ -950,7 +966,7 @@ app.post('/api/send-alerts/:company', authRequired, validCompany, async (req, re
 app.use('/api/ops', createOpsRouter({ authRequired }));
 
 // ---------- Health check ----------
-app.get('/api/health', (req, res) => res.json({ ok: true, time: new Date().toISOString(), storagePersistent: STORAGE_PERSISTENT, aiConfigured: !!process.env.ANTHROPIC_API_KEY }));
+app.get('/api/health', (req, res) => res.json({ ok: true, time: new Date().toISOString(), storagePersistent: STORAGE_PERSISTENT, storageWritable: STORAGE_WRITABLE, storageDir: DATA_DIR, aiConfigured: !!process.env.ANTHROPIC_API_KEY }));
 
 // ---------- Live fleet: login + vehicle positions (Total Secure / Traccar) ----
 // The /fleet map link is protected by a dedicated "Deluxe Operations" login.
