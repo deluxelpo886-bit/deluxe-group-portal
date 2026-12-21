@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WhatsApp inbox</title>
+<style>
+  :root{--bg:#0b1016;--card:#141c26;--line:#25303d;--tx:#e8eef5;--mut:#8ea0b4;--amb:#f4a83a;--grn:#2fbf71;--red:#e5604f;}
+  @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#f5f7fa;--card:#fff;--line:#dfe5ec;--tx:#1d2733;--mut:#5f6f82;}}
+  :root[data-theme="light"]{--bg:#f5f7fa;--card:#fff;--line:#dfe5ec;--tx:#1d2733;--mut:#5f6f82;}
+  body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;}
+  header{padding:18px 16px 8px;}
+  h1{font-size:20px;margin:0 0 4px;}
+  .sub{color:var(--mut);font-size:13px;}
+  main{padding:8px 16px 40px;max-width:720px;margin:0 auto;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0;}
+  .top{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut);}
+  .txt{margin:10px 0;font-size:15px;white-space:pre-wrap;}
+  .tag{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;background:var(--line);}
+  .warn{color:var(--red);font-size:13px;margin:6px 0;}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+  input,select{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--tx);}
+  input[type=number]{width:110px;}
+  button{font:inherit;font-weight:700;padding:10px 14px;border-radius:10px;border:0;cursor:pointer;}
+  .ok{background:var(--grn);color:#042016;}
+  .no{background:var(--line);color:var(--tx);}
+  .empty{color:var(--mut);text-align:center;padding:30px 0;}
+  #msg{position:fixed;left:16px;right:16px;bottom:16px;padding:12px;border-radius:10px;background:var(--card);border:1px solid var(--line);display:none;}
+</style></head>
+<body>
+<header>
+  <h1>WhatsApp inbox</h1>
+  <div class="sub">Technician reports wait here until someone approves them. Nothing is saved to the service log before approval.</div>
+</header>
+<main id="list"><div class="empty">Loading…</div></main>
+<div id="msg"></div>
+<script>
+(function(){
+  var TOKEN=null; try{ TOKEN=localStorage.getItem('deluxeFleetToken'); }catch(e){}
+  function hdrs(){ return {'Content-Type':'application/json','Authorization':'Bearer '+(TOKEN||'')}; }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function say(t,ok){ var m=document.getElementById('msg'); m.textContent=t; m.style.display='block'; m.style.borderColor=ok?'var(--grn)':'var(--red)'; setTimeout(function(){m.style.display='none';},3000); }
+  function when(iso){ try{ return new Date(iso).toLocaleString('en-GB',{timeZone:'Asia/Dubai',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}); }catch(e){ return iso||''; } }
+
+  function card(it){
+    var p=it.parsed||{}; var issues=(p.issues||[]);
+    var pending = it.status==='pending';
+    var badge = it.status==='approved' ? '<span class="tag" style="background:var(--grn);color:#042016">Approved</span>'
+              : it.status==='rejected' ? '<span class="tag">Rejected</span>'
+              : '<span class="tag" style="background:var(--amb);color:#1a1200">Pending</span>';
+    var html='<div class="card" data-id="'+esc(it.id)+'">'
+      +'<div class="top"><span>'+esc(it.name)+' · '+when(it.receivedAt)+'</span>'+badge+'</div>'
+      +'<div class="txt">'+esc(it.text)+'</div>';
+    if(issues.length){ html+='<div class="warn">'+issues.map(esc).join(' · ')+'</div>'; }
+    if(pending){
+      html+='<div class="row">'
+        +'<input data-f="dg" placeholder="DG-" value="'+esc(p.dg||'')+'" style="width:100px">'
+        +'<select data-f="type"><option value="service"'+(p.type==='service'?' selected':'')+'>Service</option>'
+        +'<option value="breakdown"'+(p.type==='breakdown'?' selected':'')+'>Breakdown</option>'
+        +'<option value="note"'+(p.type==='note'?' selected':'')+'>Note only</option></select>'
+        +'<input data-f="hours" type="number" inputmode="numeric" placeholder="hours" value="'+esc(p.hours||'')+'">'
+        +'</div><div class="row">'
+        +'<label><input type="checkbox" data-f="oil"'+(p.oil?' checked':'')+'> Oil</label>'
+        +'<label><input type="checkbox" data-f="oilFilter"'+(p.oilFilter?' checked':'')+'> Oil filter</label>'
+        +'<label><input type="checkbox" data-f="fuelFilter"'+(p.fuelFilter?' checked':'')+'> Fuel filter</label>'
+        +'<label><input type="checkbox" data-f="airFilter"'+(p.airFilter?' checked':'')+'> Air filter</label>'
+        +'</div><div class="row">'
+        +'<button class="ok" data-act="approve">Approve</button>'
+        +'<button class="no" data-act="reject">Reject</button>'
+        +'</div>';
+    }
+    return html+'</div>';
+  }
+
+  function collect(c){
+    var o={};
+    c.querySelectorAll('[data-f]').forEach(function(el){
+      var k=el.getAttribute('data-f');
+      if(el.type==='checkbox') o[k]=el.checked;
+      else o[k]=el.value;
+    });
+    o.hours = o.hours ? Number(o.hours) : null;
+    return o;
+  }
+
+  function load(){
+    fetch('/api/whatsapp/inbox',{headers:hdrs(),cache:'no-store'})
+      .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(j){
+        var items=(j.items||[]).filter(function(x){return x.status==='pending';});
+        var el=document.getElementById('list');
+        el.innerHTML = items.length ? items.map(card).join('') : '<div class="empty">No pending messages.</div>';
+      })
+      .catch(function(){ document.getElementById('list').innerHTML='<div class="empty">Could not load. Sign in to the portal first.</div>'; });
+  }
+
+  document.getElementById('list').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-act]'); if(!b) return;
+    var c=b.closest('.card'); var id=c.getAttribute('data-id');
+    var act=b.getAttribute('data-act');
+    var body=act==='approve'? collect(c) : {};
+    b.disabled=true;
+    fetch('/api/whatsapp/inbox/'+encodeURIComponent(id)+'/'+act,{method:'POST',headers:hdrs(),body:JSON.stringify(body)})
+      .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error||'Failed'); return j; }); })
+      .then(function(){ say(act==='approve'?'Approved and saved.':'Rejected.',true); load(); })
+      .catch(function(err){ b.disabled=false; say(err.message||'Could not save.',false); });
+  });
+
+  load();
+})();
+</script>
+</body></html>

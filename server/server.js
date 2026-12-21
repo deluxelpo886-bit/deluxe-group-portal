@@ -1201,7 +1201,7 @@ const GATED_PAGES = new Set([
   '/enquiries', '/spares', '/specs', '/strategy', '/health', '/breakdowns', '/flags',
   '/growth', '/sales', '/marketing', '/utilisation', '/usage', '/workshop',
   '/vehicles', '/cars', '/tracking',
-  '/genset', '/history', '/profile', '/assets-master', '/shifts-live', '/daily-log',
+  '/genset', '/history', '/profile', '/assets-master', '/shifts-live', '/daily-log', '/whatsapp-inbox',
   '/netsonic', '/integration', '/erp',
   '/netsonic-cost', '/netsonic-costing', '/integration-cost', '/erp-cost',
   '/exec', '/exec-dashboard', '/executive', '/finance-dashboard', '/boss',
@@ -2130,6 +2130,13 @@ app.post('/api/assets/remove', fleetProtect, (req, res) => {
   res.json({ ok: assetMaster.remove((req.body || {}).dg) });
 });
 // Daily log: spare-part issues and breakdowns (see server/dailylog.js).
+// WhatsApp intake: technician messages wait in a review inbox (see server/whatsapp-intake.js).
+require('./whatsapp-intake').register(app, { fleetProtect, serviceLog, breakdowns });
+app.get('/whatsapp-inbox', (req, res) => {
+  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self' data:;");
+  res.set('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'whatsapp-inbox.html'), { cacheControl: false });
+});
 const dailylog = require('./dailylog');
 app.get('/daily-log', (req, res) => {
   res.setHeader(
