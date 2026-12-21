@@ -1705,8 +1705,14 @@ app.get('/api/service/status', fleetProtect, (req, res) => {
           g.currentHours = Number(o.currentHours);
           if (o.currentHoursDate) g.currentHoursDate = o.currentHoursDate;
         }
-        if (o.nextServiceDate) { g.nextServiceDate = o.nextServiceDate; g.forcedNextDate = true; }
       }
+      // A next-service date saved by the office is compared by full timestamp,
+      // not by day: saving it on the same day as a service log must still apply
+      // (the day-only tie above was silently dropping it). A service logged after
+      // the save still wins.
+      const svcStamp = String(g.updatedAt || '');
+      const dateSavedLater = !!o.nextServiceDate && (!svcStamp || String(o.updatedAt || '') > svcStamp);
+      if (dateSavedLater) { g.nextServiceDate = o.nextServiceDate; g.forcedNextDate = true; }
     }
     const h = hm[g.dg];
     if (h) { g.offHire = !!h.offHire; g.hireSince = h.since; g.hireNote = h.note; }
