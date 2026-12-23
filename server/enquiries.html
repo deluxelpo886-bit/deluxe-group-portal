@@ -42,6 +42,24 @@
   #overlay{position:fixed;inset:0;background:rgba(13,30,50,.78);display:none;align-items:center;justify-content:center;padding:20px;z-index:50;}
   #overlay .card{background:#fff;color:#111;border-radius:14px;padding:24px;max-width:340px;width:100%;}
   #overlay input{width:100%;border:1px solid #ccc;border-radius:8px;padding:9px 11px;margin-bottom:10px;font-size:14px;color:#111;}
+
+  .due{color:#e74c3c;font-weight:800;} .soon{color:var(--amber);font-weight:700;}
+  .fu{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;}
+  .fu .item{font-size:13px;margin:6px 0;color:var(--tx);} .fu .item span{color:var(--muted);font-size:12px;}
+  .form{display:none;margin-top:10px;background:#0f141b;border:1px solid var(--line);border-radius:10px;padding:10px;}
+  .form.on{display:block;} .form input,.form textarea{width:100%;margin-top:6px;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:#0b1016;color:var(--tx);box-sizing:border-box;}
+  .form textarea{min-height:60px;}
+  .form .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center;}
+  @media print{
+    body{background:#fff !important;color:#000 !important;}
+    .bar,.act,.form,.fu .btnrow,button,#overlay,header,nav,.sidebar,.co{display:none !important;}
+    .card{border:1px solid #999 !important;background:#fff !important;color:#000 !important;break-inside:avoid;page-break-inside:avoid;}
+    .card .meta,.card .when,.card .msg,.fu .item,.fu .item span{color:#000 !important;}
+    .card .msg{background:#fff !important;border:1px solid #bbb !important;}
+    h1{font-size:18px;}
+    #print-head{display:block !important;margin-bottom:10px;font-size:12px;}
+  }
+  #print-head{display:none;}
 </style>
   <link rel="stylesheet" href="/portal-polish.css?v=3">
 
@@ -53,8 +71,9 @@
   <div class="co">Requests from the public rental site (/rent)</div>
   <div class="bar">
     <span class="pillcount" id="cnt">—</span>
-    <select id="filter"><option value="">All</option><option value="New">New</option><option value="Contacted">Contacted</option><option value="Closed">Closed</option></select>
+    <select id="filter"><option value="">All</option><option value="New">New</option><option value="Contacted">Contacted</option><option value="Closed">Closed</option><option value="due">Follow-up due</option></select>
     <span style="flex:1;"></span>
+    <button class="btn ghost" id="printBtn">🖨 Print / PDF</button>
     <button class="btn ghost" id="refresh">↻ Refresh</button>
   </div>
   <div id="list"></div>
@@ -105,26 +124,89 @@
     }catch(e){ $('list').innerHTML='<div class="empty">Failed to load.</div>'; }
   }
 
+  var TODAY = new Date().toISOString().slice(0,10);
+  function waMsg(e){ return 'Dear '+(e.name||'Sir/Madam')+', thank you for your enquiry to Deluxe Heavy Equipment Rental. How can we help you today?'; }
+  function waHref(e){ var n=(e.whatsapp||e.phone||''); var base=waLink(n); return base+'?text='+encodeURIComponent(waMsg(e)); }
+  function dueState(e){
+    if(!e.nextFollowUp || e.status==='Closed') return '';
+    if(e.nextFollowUp < TODAY) return 'due';
+    if(e.nextFollowUp === TODAY) return 'soon';
+    return '';
+  }
   function render(){
     var f=$('filter').value;
-    var rows=ALL.filter(function(e){ return !f || e.status===f; });
+    var rows=ALL.filter(function(e){
+      if(f==='due') return dueState(e)!=='' ;
+      return !f || e.status===f;
+    });
+    rows.sort(function(a,b){ var da=dueState(a)==='due'?0:1, db=dueState(b)==='due'?0:1; return da-db; });
     if(!rows.length){ $('list').innerHTML='<div class="empty">No enquiries'+(f?(' ('+f+')'):'')+'.</div>'; return; }
     $('list').innerHTML=rows.map(function(e){
+      var num=e.whatsapp||e.phone||'';
       var phone=esc(e.phone||'');
-      var phoneHtml=e.phone?('<a class="link" href="tel:'+phone+'">'+phone+'</a> · <a class="link" href="'+waLink(e.phone)+'" target="_blank" rel="noopener">WhatsApp</a>'):'<span style="color:var(--muted)">no phone</span>';
-      return '<div class="card '+(e.status==='New'?'new':'')+'">'
+      var contact = (e.phone?('<a class="link" href="tel:'+phone+'">'+phone+'</a>'):'<span style="color:var(--muted)">no phone</span>')
+        + (num?(' · <a class="link" href="'+esc(waHref(e))+'" target="_blank" rel="noopener">WhatsApp '+esc(num)+'</a>'):'');
+      var ds = dueState(e);
+      var dueTxt = e.nextFollowUp ? (' · next follow-up <span class="'+(ds==='due'?'due':(ds==='soon'?'soon':''))+'">'+esc(e.nextFollowUp)+(ds==='due'?' (overdue)':(ds==='soon'?' (today)':''))+'</span>') : '';
+      var fus=(e.followUps||[]).slice(0,3).map(function(x){ return '<div class="item">'+esc(x.note)+' <span>· '+fmt(x.at)+' by '+esc(x.by||'office')+(x.nextDate?(' · next '+esc(x.nextDate)):'')+'</span></div>'; }).join('');
+      return '<div class="card '+(e.status==='New'?'new':'')+'" data-id="'+esc(e.id)+'">'
         +'<div class="h"><span class="nm">'+(esc(e.name)||'(no name)')+'</span><span class="chip '+esc(e.status)+'">'+esc(e.status)+'</span><span class="when">'+fmt(e.at)+'</span></div>'
-        +'<div class="meta">'+phoneHtml+(e.company?(' · '+esc(e.company)):'')+(e.kva?(' · needs <b>'+esc(e.kva)+'</b>'):'')+'</div>'
+        +'<div class="meta">'+contact+(e.company?(' · '+esc(e.company)):'')+(e.kva?(' · needs <b>'+esc(e.kva)+'</b>'):'')+dueTxt+'</div>'
         +(e.message?('<div class="msg">'+esc(e.message)+'</div>'):'')
+        +(fus?('<div class="fu"><div style="font-size:12px;color:var(--muted);margin-bottom:4px;">Follow-up history</div>'+fus+'</div>'):'')
         +'<div class="act">'
-          +'<select data-id="'+e.id+'" class="st"><option'+(e.status==='New'?' selected':'')+'>New</option><option'+(e.status==='Contacted'?' selected':'')+'>Contacted</option><option'+(e.status==='Closed'?' selected':'')+'>Closed</option></select>'
+          +'<select data-id="'+esc(e.id)+'" class="st"><option'+(e.status==='New'?' selected':'')+'>New</option><option'+(e.status==='Contacted'?' selected':'')+'>Contacted</option><option'+(e.status==='Closed'?' selected':'')+'>Closed</option></select>'
+          +'<button class="btn ghost" data-fu="'+esc(e.id)+'">+ Follow-up</button>'
+          +'<button class="btn ghost" data-ed="'+esc(e.id)+'">Edit</button>'
           +'<span style="flex:1;"></span>'
-          +'<button class="x" data-del="'+e.id+'">Delete</button>'
-        +'</div></div>';
+          +'<button class="x" data-del="'+esc(e.id)+'">Delete</button>'
+        +'</div>'
+        +'<div class="form" id="fu-'+esc(e.id)+'"><textarea placeholder="What did you say or agree? e.g. called, asked for quotation for 250 kVA" id="fu-note-'+esc(e.id)+'"></textarea>'
+          +'<div class="row"><label style="font-size:12px;color:var(--muted);">Next follow-up <input type="date" id="fu-date-'+esc(e.id)+'" style="width:auto;margin-top:0;"></label>'
+          +'<button class="btn" data-savefu="'+esc(e.id)+'">Save follow-up</button><button class="btn ghost" data-cancel="'+esc(e.id)+'">Cancel</button></div></div>'
+        +'<div class="form" id="ed-'+esc(e.id)+'">'
+          +'<input placeholder="Name" id="ed-name-'+esc(e.id)+'" value="'+esc(e.name||'')+'">'
+          +'<input placeholder="Phone" id="ed-phone-'+esc(e.id)+'" value="'+esc(e.phone||'')+'">'
+          +'<input placeholder="WhatsApp number (if different)" id="ed-wa-'+esc(e.id)+'" value="'+esc(e.whatsapp||'')+'">'
+          +'<input placeholder="Company" id="ed-co-'+esc(e.id)+'" value="'+esc(e.company||'')+'">'
+          +'<input placeholder="kVA needed" id="ed-kva-'+esc(e.id)+'" value="'+esc(e.kva||'')+'">'
+          +'<div class="row"><button class="btn" data-saveed="'+esc(e.id)+'">Save details</button><button class="btn ghost" data-cancel="'+esc(e.id)+'">Cancel</button></div></div>'
+        +'</div>';
     }).join('');
     $('list').querySelectorAll('select.st').forEach(function(s){ s.addEventListener('change',function(){ setStatus(s.getAttribute('data-id'),s.value); }); });
     $('list').querySelectorAll('[data-del]').forEach(function(b){ b.addEventListener('click',function(){ if(confirm('Delete this enquiry?'))del(b.getAttribute('data-del')); }); });
+    $('list').querySelectorAll('[data-fu]').forEach(function(b){ b.addEventListener('click',function(){ toggle('fu-'+b.getAttribute('data-fu')); }); });
+    $('list').querySelectorAll('[data-ed]').forEach(function(b){ b.addEventListener('click',function(){ toggle('ed-'+b.getAttribute('data-ed')); }); });
+    $('list').querySelectorAll('[data-cancel]').forEach(function(b){ b.addEventListener('click',function(){ var id=b.getAttribute('data-cancel'); $('fu-'+id).classList.remove('on'); $('ed-'+id).classList.remove('on'); }); });
+    $('list').querySelectorAll('[data-savefu]').forEach(function(b){ b.addEventListener('click',function(){ saveFollow(b.getAttribute('data-savefu')); }); });
+    $('list').querySelectorAll('[data-saveed]').forEach(function(b){ b.addEventListener('click',function(){ saveEdit(b.getAttribute('data-saveed')); }); });
   }
+  function toggle(id){ var el=document.getElementById(id); if(el) el.classList.toggle('on'); }
+  async function saveFollow(id){
+    var note=$('fu-note-'+id).value.trim();
+    if(!note){ alert('Write what was said or done.'); return; }
+    try{
+      var r=await fetch('/api/enquiries/followup',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},authHeaders()),body:JSON.stringify({id:id,note:note,nextDate:$('fu-date-'+id).value,by:'office'})});
+      var d=await r.json(); if(!r.ok) throw new Error(d.error||'Could not save');
+      load();
+    }catch(e){ alert(e.message); }
+  }
+  async function saveEdit(id){
+    try{
+      var r=await fetch('/api/enquiries/update',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},authHeaders()),body:JSON.stringify({id:id,name:$('ed-name-'+id).value,phone:$('ed-phone-'+id).value,whatsapp:$('ed-wa-'+id).value,company:$('ed-co-'+id).value,kva:$('ed-kva-'+id).value})});
+      var d=await r.json(); if(!r.ok) throw new Error(d.error||'Could not save');
+      load();
+    }catch(e){ alert(e.message); }
+  }
+  // Print: a clean list of the current filter, for the office or a PDF.
+  function printList(){
+    var f=$('filter').value||'all';
+    var head=document.getElementById('print-head');
+    if(!head){ head=document.createElement('div'); head.id='print-head'; document.querySelector('.wrap, main, body').prepend(head); }
+    head.textContent='Rental enquiries ('+(f==='due'?'follow-up due':f)+') · printed '+new Date().toLocaleString('en-GB',{timeZone:'Asia/Dubai'})+' · Deluxe Heavy Equipment Rental L.L.C';
+    window.print();
+  }
+  $('printBtn').addEventListener('click', printList);
 
   async function setStatus(id,status){
     try{ await fetch('/api/enquiries/status',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},authHeaders()),body:JSON.stringify({id:id,status:status})}); load(); }catch(e){}

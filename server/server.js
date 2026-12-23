@@ -3051,6 +3051,18 @@ app.post('/api/enquiries/status', fleetProtect, (req, res) => {
   const b = req.body || {};
   res.json({ ok: true, item: enquiries.setStatus(b.id, b.status) });
 });
+app.post('/api/enquiries/followup', fleetProtect, (req, res) => {
+  try {
+    const it = enquiries.addFollowUp((req.body || {}).id, req.body || {});
+    if (!it) return res.status(404).json({ error: 'Enquiry not found' });
+    return res.json({ ok: true, item: it });
+  } catch (e) { return res.status(400).json({ error: (e && e.message) || 'Could not save' }); }
+});
+app.post('/api/enquiries/update', fleetProtect, (req, res) => {
+  const it = enquiries.update((req.body || {}).id, req.body || {});
+  if (!it) return res.status(404).json({ error: 'Enquiry not found' });
+  return res.json({ ok: true, item: it });
+});
 app.post('/api/enquiries/remove', fleetProtect, (req, res) => {
   res.json({ ok: !!enquiries.remove((req.body || {}).id) });
 });
