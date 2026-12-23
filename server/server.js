@@ -2129,7 +2129,8 @@ app.get('/api/assets', fleetProtect, (req, res) => {
 });
 app.post('/api/assets/add', fleetProtect, (req, res) => {
   try {
-    const existing = new Set(Object.keys(directory.getMap()));
+    // Include hidden (deleted) units too, so a deleted DG is restored, not duplicated.
+    const existing = new Set([...Object.keys(directory.getMap()), ...assetMaster.getAll().map((x) => x.dg)]);
     const a = assetMaster.add(req.body || {}, existing);
     // On Hire units are on hire; anything else starts off hire in the yard.
     try {
@@ -2143,20 +2144,30 @@ app.post('/api/assets/add', fleetProtect, (req, res) => {
 app.post('/api/assets/remove', fleetProtect, (req, res) => {
   res.json({ ok: assetMaster.remove((req.body || {}).dg) });
 });
-// Correct brand, kVA or serial for any unit that exists (built in or added from
-// the asset master). Stored as an override, so it survives restarts and deploys.
+// Edit any unit's details (built in or added from the asset master). Changes are
+// stored as overrides, so they survive restarts and deploys, and every page reads
+// them through the same directory (dashboard, home, map, service lists).
 app.post('/api/assets/details', fleetProtect, (req, res) => {
   const b = req.body || {};
   const dg = String(b.dg || '').trim().toUpperCase();
   if (!/^DG-\d{1,5}$/.test(dg)) return res.status(400).json({ error: 'DG number must look like DG-874' });
-  if (!directory.get(dg)) return res.status(404).json({ error: dg + ' is not in the fleet list. Add it in the asset master first.' });
+  if (!directory.get(dg)) return res.status(404).json({ error: dg + ' is not in the fleet list.' });
   const patch = {};
   if (b.brand !== undefined) patch.brand = String(b.brand).trim().slice(0, 60);
   if (b.serial !== undefined) patch.serial = String(b.serial).trim().slice(0, 60);
+  if (b.company !== undefined) patch.company = String(b.company).trim().slice(0, 80);
+  if (b.status !== undefined) patch.status = String(b.status).trim().slice(0, 40);
+  if (b.location !== undefined) patch.location = String(b.location).trim().slice(0, 120);
+  if (b.customer !== undefined) patch.customer = String(b.customer).trim().slice(0, 120);
   if (b.kva !== undefined && b.kva !== '') {
     const k = Number(b.kva);
     if (!isFinite(k) || k < 1 || k > 5000) return res.status(400).json({ error: 'kVA must be between 1 and 5000' });
     patch.kva = k;
+  }
+  if (b.rate !== undefined && b.rate !== '') {
+    const r = Number(b.rate);
+    if (!isFinite(r) || r < 0) return res.status(400).json({ error: 'Rate must be a positive number' });
+    patch.rate = r;
   }
   if (!Object.keys(patch).length) return res.status(400).json({ error: 'Nothing to change' });
   try {
@@ -2165,6 +2176,33 @@ app.post('/api/assets/details', fleetProtect, (req, res) => {
   } catch (e) {
     return res.status(400).json({ error: (e && e.message) || 'Could not save' });
   }
+});
+
+// Delete = hide the unit everywhere (map, dashboard, home, plan). Nothing is
+// erased, so Restore brings it back with its history.
+app.post('/api/assets/delete', fleetProtect, (req, res) => {
+  const dg = String((req.body || {}).dg || '').trim().toUpperCase();
+  if (!/^DG-\d{1,5}$/.test(dg)) return res.status(400).json({ error: 'DG number must look like DG-874' });
+  overrides.set(dg, { removed: true }, 'office');
+  return res.json({ ok: true, dg, removed: true });
+});
+app.post('/api/assets/restore', fleetProtect, (req, res) => {
+  const dg = String((req.body || {}).dg || '').trim().toUpperCase();
+  if (!/^DG-\d{1,5}$/.test(dg)) return res.status(400).json({ error: 'DG number must look like DG-874' });
+  overrides.set(dg, { removed: false }, 'office');
+  return res.json({ ok: true, dg, removed: false });
+});
+// Every unit the office can see or has deleted, with its current details.
+app.get('/api/assets/all', fleetProtect, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const dir = directory.getMap();
+  const ov = overrides.getAll();
+  const storeRows = {};
+  assetMaster.getAll().forEach((a) => { storeRows[a.dg] = a; });
+  const visible = Object.keys(dir).map((dg) => Object.assign({}, dir[dg], { dg, source: storeRows[dg] ? 'asset master' : 'built in', removed: false }));
+  // Deleted units: show their last known details (asset master rows keep them).
+  const hidden = Object.keys(ov).filter((dg) => ov[dg].removed && !dir[dg]).map((dg) => Object.assign({}, storeRows[dg] || {}, { dg, source: storeRows[dg] ? 'asset master' : 'built in', removed: true }));
+  res.json({ units: visible.concat(hidden), statuses: assetMaster.STATUSES, companies: assetMaster.COMPANIES });
 });
 // Daily log: spare-part issues and breakdowns (see server/dailylog.js).
 // Netsonic export upload: staged for review only (see server/netsonic-import.js).
