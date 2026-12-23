@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Netsonic import</title>
+<style>
+  :root{--bg:#0b1016;--card:#141c26;--line:#25303d;--tx:#e8eef5;--mut:#8ea0b4;--amb:#f4a83a;--grn:#2fbf71;--red:#e5604f;}
+  @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#f5f7fa;--card:#fff;--line:#dfe5ec;--tx:#1d2733;--mut:#5f6f82;}}
+  :root[data-theme="light"]{--bg:#f5f7fa;--card:#fff;--line:#dfe5ec;--tx:#1d2733;--mut:#5f6f82;}
+  body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;}
+  header{padding:18px 16px 8px;} h1{font-size:20px;margin:0 0 4px;} .sub{color:var(--mut);font-size:13px;}
+  main{padding:8px 16px 40px;max-width:900px;margin:0 auto;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0;}
+  .btn{font:inherit;font-weight:700;padding:10px 14px;border-radius:10px;border:0;cursor:pointer;background:var(--amb);color:#1a1200;}
+  .ghost{background:var(--line);color:var(--tx);}
+  .msg{font-size:13px;margin:8px 0;} .err{color:var(--red);} .ok{color:var(--grn);}
+  table{border-collapse:collapse;width:100%;font-size:12px;overflow-x:auto;display:block;}
+  th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;white-space:nowrap;}
+  th{color:var(--mut);font-weight:700;}
+  .scroll{overflow-x:auto;}
+  .muted{color:var(--mut);font-size:13px;}
+  .tag{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;background:var(--line);}
+</style></head>
+<body>
+<header>
+  <h1>Netsonic import</h1>
+  <div class="sub">Upload a CSV exported from Netsonic. It's stored for review. Nothing changes in the portal until the columns are mapped and confirmed.</div>
+</header>
+<main>
+  <div class="card">
+    <input id="file" type="file" accept=".csv,text/csv">
+    <div class="row" style="margin-top:10px"><button class="btn" id="send">Upload file</button></div>
+    <div id="msg" class="msg muted">In Excel, use File &gt; Save As &gt; CSV (Comma delimited) before uploading.</div>
+  </div>
+  <div id="list"><div class="muted">Loading…</div></div>
+</main>
+<script>
+(function(){
+  var TOKEN=null; try{ TOKEN=localStorage.getItem('deluxeFleetToken'); }catch(e){}
+  function hdrs(){ return {'Content-Type':'application/json','Authorization':'Bearer '+(TOKEN||'')}; }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function say(t,ok){ var m=document.getElementById('msg'); m.textContent=t; m.className='msg '+(ok?'ok':'err'); }
+  function when(iso){ try{ return new Date(iso).toLocaleString('en-GB',{timeZone:'Asia/Dubai',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}); }catch(e){ return iso||''; } }
+
+  function table(headers, rows){
+    if(!headers.length) return '<div class="muted">No columns.</div>';
+    var h='<div class="scroll"><table><thead><tr>'+headers.map(function(x){return '<th>'+esc(x)+'</th>';}).join('')+'</tr></thead><tbody>';
+    rows.forEach(function(r){ h+='<tr>'+headers.map(function(x){return '<td>'+esc(r[x])+'</td>';}).join('')+'</tr>'; });
+    return h+'</tbody></table></div>';
+  }
+
+  function card(it){
+    return '<div class="card" data-id="'+esc(it.id)+'">'
+      +'<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">'
+      +'<b>'+esc(it.filename)+'</b><span class="tag">'+esc(it.status)+'</span></div>'
+      +'<div class="muted">'+it.rowCount+' rows · '+it.headers.length+' columns · uploaded '+when(it.uploadedAt)+' by '+esc(it.uploadedBy)+'</div>'
+      +'<div style="margin-top:8px">'+table(it.headers, it.sample||[])+'</div>'
+      +'<div class="muted" style="margin-top:6px">Showing the first rows. Next step: map these columns once a real export has been checked.</div>'
+      +'<div style="margin-top:8px"><button class="btn ghost" data-act="discard">Discard</button></div>'
+      +'</div>';
+  }
+
+  function load(){
+    fetch('/api/netsonic-import',{headers:hdrs(),cache:'no-store'})
+      .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(j){
+        var items=j.imports||[];
+        document.getElementById('list').innerHTML = items.length ? items.map(card).join('') : '<div class="muted">No imports yet.</div>';
+      })
+      .catch(function(){ document.getElementById('list').innerHTML='<div class="muted">Could not load. Sign in to the portal first.</div>'; });
+  }
+
+  document.getElementById('send').addEventListener('click', function(){
+    var f=document.getElementById('file').files[0];
+    if(!f){ say('Choose a CSV file first.', false); return; }
+    var reader=new FileReader();
+    reader.onload=function(){
+      say('Uploading…', true);
+      fetch('/api/netsonic-import/upload',{method:'POST',headers:hdrs(),body:JSON.stringify({filename:f.name,text:reader.result})})
+        .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error||'Upload failed'); return j; }); })
+        .then(function(j){ say('Uploaded: '+j.import.rowCount+' rows, '+j.import.headers.length+' columns.', true); document.getElementById('file').value=''; load(); })
+        .catch(function(e){ say(e.message||'Upload failed', false); });
+    };
+    reader.readAsText(f);
+  });
+
+  document.getElementById('list').addEventListener('click', function(e){
+    var b=e.target.closest('button[data-act="discard"]'); if(!b) return;
+    var id=b.closest('.card').getAttribute('data-id');
+    if(!confirm('Discard this staged import?')) return;
+    fetch('/api/netsonic-import/'+encodeURIComponent(id)+'/discard',{method:'POST',headers:hdrs(),body:'{}'})
+      .then(function(r){ if(!r.ok) throw new Error('Could not discard'); load(); })
+      .catch(function(err){ say(err.message, false); });
+  });
+
+  load();
+})();
+</script>
+</body></html>
