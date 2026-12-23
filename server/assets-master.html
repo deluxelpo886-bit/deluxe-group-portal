@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Asset master – add generator</title>
+<title>Generators – asset master</title>
 <style>
   :root{--bg:#0a0e13;--card:#141b24;--card2:#171f29;--line:rgba(255,255,255,.1);--text:#eef3f7;--muted:#93a1b0;--amber:#f4a83a;--green:#41c98a;--red:#f0655a;--sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;}
   *{box-sizing:border-box;}
@@ -27,14 +27,18 @@
   th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top;}
   th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em;font-weight:700;}
   .empty{color:var(--muted);font-size:14px;padding:10px 0;}
+  .tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(255,255,255,.08);color:var(--muted);}
+  .tag.del{background:rgba(240,101,90,.15);color:var(--red);}
+  .acts{white-space:nowrap;} .acts button{margin-right:6px;}
+  button.small{padding:7px 11px;font-size:13px;}
 </style>
 <script src="/dx-theme.js?v=1"></script>
 </head>
 <body>
 <div class="wrap">
   <a class="back" href="/menu">← Back to menu</a>
-  <h1>Add a generator</h1>
-  <p class="sub">A new generator added here appears on the home page count, the genset list and the service views straight away.</p>
+  <h1>Generators</h1>
+  <p class="sub">Add, edit or delete generators. Changes show on the dashboard, the home page, the map and the service views straight away. Deleted units are hidden, not erased, and can be restored.</p>
 
   <div class="card">
     <div class="grid">
@@ -53,20 +57,25 @@
     <div class="msg" id="msg"></div>
   </div>
 
-  <div class="card">
-    <div style="font-weight:700;margin-bottom:6px">Correct brand, kVA or serial</div>
-    <div class="muted" style="font-size:13px;margin-bottom:10px">Works for any unit already in the fleet list, including the built-in ones. The unit must exist first.</div>
+  <div class="card" id="edit-card">
+    <div style="font-weight:700;margin-bottom:6px">Edit a generator</div>
+    <div class="muted" style="font-size:13px;margin-bottom:10px">Tap Edit in the list below, or type the DG number. Only the fields you change are saved.</div>
     <div class="grid">
-      <div><label>Generator (DG)</label><input id="dd-dg" placeholder="e.g. DG-566"></div>
-      <div><label>Brand / engine</label><input id="dd-brand" placeholder="e.g. Germany engine"></div>
-      <div><label>kVA</label><input id="dd-kva" type="number" inputmode="numeric" placeholder="e.g. 250"></div>
-      <div><label>Serial number</label><input id="dd-serial" placeholder="optional"></div>
+      <div><label for="ed-dg">Generator (DG)</label><input id="ed-dg" placeholder="e.g. DG-566" style="text-transform:uppercase;"></div>
+      <div><label for="ed-brand">Brand / engine</label><input id="ed-brand" placeholder="e.g. Kirloskar"></div>
+      <div><label for="ed-kva">kVA</label><input id="ed-kva" type="number" min="1" max="5000" inputmode="numeric" placeholder="e.g. 250"></div>
+      <div><label for="ed-serial">Serial number</label><input id="ed-serial" placeholder="optional"></div>
+      <div><label for="ed-company">Company</label><select id="ed-company"><option value="">— no change —</option><option>Heavy</option><option>Energy</option></select></div>
+      <div><label for="ed-status">Status</label><select id="ed-status"><option value="">— no change —</option><option>Available</option><option>On Hire</option><option>Off Hire</option></select></div>
+      <div><label for="ed-customer">Customer</label><input id="ed-customer" placeholder="if on hire"></div>
+      <div><label for="ed-location">Location</label><input id="ed-location" placeholder="e.g. YARD or site name"></div>
+      <div><label for="ed-rate">Rate (AED / month)</label><input id="ed-rate" type="number" min="0" placeholder="optional"></div>
     </div>
-    <div style="margin-top:12px"><button id="dd-save">Save details</button></div>
-    <div class="msg" id="dd-msg"></div>
+    <div style="margin-top:12px;display:flex;gap:8px;"><button id="ed-save">Save changes</button><button class="ghost" id="ed-clear" type="button" style="color:var(--muted);border-color:var(--line);">Clear</button></div>
+    <div class="msg" id="ed-msg"></div>
   </div>
   <div class="card">
-    <h2 style="font-size:16px;margin:0 0 10px;">Added from this page</h2>
+    <h2 style="font-size:16px;margin:0 0 10px;">All generators</h2>
     <div id="list"><div class="empty">Loading…</div></div>
   </div>
 </div>
@@ -76,35 +85,87 @@
   var TOKEN = null; try { TOKEN = localStorage.getItem('deluxeFleetToken'); } catch (e) {}
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-  $('dd-save').addEventListener('click', function(){
-    var body = { dg: $('dd-dg').value, brand: $('dd-brand').value, kva: $('dd-kva').value, serial: $('dd-serial').value };
-    if (!body.brand && !body.kva && !body.serial) { $('dd-msg').textContent = 'Enter a brand, kVA or serial to change.'; $('dd-msg').className = 'msg bad'; return; }
-    fetch('/api/assets/details', { method: 'POST', headers: hdrs(), body: JSON.stringify(body) })
-      .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.error || 'Could not save'); return j; }); })
-      .then(function(j){ $('dd-msg').textContent = 'Saved ' + j.dg + '.'; $('dd-msg').className = 'msg ok'; load(); })
-      .catch(function(e){ $('dd-msg').textContent = e.message; $('dd-msg').className = 'msg bad'; });
-  });
-  function say(t, ok){ $('msg').textContent = t; $('msg').className = 'msg ' + (ok ? 'ok' : 'bad'); }
   function hdrs(){ return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (TOKEN || '') }; }
+  function say(id, t, ok){ $(id).textContent = t; $(id).className = 'msg ' + (ok ? 'ok' : 'bad'); }
+  var UNITS = {};
 
   function load(){
-    fetch('/api/assets', { headers: hdrs(), cache: 'no-store' })
+    fetch('/api/assets/all', { headers: hdrs(), cache: 'no-store' })
       .then(function(r){ if (!r.ok) throw new Error('http' + r.status); return r.json(); })
-      .then(function(d){ render(d.assets || []); })
+      .then(function(d){ render(d.units || []); })
       .catch(function(){ $('list').innerHTML = '<div class="empty">Could not load. Sign in again from the menu, then reopen this page.</div>'; });
   }
   function render(rows){
-    if (!rows.length) { $('list').innerHTML = '<div class="empty">No generators added yet.</div>'; return; }
-    $('list').innerHTML = '<table><thead><tr><th>DG</th><th>kVA</th><th>Brand</th><th>Company</th><th>Status</th><th>Location</th><th></th></tr></thead><tbody>' +
-      rows.map(function(a){
-        return '<tr><td><b>' + esc(a.dg) + '</b></td><td>' + esc(a.kva) + '</td><td>' + esc(a.brand || '—') + '</td><td>' + esc(a.company) +
-          '</td><td>' + esc(a.status) + (a.customer ? ' · ' + esc(a.customer) : '') + '</td><td>' + esc(a.location || '—') +
-          '</td><td><button class="ghost" data-dg="' + esc(a.dg) + '">Remove</button></td></tr>';
-      }).join('') + '</tbody></table>';
+    UNITS = {};
+    rows.forEach(function(u){ UNITS[u.dg] = u; });
+    if (!rows.length) { $('list').innerHTML = '<div class="empty">No generators yet.</div>'; return; }
+    rows.sort(function(a, b){ return String(a.dg).localeCompare(String(b.dg), undefined, { numeric: true }); });
+    $('list').innerHTML = '<div style="overflow-x:auto"><table><thead><tr><th>DG</th><th>kVA</th><th>Brand</th><th>Company</th><th>Status</th><th>Location</th><th>Source</th><th></th></tr></thead><tbody>' +
+      rows.map(function(u){
+        var tag = u.removed ? '<span class="tag del">Deleted</span>' : esc(u.source || '');
+        var btns = u.removed
+          ? '<button class="small" data-act="restore" data-dg="' + esc(u.dg) + '">Restore</button>'
+          : '<button class="small" data-act="edit" data-dg="' + esc(u.dg) + '">Edit</button><button class="small ghost" data-act="delete" data-dg="' + esc(u.dg) + '">Delete</button>';
+        return '<tr><td><b>' + esc(u.dg) + '</b></td><td>' + esc(u.kva) + '</td><td>' + esc(u.brand || '—') + '</td><td>' + esc(u.company || '—') +
+          '</td><td>' + esc(u.status || '—') + (u.customer ? ' · ' + esc(u.customer) : '') + '</td><td>' + esc(u.location || '—') +
+          '</td><td>' + tag + '</td><td class="acts">' + btns + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
   }
 
+  function fillEdit(dg){
+    var u = UNITS[dg] || {};
+    $('ed-dg').value = dg;
+    $('ed-brand').value = u.brand || '';
+    $('ed-kva').value = u.kva || '';
+    $('ed-serial').value = u.serial || '';
+    $('ed-company').value = u.company === 'Heavy' || u.company === 'Energy' ? u.company : '';
+    $('ed-status').value = ['Available','On Hire','Off Hire'].indexOf(u.status) >= 0 ? u.status : '';
+    $('ed-customer').value = u.customer || '';
+    $('ed-location').value = u.location || '';
+    $('ed-rate').value = u.rate || '';
+    say('ed-msg', 'Editing ' + dg + '. Change only what needs to change, then Save.', true);
+    $('edit-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  $('ed-save').addEventListener('click', function(){
+    var dg = $('ed-dg').value.trim().toUpperCase();
+    if (!dg) { say('ed-msg', 'Enter the DG number, or tap Edit in the list.', false); return; }
+    var body = { dg: dg };
+    [['brand','ed-brand'],['kva','ed-kva'],['serial','ed-serial'],['company','ed-company'],['status','ed-status'],['customer','ed-customer'],['location','ed-location'],['rate','ed-rate']].forEach(function(p){
+      var v = $(p[1]).value;
+      if (v !== '' && v !== null) body[p[0]] = v;
+    });
+    if (Object.keys(body).length === 1) { say('ed-msg', 'Nothing to change. Enter at least one field.', false); return; }
+    fetch('/api/assets/details', { method: 'POST', headers: hdrs(), body: JSON.stringify(body) })
+      .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.error || 'Could not save'); return j; }); })
+      .then(function(j){ say('ed-msg', 'Saved ' + j.dg + '.', true); load(); })
+      .catch(function(e){ say('ed-msg', e.message, false); });
+  });
+  $('ed-clear').addEventListener('click', function(){
+    ['ed-dg','ed-brand','ed-kva','ed-serial','ed-company','ed-status','ed-customer','ed-location','ed-rate'].forEach(function(id){ $(id).value = ''; });
+    say('ed-msg', '', true);
+  });
+
+  $('list').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-act]'); if (!b) return;
+    var act = b.getAttribute('data-act'), dg = b.getAttribute('data-dg');
+    if (act === 'edit') { fillEdit(dg); return; }
+    if (act === 'delete') {
+      if (!confirm('Delete ' + dg + '? It will be hidden on the dashboard, home page, map and plan. You can restore it later.')) return;
+      fetch('/api/assets/delete', { method: 'POST', headers: hdrs(), body: JSON.stringify({ dg: dg }) })
+        .then(function(r){ if (!r.ok) throw new Error('Could not delete'); load(); })
+        .catch(function(err){ alert(err.message); });
+      return;
+    }
+    if (act === 'restore') {
+      fetch('/api/assets/restore', { method: 'POST', headers: hdrs(), body: JSON.stringify({ dg: dg }) })
+        .then(function(r){ if (!r.ok) throw new Error('Could not restore'); load(); })
+        .catch(function(err){ alert(err.message); });
+    }
+  });
+
   $('save').addEventListener('click', function(){
-    say('', true);
+    say('msg', '', true);
     var body = {
       dg: $('dg').value, kva: $('kva').value, brand: $('brand').value, serial: $('serial').value,
       company: $('company').value, status: $('status').value, customer: $('customer').value,
@@ -114,23 +175,14 @@
     fetch('/api/assets/add', { method: 'POST', headers: hdrs(), body: JSON.stringify(body) })
       .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ return { ok: r.ok, d: d, status: r.status }; }); })
       .then(function(x){
-        if (x.status === 401) { say('Please sign in again from the menu.', false); return; }
-        if (!x.ok) { say(x.d.error || 'Could not add the generator.', false); return; }
-        say(x.d.asset.dg + ' added. It now shows on the home page and in the genset list.', true);
+        if (x.status === 401) { say('msg', 'Please sign in again from the menu.', false); return; }
+        if (!x.ok) { say('msg', x.d.error || 'Could not add the generator.', false); return; }
+        say('msg', x.d.asset.dg + ' added. It now shows on the dashboard, the home page and the map.', true);
         ['dg','kva','brand','serial','customer','location','rate','notes'].forEach(function(id){ $(id).value = ''; });
         load();
       })
-      .catch(function(){ say('Could not reach the server. Try again.', false); })
+      .catch(function(){ say('msg', 'Could not reach the server. Try again.', false); })
       .then(function(){ $('save').disabled = false; });
-  });
-
-  $('list').addEventListener('click', function(e){
-    var b = e.target.closest('button[data-dg]'); if (!b) return;
-    if (!confirm('Remove ' + b.getAttribute('data-dg') + ' from the asset master?')) return;
-    fetch('/api/assets/remove', { method: 'POST', headers: hdrs(), body: JSON.stringify({ dg: b.getAttribute('data-dg') }) })
-      .then(function(r){ return r.json(); })
-      .then(function(){ load(); })
-      .catch(function(){ say('Could not remove. Try again.', false); });
   });
 
   load();
