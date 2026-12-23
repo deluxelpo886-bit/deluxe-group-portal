@@ -94,3 +94,42 @@ any time from the dashboard's **Send now** button to test.
 Response: `{ "ok": true, "sid": "SM...", "status": "queued" }` on success, or
 `{ "ok": false, "configured": false }` when Twilio isn't set up (frontend falls
 back to `wa.me`), or `{ "ok": false, "message": "..." }` on a send error.
+
+## Technician reports (text and voice notes)
+
+Technicians send to the business number. Each message lands in the **WhatsApp
+inbox** (`/whatsapp-inbox`) as pending. Nothing is saved to the service log or
+breakdowns until staff press Approve.
+
+- **Text** in the form `DG-874 BREAKDOWN not starting, low oil alarm` or
+  `DG-471 SERVICE 32826h oil filter` is parsed as before.
+- **Voice notes** are downloaded from Twilio, transcribed, and analysed. The
+  inbox shows the transcript, the likely problem, what to check first, the steps,
+  and repair videos. A possible danger (smoke, fire, fuel or gas leak, shock,
+  exposed live parts) shows a red STOP banner and marks the job Critical.
+- **Reply**: staff can edit the suggested checklist and press *Send to
+  technician*. Nothing is sent automatically.
+
+Environment variables (all optional; the feature reports what is missing instead of failing):
+
+| Variable | Used for |
+| --- | --- |
+| `WHATSAPP_WEBHOOK_TOKEN` | Protects `/api/whatsapp/inbound` (required to receive messages) |
+| `WHATSAPP_ALLOWED_NUMBERS` | Technicians allowed to report, e.g. `971551234567:Ramesh` |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM` | Download voice notes and send replies |
+| `OPENAI_API_KEY` | Voice transcription (model defaults to `gpt-4o-transcribe`, override with `WHATSAPP_STT_MODEL`) |
+| `ANTHROPIC_API_KEY` | Analysis of the report (same key as the panel photo tool) |
+| `YOUTUBE_API_KEY` | Optional. Without it the inbox shows a YouTube search link instead of specific videos |
+
+In Twilio, point the WhatsApp sender's "When a message comes in" webhook at
+`https://<your-site>/api/whatsapp/inbound?token=<WHATSAPP_WEBHOOK_TOKEN>`.
+Voice notes arrive as media, and the webhook reads them from `MediaUrl0`.
+
+Tests (no keys or network needed): `node scripts/test-whatsapp-ai.js`
+
+### Endpoints (staff, signed in)
+
+- `GET /api/whatsapp/inbox` lists messages with their analysis.
+- `POST /api/whatsapp/inbox/:id/approve`, `/reject`: as before.
+- `POST /api/whatsapp/inbox/:id/send-reply` body `{ "message": "..." }` (message optional; defaults to the suggested reply). Returns 503 when Twilio is not configured.
+- `POST /api/whatsapp/inbox/:id/reanalyse` runs transcription and analysis again.

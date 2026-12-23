@@ -2218,7 +2218,7 @@ app.get('/netsonic-import', (req, res) => {
   res.sendFile(path.join(__dirname, 'netsonic-import.html'), { cacheControl: false });
 });
 // WhatsApp intake: technician messages wait in a review inbox (see server/whatsapp-intake.js).
-require('./whatsapp-intake').register(app, { fleetProtect, serviceLog, breakdowns });
+require('./whatsapp-intake').register(app, { fleetProtect, serviceLog, breakdowns, directory });
 app.get('/whatsapp-inbox', (req, res) => {
   res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self' data:;");
   res.set('Cache-Control', 'no-cache');
