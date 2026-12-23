@@ -36,6 +36,7 @@ const BACKUP = path.join(DIR, 'overrides.backup.json');
 const FIELDS = [
   'lat', 'lon', 'coordsLocked', 'currentHours', 'currentHoursDate',
   'nextServiceDate', 'location', 'customer', 'removed', 'note', 'status',
+  'brand', 'kva', 'serial',
 ];
 
 let store = {};
@@ -78,7 +79,7 @@ function set(dg, patch, username) {
     if (!(k in patch)) return;
     let v = patch[k];
     if (v === null || v === '' || (typeof v === 'string' && v.trim() === '')) { delete next[k]; return; }
-    if (k === 'lat' || k === 'lon' || k === 'currentHours') {
+    if (k === 'lat' || k === 'lon' || k === 'currentHours' || k === 'kva') {
       v = Number(v);
       if (!isFinite(v)) { delete next[k]; return; }
     }

@@ -176,6 +176,15 @@ function load() {
       maps_link: null, gatePass: false,
     };
   });
+  // Office corrections to brand / kVA / serial apply to any unit, whether it is
+  // built in or was added from the asset master.
+  Object.keys(ov).forEach((dg) => {
+    const o = ov[dg];
+    if (!out[dg] || o.removed) return;
+    if (o.brand) out[dg].brand = o.brand;
+    if (o.kva != null && isFinite(Number(o.kva))) out[dg].kva = Number(o.kva);
+    if (o.serial) out[dg].serial = o.serial;
+  });
   return out;
 }
 

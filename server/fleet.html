@@ -679,6 +679,9 @@ function mergeOverrides(ovMap){
     if(o.location){ r.location=o.location; }
     if(o.customer){ r.customer=o.customer; }
     if(o.status){ r.status=o.status; }
+    if(o.brand){ r.brand=o.brand; }
+    if(o.kva!=null && isFinite(Number(o.kva))){ r.kva=Number(o.kva); }
+    if(o.serial){ r.serial=o.serial; }
     // A hand-typed meter / forced next-date only wins when it is NEWER than the
     // latest service logged for this unit - otherwise a fresh service entered in
     // the app would stay masked by an old override on the map. Compare the
@@ -711,6 +714,23 @@ function mergeHire(list){
     if(!h.offHire && (!r.customer || /yard/i.test(r.customer))) r.customer='To confirm';
   });
 }
+// Units added from the asset master exist on the server but not in this page's
+// built-in list. Add any missing ones, parked at the yard until a location is set,
+// so the map and the dashboard show the same units.
+function addDirectoryUnits(dirMap){
+  if(!dirMap) return;
+  var have={}; DATA.forEach(function(r){ have[String(r.dg||'').toUpperCase()]=true; });
+  Object.keys(dirMap).forEach(function(k){
+    var u=dirMap[k]; var dg=String(u.dg||k).toUpperCase();
+    if(have[dg]) return;
+    var inYard = !u.lat && !u.lon;
+    DATA.push({dg:dg, kva:u.kva||null, brand:u.brand||'', division:(u.division||'HEAVY'), company:(u.company||'Heavy'),
+      status:u.status||'Available', customer:u.customer||'', location:u.location||'YARD', technician:'', serial:u.serial||'',
+      issue_detail:'Added from the asset master.', next_service:'', lat:(typeof u.lat==='number'?u.lat:OFFICE.lat),
+      lon:(typeof u.lon==='number'?u.lon:OFFICE.lon), rate_type:'', rate:u.rate||null, from_asset_master:true});
+    have[dg]=true;
+  });
+}
 function loadOverrides(){
   var tok=localStorage.getItem('deluxeFleetToken')||'';
   if(!tok) return Promise.resolve();
@@ -720,7 +740,10 @@ function loadOverrides(){
     .catch(function(){ /* keep the built-in status */ });
   return fetch('/api/fleet/overrides',{cache:'no-store',headers:{Authorization:'Bearer '+tok}})
     .then(function(r){ return r.ok?r.json():null; })
-    .then(function(d){ if(d&&d.overrides){ window.OV_MAP=d.overrides; mergeOverrides(d.overrides); recalcDates(); } })
+    .then(function(d){ if(d&&d.overrides){ window.OV_MAP=d.overrides; mergeOverrides(d.overrides); } })
+    .then(function(){ return fetch('/api/fleet/directory',{cache:'no-store',headers:{Authorization:'Bearer '+tok}}); })
+    .then(function(r){ return r.ok?r.json():null; })
+    .then(function(d){ if(d&&d.directory){ addDirectoryUnits(d.directory); if(window.OV_MAP) mergeOverrides(window.OV_MAP); } recalcDates(); })
     .catch(function(){ /* map still works on the base list */ })
     .then(function(){ return hireP; });
 }
@@ -2785,7 +2808,18 @@ refreshAll();
     settingsModal.style.display='none';
   }
 
-  if(TOKEN){ hideLogin(); startPolling(); loadOverrides().then(refreshAll); } else { showLogin(); }
+  if(TOKEN){ hideLogin(); startPolling(); loadOverrides().then(refreshAll); }
+  else {
+    // No saved token: if the portal session cookie is still valid, reuse it
+    // instead of showing the sign-in form a second time.
+    fetch('/api/fleet/whoami',{cache:'no-store'})
+      .then(function(r){ return r.ok?r.json():null; })
+      .then(function(d){
+        if(d&&d.token){ TOKEN=d.token; try{ localStorage.setItem(LS_KEY,TOKEN); }catch(e){} hideLogin(); startPolling(); loadOverrides().then(refreshAll); }
+        else { showLogin(); }
+      })
+      .catch(function(){ showLogin(); });
+  }
 })();
 
 

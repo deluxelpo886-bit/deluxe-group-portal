@@ -1087,6 +1087,20 @@ app.post('/api/fleet/session', (req, res) => {
   catch (_) { return res.status(401).json({ error: 'invalid token' }); }
 });
 
+// Map sign-in: if the browser already has a valid fleet session cookie (from the
+// portal sign-in), hand back a fresh token so the map doesn't ask for a second login.
+app.get('/api/fleet/whoami', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const cookie = readCookie(req, FLEET_COOKIE) || '';
+  try {
+    jwt.verify(cookie, FLEET_SECRET);
+    const token = jwt.sign({ sub: 'fleet', role: 'fleet' }, FLEET_SECRET, { expiresIn: '30d' });
+    return res.json({ ok: true, token });
+  } catch (_) {
+    return res.status(401).json({ ok: false });
+  }
+});
+
 // Full sign-out: clear the session cookie so the next page load shows sign-in.
 app.post('/api/fleet/logout', (req, res) => {
   res.clearCookie(FLEET_COOKIE, { path: '/' });
@@ -1201,7 +1215,7 @@ const GATED_PAGES = new Set([
   '/enquiries', '/spares', '/specs', '/strategy', '/health', '/breakdowns', '/flags',
   '/growth', '/sales', '/marketing', '/utilisation', '/usage', '/workshop',
   '/vehicles', '/cars', '/tracking',
-  '/genset', '/history', '/profile', '/assets-master', '/shifts-live', '/daily-log',
+  '/genset', '/history', '/profile', '/assets-master', '/shifts-live', '/daily-log', '/whatsapp-inbox', '/netsonic-import',
   '/netsonic', '/integration', '/erp',
   '/netsonic-cost', '/netsonic-costing', '/integration-cost', '/erp-cost',
   '/exec', '/exec-dashboard', '/executive', '/finance-dashboard', '/boss',
@@ -2129,7 +2143,44 @@ app.post('/api/assets/add', fleetProtect, (req, res) => {
 app.post('/api/assets/remove', fleetProtect, (req, res) => {
   res.json({ ok: assetMaster.remove((req.body || {}).dg) });
 });
+// Correct brand, kVA or serial for any unit that exists (built in or added from
+// the asset master). Stored as an override, so it survives restarts and deploys.
+app.post('/api/assets/details', fleetProtect, (req, res) => {
+  const b = req.body || {};
+  const dg = String(b.dg || '').trim().toUpperCase();
+  if (!/^DG-\d{1,5}$/.test(dg)) return res.status(400).json({ error: 'DG number must look like DG-874' });
+  if (!directory.get(dg)) return res.status(404).json({ error: dg + ' is not in the fleet list. Add it in the asset master first.' });
+  const patch = {};
+  if (b.brand !== undefined) patch.brand = String(b.brand).trim().slice(0, 60);
+  if (b.serial !== undefined) patch.serial = String(b.serial).trim().slice(0, 60);
+  if (b.kva !== undefined && b.kva !== '') {
+    const k = Number(b.kva);
+    if (!isFinite(k) || k < 1 || k > 5000) return res.status(400).json({ error: 'kVA must be between 1 and 5000' });
+    patch.kva = k;
+  }
+  if (!Object.keys(patch).length) return res.status(400).json({ error: 'Nothing to change' });
+  try {
+    const entry = overrides.set(dg, patch, 'office');
+    return res.json({ ok: true, dg, override: entry });
+  } catch (e) {
+    return res.status(400).json({ error: (e && e.message) || 'Could not save' });
+  }
+});
 // Daily log: spare-part issues and breakdowns (see server/dailylog.js).
+// Netsonic export upload: staged for review only (see server/netsonic-import.js).
+require('./netsonic-import').register(app, { fleetProtect });
+app.get('/netsonic-import', (req, res) => {
+  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self' data:;");
+  res.set('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'netsonic-import.html'), { cacheControl: false });
+});
+// WhatsApp intake: technician messages wait in a review inbox (see server/whatsapp-intake.js).
+require('./whatsapp-intake').register(app, { fleetProtect, serviceLog, breakdowns });
+app.get('/whatsapp-inbox', (req, res) => {
+  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self' data:;");
+  res.set('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'whatsapp-inbox.html'), { cacheControl: false });
+});
 const dailylog = require('./dailylog');
 app.get('/daily-log', (req, res) => {
   res.setHeader(

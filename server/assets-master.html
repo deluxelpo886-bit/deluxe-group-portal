@@ -54,6 +54,18 @@
   </div>
 
   <div class="card">
+    <div style="font-weight:700;margin-bottom:6px">Correct brand, kVA or serial</div>
+    <div class="muted" style="font-size:13px;margin-bottom:10px">Works for any unit already in the fleet list, including the built-in ones. The unit must exist first.</div>
+    <div class="grid">
+      <div><label>Generator (DG)</label><input id="dd-dg" placeholder="e.g. DG-566"></div>
+      <div><label>Brand / engine</label><input id="dd-brand" placeholder="e.g. Germany engine"></div>
+      <div><label>kVA</label><input id="dd-kva" type="number" inputmode="numeric" placeholder="e.g. 250"></div>
+      <div><label>Serial number</label><input id="dd-serial" placeholder="optional"></div>
+    </div>
+    <div style="margin-top:12px"><button id="dd-save">Save details</button></div>
+    <div class="msg" id="dd-msg"></div>
+  </div>
+  <div class="card">
     <h2 style="font-size:16px;margin:0 0 10px;">Added from this page</h2>
     <div id="list"><div class="empty">Loading…</div></div>
   </div>
@@ -64,6 +76,14 @@
   var TOKEN = null; try { TOKEN = localStorage.getItem('deluxeFleetToken'); } catch (e) {}
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  $('dd-save').addEventListener('click', function(){
+    var body = { dg: $('dd-dg').value, brand: $('dd-brand').value, kva: $('dd-kva').value, serial: $('dd-serial').value };
+    if (!body.brand && !body.kva && !body.serial) { $('dd-msg').textContent = 'Enter a brand, kVA or serial to change.'; $('dd-msg').className = 'msg bad'; return; }
+    fetch('/api/assets/details', { method: 'POST', headers: hdrs(), body: JSON.stringify(body) })
+      .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.error || 'Could not save'); return j; }); })
+      .then(function(j){ $('dd-msg').textContent = 'Saved ' + j.dg + '.'; $('dd-msg').className = 'msg ok'; load(); })
+      .catch(function(e){ $('dd-msg').textContent = e.message; $('dd-msg').className = 'msg bad'; });
+  });
   function say(t, ok){ $('msg').textContent = t; $('msg').className = 'msg ' + (ok ? 'ok' : 'bad'); }
   function hdrs(){ return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (TOKEN || '') }; }
 
