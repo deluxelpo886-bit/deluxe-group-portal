@@ -1215,7 +1215,7 @@ const GATED_PAGES = new Set([
   '/enquiries', '/spares', '/specs', '/strategy', '/health', '/breakdowns', '/flags',
   '/growth', '/sales', '/marketing', '/utilisation', '/usage', '/workshop',
   '/vehicles', '/cars', '/tracking',
-  '/genset', '/history', '/profile', '/assets-master', '/shifts-live', '/daily-log', '/whatsapp-inbox', '/netsonic-import',
+  '/genset', '/history', '/profile', '/assets-master', '/shifts-live', '/daily-log', '/whatsapp-inbox', '/netsonic-import', '/management',
   '/netsonic', '/integration', '/erp',
   '/netsonic-cost', '/netsonic-costing', '/integration-cost', '/erp-cost',
   '/exec', '/exec-dashboard', '/executive', '/finance-dashboard', '/boss',
@@ -2207,6 +2207,11 @@ app.get('/api/assets/all', fleetProtect, (req, res) => {
 // Daily log: spare-part issues and breakdowns (see server/dailylog.js).
 // Netsonic export upload: staged for review only (see server/netsonic-import.js).
 require('./netsonic-import').register(app, { fleetProtect });
+app.get('/management', (req, res) => {
+  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self' data:;");
+  res.set('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'management.html'), { cacheControl: false });
+});
 app.get('/netsonic-import', (req, res) => {
   res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self' data:;");
   res.set('Cache-Control', 'no-cache');
@@ -3062,6 +3067,70 @@ app.post('/api/enquiries/update', fleetProtect, (req, res) => {
   const it = enquiries.update((req.body || {}).id, req.body || {});
   if (!it) return res.status(404).json({ error: 'Enquiry not found' });
   return res.json({ ok: true, item: it });
+});
+// ---------- Management summary (one page: fleet, money, sales, service) ----------
+app.get('/api/management/summary', fleetProtect, async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const today = new Date().toISOString().slice(0, 10);
+  const sum = (arr) => arr.reduce((a, b) => a + (Number(b) || 0), 0);
+  const r2 = (n) => Math.round(n * 100) / 100;
+  try {
+    // Fleet: every unit the office can see, and whether it is on hire.
+    const dir = directory.getMap();
+    const hireMap = hire.getMap();
+    const dgs = Object.keys(dir);
+    let onHire = 0;
+    dgs.forEach((dg) => {
+      const h = hireMap[dg];
+      const on = h ? !h.offHire : String(dir[dg].status || '').toLowerCase() === 'on hire';
+      if (on) onHire += 1;
+    });
+    const fleet = { total: dgs.length, onHire, inYard: dgs.length - onHire, utilisation: dgs.length ? Math.round((onHire / dgs.length) * 100) : 0 };
+
+    // Money (to date, from the imported Tally and Netsonic records).
+    const incomeTotal = r2(sum(Object.values(income.totalsByDg())));
+    const costTotal = r2(costs.summary().total || 0);
+    const money = { incomeToDate: incomeTotal, costsToDate: costTotal, netToDate: r2(incomeTotal - costTotal) };
+
+    // Sales: rental enquiries and the sales pipeline.
+    const enq = enquiries.getAll();
+    const weekAgo = new Date(Date.now() - 30 * 86400000).toISOString();
+    const salesEnq = {
+      total: enq.length,
+      new: enq.filter((e) => e.status === 'New').length,
+      contacted: enq.filter((e) => e.status === 'Contacted').length,
+      closed: enq.filter((e) => e.status === 'Closed').length,
+      last30Days: enq.filter((e) => String(e.at || '') >= weekAgo).length,
+      followUpDue: enq.filter((e) => e.status !== 'Closed' && e.nextFollowUp && e.nextFollowUp <= today).length,
+    };
+    const stages = {};
+    leads.STAGES.forEach((st) => { stages[st] = 0; });
+    leads.getAll().forEach((l) => { stages[l.stage] = (stages[l.stage] || 0) + 1; });
+    const pipeline = { byStage: stages, total: leads.getAll().length };
+
+    // Breakdowns still open.
+    const bdOpen = breakdowns.getAll().filter((b) => b.status !== 'Resolved');
+    const breakdownsOpen = { open: bdOpen.length, critical: bdOpen.filter((b) => b.priority === 'Critical').length };
+
+    // Service: units due or needing a meter reading (off-hire units are excluded).
+    let service = { due: 0, confirm: 0 };
+    try {
+      const r = await fetch('http://127.0.0.1:' + PORT + '/api/service/status', { headers: { Authorization: req.get('authorization') || '' } });
+      if (r.ok) {
+        const d = await r.json();
+        (d.generators || []).forEach((g) => {
+          if (g.offHire) return;
+          const st = g.due && g.due.state;
+          if (st === 'due') service.due += 1;
+          else if (st === 'confirm') service.confirm += 1;
+        });
+      }
+    } catch (_) { /* service figures left at zero */ }
+
+    res.json({ generatedAt: new Date().toISOString(), fleet, money, salesEnquiries: salesEnq, pipeline, breakdowns: breakdownsOpen, service });
+  } catch (e) {
+    res.status(500).json({ error: (e && e.message) || 'Could not build the summary' });
+  }
 });
 app.post('/api/enquiries/remove', fleetProtect, (req, res) => {
   res.json({ ok: !!enquiries.remove((req.body || {}).id) });
