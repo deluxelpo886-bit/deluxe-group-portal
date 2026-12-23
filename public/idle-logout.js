@@ -1,16 +1,16 @@
 /* Deluxe Fleet & Operations Portal — © 2026 Deluxe Heavy Equipment Rental L.L.C & Deluxe Energy Solutions L.L.C.
- * 30-minute inactivity auto sign-out (staff portal only; field apps are not affected).
+ * 30-day inactivity sign-out (staff portal only; field apps are not affected).
  *
- * After 30 minutes with no activity — whether the app was left open OR closed and
- * reopened — the saved login is cleared, the server session cookie is dropped, and
- * the page returns to the sign-in screen. Any activity (tap, scroll, type, move)
- * resets the 30-minute timer.
+ * Matches the server's 30-day fleet session, so staff sign in once per device and
+ * stay signed in. After 30 days with no activity — whether the app was left open
+ * OR closed and reopened — the saved login is cleared, the server session cookie is
+ * dropped, and the page returns to the sign-in screen. Any activity resets the timer.
  */
 (function () {
   'use strict';
   var TKEY = 'deluxeFleetToken';      // the saved login token
   var AKEY = 'deluxeLastActivity';    // timestamp of last activity
-  var LIMIT = 30 * 60 * 1000;         // 30 minutes
+  var LIMIT = 30 * 24 * 60 * 60 * 1000; // 30 days, same as the server session
   var WRITE_EVERY = 20 * 1000;        // only write the timestamp every 20s
   var CHECK_EVERY = 30 * 1000;        // re-check every 30s
 
