@@ -110,6 +110,25 @@
     .tile:nth-child(9){animation-delay:.27s;}.tile:nth-child(10){animation-delay:.30s;}
     .hero,.panel{animation:uxRise .5s cubic-bezier(.22,.61,.36,1) both;animation-delay:.08s;}
   }
+  /* ---- UX pass: tidy header on phones, attention strip ---- */
+  .hero-act{flex-shrink:0;}
+  .hero-act .link{display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:0 12px;border-radius:10px;
+    border:1px solid var(--line2);background:var(--panel2);color:var(--text);font-size:13px;font-weight:700;white-space:nowrap;}
+  .hero-act .btn{min-height:40px;white-space:nowrap;}
+  .attn{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 14px;}
+  .attn:empty{display:none;}
+  .attn a{flex:1 1 170px;display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);min-height:50px;
+    padding:10px 13px;border-radius:12px;background:var(--panel);border:1px solid var(--line2);border-left:4px solid var(--amber);
+    font-size:13px;font-weight:700;line-height:1.3;}
+  .attn a .n{font-size:20px;font-weight:800;color:var(--amber);min-width:26px;}
+  .attn a.red{border-left-color:var(--red);}
+  .attn a.red .n{color:var(--red);}
+  .attn a small{display:block;color:var(--muted);font-weight:500;font-size:11.5px;}
+  @media(max-width:520px){
+    .hero-top{flex-wrap:wrap;}
+    .hero-logos img{height:38px;}
+    .hero-act{width:100%;margin-left:0;justify-content:flex-end;}
+  }
 </style>
 <link rel="stylesheet" href="/theme.css">
 <link rel="manifest" href="/manifest-portal.json">
@@ -157,6 +176,7 @@
     <p class="sub" id="asOf">Your whole operation at a glance.</p>
   </div>
 
+  <div class="attn" id="attn"></div>
   <div class="grid" id="tiles">
     <div class="tile"><div class="big">…</div><div class="lbl">Loading</div></div>
   </div>
@@ -470,6 +490,24 @@
   if(TOKEN){ hideLogin(); } else { showLogin(); }
 })();
 </script>
-  <script src="/idle-logout.js?v=2" defer></script>
+  <script src="/idle-logout.js?v=3" defer></script>
+<script>
+(function(){
+  var box=document.getElementById('attn'); if(!box) return;
+  var T=null; try{T=localStorage.getItem('deluxeFleetToken');}catch(e){}
+  var H={headers:{Authorization:'Bearer '+(T||'')},cache:'no-store'};
+  function get(u){ return fetch(u,H).then(function(r){return r.ok?r.json():{items:[]};}).catch(function(){return {items:[]};}); }
+  function chip(href,n,label,red){
+    if(!n) return '';
+    return '<a href="'+href+'"'+(red?' class="red"':'')+'><span class="n">'+n+'</span><span>'+label+'</span></a>';
+  }
+  Promise.all([get('/api/whatsapp/inbox'),get('/api/certificates/review')]).then(function(res){
+    var wa=(res[0].items||[]).filter(function(x){return x.status==='pending';}).length;
+    var cert=(res[1].items||[]).length;
+    box.innerHTML=chip('/whatsapp-inbox',wa,'WhatsApp to approve',true)
+      +chip('/certificates',cert,'Certificates to confirm',false);
+  });
+})();
+</script>
 </body>
 </html>

@@ -1167,8 +1167,10 @@ function fleetLoginPageHtml() {
     + '<div class="logos"><img src="/logo-heavy.png?v=6" alt="Deluxe Heavy"><span class="sep"></span><img src="/logo-energy.png?v=7" alt="Deluxe Energy"></div>'
     + '<div class="k">Deluxe Operations</div><h1>Fleet &amp; Dispatch</h1>'
     + '<p class="sub" id="sub">Sign in to view the live fleet map, vehicles &amp; dispatch.</p>'
-    + '<div id="creds"><label>Email</label><input id="e" type="text" autocomplete="username" placeholder="deluxeoperationhead">'
-    + '<label>Password</label><input id="p" type="password" autocomplete="current-password" placeholder="Password"></div>'
+    + '<div id="creds"><label>Email</label><input id="e" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="deluxeoperationhead">'
+    + '<label>Password</label><input id="p" type="password" autocomplete="current-password" placeholder="Password">'
+    + '<label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:13px;margin:-6px 0 14px;cursor:pointer">'
+    + '<input id="sp" type="checkbox" style="width:18px;height:18px;margin:0;padding:0"> Show password</label></div>'
     + '<div id="otp" style="display:none"><label>Email code</label>'
     + '<input id="c" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code">'
     + '<div id="msg" style="color:#93a1b0;font-size:12px;margin:-6px 0 12px"></div></div>'
@@ -1189,10 +1191,13 @@ function fleetLoginPageHtml() {
     + '.then(function(r){return r.json().then(function(b){return{ok:r.ok,b:b};});})'
     + '.then(function(res){if(!res.ok){X.textContent=res.b.error||"Wrong email or password";B.disabled=false;B.textContent=pending?"Verify code":"Sign in";return;}'
     + 'if(res.b.otpRequired){pending=res.b.pendingId;CR.style.display="none";OT.style.display="block";SUB.textContent="Enter the 6-digit code we emailed you.";MSG.textContent="Code sent to "+(res.b.sentTo||"your email")+" - valid 10 minutes.";B.disabled=false;B.textContent="Verify code";C.focus();return;}'
-    + 'try{localStorage.setItem("deluxeFleetToken",res.b.token);}catch(e){}'
+    + 'try{localStorage.setItem("deluxeFleetToken",res.b.token);localStorage.setItem("dxLastEmail",E.value.trim());}catch(e){}'
     + 'try{if(res.b.officeToken)localStorage.setItem("dlxgrp_token",res.b.officeToken);}catch(e){}location.reload();})'
     + '.catch(function(){X.textContent="Could not reach the server";B.disabled=false;B.textContent=pending?"Verify code":"Sign in";});}'
-    + 'B.addEventListener("click",go);P.addEventListener("keydown",function(e){if(e.key==="Enter")go();});C.addEventListener("keydown",function(e){if(e.key==="Enter")go();});E.focus();'
+    + 'B.addEventListener("click",go);P.addEventListener("keydown",function(e){if(e.key==="Enter")go();});C.addEventListener("keydown",function(e){if(e.key==="Enter")go();});'
+    + 'try{var le=localStorage.getItem("dxLastEmail");if(le)E.value=le;}catch(e){}'
+    + 'var SP=document.getElementById("sp");SP.addEventListener("change",function(){P.type=SP.checked?"text":"password";});'
+    + '(E.value?P:E).focus();'
     + '</script></body></html>';
 }
 

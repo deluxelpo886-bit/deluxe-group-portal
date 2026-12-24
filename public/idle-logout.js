@@ -1,5 +1,6 @@
 /* Deluxe Fleet & Operations Portal — © 2026 Deluxe Heavy Equipment Rental L.L.C & Deluxe Energy Solutions L.L.C.
- * 30-day inactivity sign-out (staff portal only; field apps are not affected).
+ * Inactivity sign-out (staff portal only; field apps are not affected). The limit is 30 days
+ * by default and can be set to 12 hours or 24 hours on the menu.
  *
  * Matches the server's 30-day fleet session, so staff sign in once per device and
  * stay signed in. After 30 days with no activity — whether the app was left open
@@ -10,7 +11,13 @@
   'use strict';
   var TKEY = 'deluxeFleetToken';      // the saved login token
   var AKEY = 'deluxeLastActivity';    // timestamp of last activity
-  var LIMIT = 30 * 24 * 60 * 60 * 1000; // 30 days, same as the server session
+  // Idle limit chosen on the menu (per device): 12 hours, 24 hours or 30 days.
+  // Default 30 days, the same as the server session.
+  function limit() {
+    var h = parseInt(get('dxIdleHours') || '720', 10);
+    if ([12, 24, 720].indexOf(h) < 0) h = 720;
+    return h * 60 * 60 * 1000;
+  }
   var WRITE_EVERY = 20 * 1000;        // only write the timestamp every 20s
   var CHECK_EVERY = 30 * 1000;        // re-check every 30s
 
@@ -23,7 +30,7 @@
 
   var last = parseInt(get(AKEY) || '0', 10) || 0;
   // Already idle too long (e.g. the app was closed for a while) → sign out now.
-  if (last && (Date.now() - last > LIMIT)) { logout(); return; }
+  if (last && (Date.now() - last > limit())) { logout(); return; }
 
   var lastWrite = 0;
   function mark() { var n = Date.now(); set(AKEY, String(n)); lastWrite = n; }
@@ -42,7 +49,7 @@
   function check() {
     if (!get(TKEY)) return;                 // already signed out elsewhere
     var l = parseInt(get(AKEY) || '0', 10) || 0;
-    if (l && (Date.now() - l > LIMIT)) logout();
+    if (l && (Date.now() - l > limit())) logout();
   }
   setInterval(check, CHECK_EVERY);
 

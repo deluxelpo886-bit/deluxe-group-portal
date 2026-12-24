@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="/dx-theme.js?v=1"></script>
 <title>WhatsApp inbox</title>
 <style>
   :root{--bg:#0b1016;--card:#141c26;--line:#25303d;--tx:#e8eef5;--mut:#8ea0b4;--amb:#f4a83a;--grn:#2fbf71;--red:#e5604f;--blu:#5aa9e6;}
@@ -33,9 +34,18 @@
   .lnk{color:var(--blu);}
   .empty{color:var(--mut);text-align:center;padding:30px 0;}
   #msg{position:fixed;left:16px;right:16px;bottom:16px;padding:12px;border-radius:10px;background:var(--card);border:1px solid var(--line);display:none;}
+
+  /* ---- UX pass: back to menu, tap targets ---- */
+  .back{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);
+    background:var(--card,#141c26);color:var(--tx,#e8eef5);text-decoration:none;font-size:13px;font-weight:700;margin-bottom:10px;}
+  button{min-height:44px;}
+  input,select,textarea{min-height:44px;}
+  input[type=checkbox]{min-height:0;width:20px;height:20px;}
+  input[type=file]{min-height:0;}
 </style></head>
 <body>
 <header>
+  <a class="back" href="/menu">&larr; Menu</a>
   <h1>WhatsApp inbox</h1>
   <div class="sub">Technician reports wait here until someone approves them. Nothing is saved to the service log before approval, and nothing is sent to a technician until you press Send.</div>
 </header>
