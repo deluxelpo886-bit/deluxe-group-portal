@@ -1,7 +1,7 @@
 /* Deluxe Fleet & Operations Portal — © 2026 Deluxe Heavy Equipment Rental L.L.C & Deluxe Energy Solutions L.L.C. All rights reserved. Proprietary & confidential. */
 'use strict';
-// Tests for third-party certificate handling: split, read, confirm, signed links, WhatsApp send.
-// Uses a stub reader and stub WhatsApp sender, so no keys or network are needed:
+// Tests for third-party certificate handling: split, read, confirm, signed links, contact lookup.
+// Uses a stub reader, so no keys or network are needed:
 //   node scripts/test-certificates.js
 
 const assert = require('assert');
@@ -11,7 +11,6 @@ const path = require('path');
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cert-test-'));
 process.env.DB_PATH = path.join(tmp, 'deluxe.db');
-process.env.PUBLIC_BASE_URL = 'https://portal.example.test';
 delete process.env.ANTHROPIC_API_KEY;
 process.env.CERT_AUTO_READ = 'on'; // these tests exercise the reader; manual mode is tested at the end
 
@@ -49,20 +48,13 @@ cert._setReader(async (pagePdf) => {
   return { ok: true, reading: cert.cleanReading(READINGS[idx]) };
 });
 
-let sent = [];
-let sendMode = 'ok';
-const sendWhatsApp = async (opts) => {
-  sent.push(opts);
-  if (sendMode === 'unconfigured') return { ok: false, configured: false, message: 'Twilio WhatsApp is not configured' };
-  return { ok: true, sid: 'SM' + sent.length, status: 'queued' };
-};
 const sites = { getAll: () => [{ company: 'Site Alpha', contact: 'Ali', phone: '971501112222', generators: 'DG-853, DG 532' }] };
 
 function startApp() {
   const app = express();
   app.use(express.json());
   const fleetProtect = (req, res, next) => next();
-  cert.register(app, { fleetProtect, secret: SECRET, sendWhatsApp, sites });
+  cert.register(app, { fleetProtect, secret: SECRET, sites });
   return new Promise((resolve) => {
     const srv = app.listen(0, '127.0.0.1', () => resolve(srv));
   });
@@ -166,47 +158,6 @@ async function main() {
       assert.strictEqual((await fetch(base + tampered)).status, 403);
       const expired = '/api/certificates/file/' + confirmedId + '?exp=1000&sig=' + require('crypto').createHmac('sha256', SECRET).update(confirmedId + '|1000').digest('hex');
       assert.strictEqual((await fetch(base + expired)).status, 403);
-    });
-
-    await ok('send attaches the signed link to one WhatsApp message per certificate', async () => {
-      sent = []; sendMode = 'ok';
-      const j = await (await fetch(base + '/api/certificates?dg=DG-853')).json();
-      const r = await fetch(base + '/api/certificates/send', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ids: [j.items[0].id], to: '+971 50 111 2222' }),
-      });
-      const body = await r.json();
-      assert.strictEqual(r.status, 200, JSON.stringify(body));
-      assert.strictEqual(sent.length, 1);
-      assert.strictEqual(sent[0].to, '971501112222');
-      assert.ok(sent[0].mediaUrl[0].startsWith('https://portal.example.test/api/certificates/file/'));
-      assert.ok(sent[0].body.includes('DG-853'));
-      assert.strictEqual(body.sent, 1);
-    });
-
-    await ok('send says clearly when WhatsApp is not set up', async () => {
-      sent = []; sendMode = 'unconfigured';
-      const j = await (await fetch(base + '/api/certificates?dg=DG-853')).json();
-      const r = await fetch(base + '/api/certificates/send', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ids: [j.items[0].id], to: '971501112222' }),
-      });
-      assert.strictEqual(r.status, 503);
-      sendMode = 'ok';
-    });
-
-    await ok('send refuses an unconfirmed certificate and a missing number', async () => {
-      const rv = await (await fetch(base + '/api/certificates/review')).json();
-      const r = await fetch(base + '/api/certificates/send', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ids: [rv.items[0].id], to: '971501112222' }),
-      });
-      const b = await r.json();
-      assert.strictEqual(b.results[0].ok, false);
-      const none = await fetch(base + '/api/certificates/send', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: [confirmedId], to: '12' }),
-      });
-      assert.strictEqual(none.status, 400);
     });
 
     await ok('delete removes a page from review', async () => {

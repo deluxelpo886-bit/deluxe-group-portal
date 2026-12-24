@@ -12,13 +12,12 @@
  * Only confirmed certificates appear when a DG is looked up and can be sent to
  * a customer. This is the safety step: a wrong DG never reaches a customer.
  *
- * Downloads for WhatsApp use signed links that expire after 7 days, so Twilio can
- * fetch the PDF without a login. Links are checked with an HMAC over the id and expiry.
+ * The PDF links are signed and expire after 7 days. The Share button on the page
+ * fetches the file and passes it to the phone's share sheet (WhatsApp is picked there).
+ * No WhatsApp API or Twilio account is needed.
  *
  * Environment variables:
  *   ANTHROPIC_API_KEY   needed to read pages (without it, enter the DG by hand)
- *   PUBLIC_BASE_URL     public address used in WhatsApp links
- *                       (default https://deluxe-group-portal.onrender.com)
  */
 const fs = require('fs');
 const path = require('path');
@@ -40,7 +39,6 @@ function autoRead() {
   return /^(on|true|1|yes)$/i.test(String(process.env.CERT_AUTO_READ || '').trim());
 }
 const MAX_PDF_BYTES = 40 * 1024 * 1024;
-const DEFAULT_PUBLIC = 'https://deluxe-group-portal.onrender.com';
 
 let items = [];
 const jobs = {};
@@ -114,10 +112,6 @@ function verifySig(id, exp, sig, secret) {
   const want = sign(id, e, secret);
   const got = String(sig || '');
   return got.length === want.length && crypto.timingSafeEqual(Buffer.from(got), Buffer.from(want));
-}
-
-function publicBase() {
-  return String(process.env.PUBLIC_BASE_URL || DEFAULT_PUBLIC).replace(/\/+$/, '');
 }
 
 // ---------- reading pages ----------
@@ -348,8 +342,7 @@ function contactFor(dg, sites) {
 // ---------- routes ----------
 
 function register(app, deps) {
-  const { fleetProtect, secret, sendWhatsApp, sites } = deps;
-  const sendFn = () => sendWhatsApp || require('./whatsapp').sendWhatsApp;
+  const { fleetProtect, secret, sites } = deps;
 
   // Upload a PDF (raw body). Responds at once; reading continues in the background.
   app.post('/api/certificates/upload', fleetProtect,
@@ -410,7 +403,7 @@ function register(app, deps) {
     return res.json({ ok: true });
   });
 
-  // Signed PDF link. Used by staff (View) and by WhatsApp when sending the file.
+  // Signed PDF link. Used by the View button and by the Share button to fetch the file.
   app.get('/api/certificates/file/:id', (req, res) => {
     const id = String(req.params.id || '');
     if (!/^CERT[a-z0-9]+$/.test(id)) return res.status(400).json({ error: 'Invalid id' });
@@ -421,34 +414,6 @@ function register(app, deps) {
     res.setHeader('Content-Disposition', 'inline; filename="' + id + '.pdf"');
     res.set('Cache-Control', 'private, max-age=300');
     fs.createReadStream(file).pipe(res);
-  });
-
-  // Send selected confirmed certificates to the customer, one WhatsApp message each.
-  app.post('/api/certificates/send', fleetProtect, async (req, res) => {
-    const b = req.body || {};
-    const to = String(b.to || '').replace(/\D/g, '');
-    const ids = Array.isArray(b.ids) ? b.ids.map(String).slice(0, 20) : [];
-    if (!to || to.length < 8) return res.status(400).json({ error: 'Enter the customer WhatsApp number with country code' });
-    if (!ids.length) return res.status(400).json({ error: 'Select at least one certificate' });
-    const send = sendFn();
-    const out = [];
-    for (const id of ids) {
-      const it = items.find((x) => x.id === id && x.status === 'confirmed');
-      if (!it) { out.push({ id, ok: false, message: 'Not a confirmed certificate' }); continue; }
-      const link = publicBase() + signedPath(it.id, secret);
-      const custom = String(b.message || '').trim();
-      const body = custom || ('Deluxe Heavy Equipment Rental: third-party test certificate for ' + it.dg
-        + '. Certificate ' + (it.certificateNo || '-') + ', tested ' + (fmtDate(it.testDate) || '-')
-        + ', valid until ' + (fmtDate(it.dueDate) || '-') + '.');
-      let r;
-      try { r = await send({ to, body: body.slice(0, 1500), mediaUrl: [link] }); }
-      catch (e) { r = { ok: false, message: (e && e.message) || 'Send failed' }; }
-      out.push({ id, ok: !!r.ok, sid: r.sid || '', message: r.ok ? '' : (r.message || 'Send failed') });
-    }
-    const failed = out.filter((x) => !x.ok);
-    const notConfigured = failed.some((x) => /not configured/i.test(x.message || ''));
-    if (notConfigured) return res.status(503).json({ error: 'WhatsApp is not set up on the server', results: out });
-    return res.json({ ok: failed.length === 0, results: out, sent: out.length - failed.length, failed: failed.length });
   });
 }
 
