@@ -140,13 +140,14 @@ Open **Certificates** from the menu (`/certificates`).
 
 - **Find:** type a DG number (e.g. `DG-532`, `dg532` or `DG - 553`). The valid certificates for that generator appear straight away, with the test and due dates and a Valid / Due soon / Expired label.
 - **Send:** tick the certificates to send (expired ones are unticked by default), enter the customer's WhatsApp number with country code (pre-filled from the site list when that site lists the DG), and press *Send selected on WhatsApp*. Each certificate is sent as its own message with the PDF attached.
-- **Upload:** choose one or several PDFs. A bundle is split into one certificate per page, and each page is read for its DG number, certificate number, job number, test and due dates. Pages appear under *To confirm*. Check the DG against the page and confirm it. Only confirmed certificates are shown or sent.
+- **Upload:** choose one or several PDFs. A bundle is split into one certificate per page. Each page appears under *To confirm*: type its DG number (and the dates, if you want them on the record) and press Confirm. Only confirmed certificates are shown or sent.
 
 Environment variables:
 
 | Variable | Used for |
 | --- | --- |
-| `ANTHROPIC_API_KEY` | Reading the pages (without it, type the DG by hand after upload) |
+| `CERT_AUTO_READ` | Off by default: pages are not read automatically. Set to `on` to have Claude read each page (needs `ANTHROPIC_API_KEY`) |
+| `ANTHROPIC_API_KEY` | Only used when `CERT_AUTO_READ=on` |
 | `PUBLIC_BASE_URL` | Address put into WhatsApp links (default `https://deluxe-group-portal.onrender.com`) |
 | `TWILIO_*` | Sending (as for technician replies) |
 
