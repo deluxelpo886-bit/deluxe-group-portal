@@ -148,6 +148,20 @@
   .login code{font-family:var(--mono);color:var(--amber);background:rgba(244,168,58,.1);padding:2px 7px;border-radius:6px;font-size:12.5px;}
   footer{margin-top:20px;color:var(--faint);font-size:12px;line-height:1.6;text-align:center;}
 
+  /* ---------- UX pass: compact install strip on phones, idle sign-out setting ---------- */
+  @media (max-width:600px){
+    .install{padding:10px 12px;gap:10px;margin:12px 0 2px;flex-wrap:nowrap;}
+    .install .ic{width:36px;height:36px;font-size:19px;border-radius:11px;}
+    .install .it span{display:none;}
+    .install .it b{font-size:14px;}
+    .install .btn{padding:9px 12px;font-size:12.5px;min-height:38px;flex:0 0 auto;width:auto;}
+    .install .it{flex:1 1 0;}
+  }
+  .idle-set{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 0 4px;padding:13px 14px;
+    border:1px solid var(--line);border-radius:14px;background:var(--glass);font-size:12.5px;color:var(--muted);line-height:1.45;}
+  .idle-set b{display:block;color:var(--text);font-size:13.5px;margin-bottom:2px;}
+  .idle-set select{font:inherit;font-weight:700;min-height:44px;padding:9px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--card2);color:var(--text);}
+
   /* ---------- bottom tab bar ---------- */
   .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;
     padding:8px 10px calc(9px + env(safe-area-inset-bottom));
@@ -278,9 +292,9 @@
     .brand-emblem{width:104px;height:104px;}
     .brand-name{font-size:30px;letter-spacing:4px;}
     .brand-sub{font-size:12px;letter-spacing:2px;}
-    .install{flex-wrap:wrap;}
-    .install .it{flex:1 1 calc(100% - 60px);}
-    .install .btn{flex:1 1 calc(50% - 6px);text-align:center;}
+    .install{flex-wrap:nowrap;}
+    .install .it{flex:1 1 0;}
+    .install .btn{flex:0 0 auto;text-align:center;}
   }
   /* ============ LIGHT THEME ============ the dark chrome (header, hero, tab bar, splash) is re-skinned so the light view matches the cards */
   html[data-theme="light"] .appbar{background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,255,255,.86));border-bottom-color:#dbe2ea;box-shadow:0 6px 18px -16px rgba(22,32,43,.35);}
@@ -527,6 +541,14 @@
     <div><b>One login for every tool</b> — sign in once and it stays remembered on this device. Contact the office for your sign-in details.</div>
   </div>
 
+  <section class="idle-set">
+    <div><b>Sign out when idle</b>Applies to this device. Choose how long the portal can stay unused before it signs you out.</div>
+    <select id="idleSel" aria-label="Sign out after being idle">
+      <option value="12">After 12 hours</option>
+      <option value="24">After 24 hours</option>
+      <option value="720">After 30 days (default)</option>
+    </select>
+  </section>
   <footer>
     <span style="display:inline-flex;gap:18px;flex-wrap:wrap;justify-content:center;margin-bottom:10px;font-weight:700">
       <a href="https://www.deluxehe.com" target="_blank" rel="noopener" style="color:var(--amber,#f4a83a)">🌐 www.deluxehe.com</a>
@@ -685,7 +707,16 @@
   }
 })();
 </script>
-  <script src="/idle-logout.js?v=2" defer></script>
+  <script>
+  (function(){
+    var sel=document.getElementById('idleSel'); if(!sel) return;
+    var v='720'; try{ v=localStorage.getItem('dxIdleHours')||'720'; }catch(e){}
+    if(['12','24','720'].indexOf(v)<0) v='720';
+    sel.value=v;
+    sel.addEventListener('change',function(){ try{ localStorage.setItem('dxIdleHours',sel.value); }catch(e){} });
+  })();
+  </script>
+  <script src="/idle-logout.js?v=3" defer></script>
 <script>
 (function(){
   var box=document.getElementById('menuSearch'); if(!box) return;
