@@ -1215,7 +1215,7 @@ const GATED_PAGES = new Set([
   '/enquiries', '/spares', '/specs', '/strategy', '/health', '/breakdowns', '/flags',
   '/growth', '/sales', '/marketing', '/utilisation', '/usage', '/workshop',
   '/vehicles', '/cars', '/tracking',
-  '/genset', '/history', '/profile', '/assets-master', '/shifts-live', '/daily-log', '/whatsapp-inbox', '/netsonic-import', '/management',
+  '/genset', '/history', '/profile', '/assets-master', '/shifts-live', '/daily-log', '/whatsapp-inbox', '/netsonic-import', '/management', '/certificates',
   '/netsonic', '/integration', '/erp',
   '/netsonic-cost', '/netsonic-costing', '/integration-cost', '/erp-cost',
   '/exec', '/exec-dashboard', '/executive', '/finance-dashboard', '/boss',
@@ -2219,6 +2219,13 @@ app.get('/netsonic-import', (req, res) => {
 });
 // WhatsApp intake: technician messages wait in a review inbox (see server/whatsapp-intake.js).
 require('./whatsapp-intake').register(app, { fleetProtect, serviceLog, breakdowns, directory });
+// Third-party test certificates per DG: upload, check, and send to the customer on WhatsApp.
+require('./certificates').register(app, { fleetProtect, secret: FLEET_SECRET, sites });
+app.get('/certificates', (req, res) => {
+  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self' data:; frame-src 'self';");
+  res.set('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'certificates.html'), { cacheControl: false });
+});
 app.get('/whatsapp-inbox', (req, res) => {
   res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self' data:;");
   res.set('Cache-Control', 'no-cache');

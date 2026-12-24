@@ -54,6 +54,10 @@ async function sendWhatsApp(opts) {
   } else {
     params.body = opts.body;
   }
+  // Optional PDF or image links (publicly reachable https URLs) attached to the message.
+  if (Array.isArray(opts.mediaUrl) && opts.mediaUrl.length) {
+    params.mediaUrl = opts.mediaUrl.filter((u) => /^https:\/\//i.test(String(u))).slice(0, 10);
+  }
   const msg = await client.messages.create(params);
   return { ok: true, sid: msg.sid, status: msg.status };
 }

@@ -133,3 +133,23 @@ Tests (no keys or network needed): `node scripts/test-whatsapp-ai.js`
 - `POST /api/whatsapp/inbox/:id/approve`, `/reject`: as before.
 - `POST /api/whatsapp/inbox/:id/send-reply` body `{ "message": "..." }` (message optional; defaults to the suggested reply). Returns 503 when Twilio is not configured.
 - `POST /api/whatsapp/inbox/:id/reanalyse` runs transcription and analysis again.
+
+## Customer certificates (third-party test certificates per DG)
+
+Open **Certificates** from the menu (`/certificates`).
+
+- **Find:** type a DG number (e.g. `DG-532`, `dg532` or `DG - 553`). The valid certificates for that generator appear straight away, with the test and due dates and a Valid / Due soon / Expired label.
+- **Send:** tick the certificates to send (expired ones are unticked by default), enter the customer's WhatsApp number with country code (pre-filled from the site list when that site lists the DG), and press *Send selected on WhatsApp*. Each certificate is sent as its own message with the PDF attached.
+- **Upload:** choose one or several PDFs. A bundle is split into one certificate per page, and each page is read for its DG number, certificate number, job number, test and due dates. Pages appear under *To confirm*. Check the DG against the page and confirm it. Only confirmed certificates are shown or sent.
+
+Environment variables:
+
+| Variable | Used for |
+| --- | --- |
+| `ANTHROPIC_API_KEY` | Reading the pages (without it, type the DG by hand after upload) |
+| `PUBLIC_BASE_URL` | Address put into WhatsApp links (default `https://deluxe-group-portal.onrender.com`) |
+| `TWILIO_*` | Sending (as for technician replies) |
+
+Links to the PDFs are signed and expire after 7 days. WhatsApp only accepts free-text messages within 24 hours of the customer's last message, so for a customer who has not messaged recently an approved template is needed.
+
+Tests (no keys or network needed): `node scripts/test-certificates.js`
