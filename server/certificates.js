@@ -33,6 +33,12 @@ const INDEX = path.join(DATA_DIR, 'certificates.json');
 const MODEL = 'claude-sonnet-4-6';
 const LINK_DAYS = 7;
 const READ_CONCURRENCY = 4;
+
+// Automatic reading of pages with Claude is OFF unless CERT_AUTO_READ=on.
+// With it off, uploads are split and stored, and staff type the DG and details.
+function autoRead() {
+  return /^(on|true|1|yes)$/i.test(String(process.env.CERT_AUTO_READ || '').trim());
+}
 const MAX_PDF_BYTES = 40 * 1024 * 1024;
 const DEFAULT_PUBLIC = 'https://deluxe-group-portal.onrender.com';
 
@@ -246,6 +252,14 @@ async function startUpload(buffer, sourceName, uploadedBy) {
   });
   items.push(...records);
   persist();
+
+  if (!autoRead()) {
+    // Manual mode: nothing to read. Each page waits under "To confirm" for the DG to be typed.
+    job.done = job.total;
+    job.finished = true;
+    persist();
+    return { bundleId, total: pages.length };
+  }
 
   // Read in the background so a long bundle doesn't hold the request open.
   mapLimit(records, READ_CONCURRENCY, async (rec, i) => {

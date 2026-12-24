@@ -13,6 +13,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cert-test-'));
 process.env.DB_PATH = path.join(tmp, 'deluxe.db');
 process.env.PUBLIC_BASE_URL = 'https://portal.example.test';
 delete process.env.ANTHROPIC_API_KEY;
+process.env.CERT_AUTO_READ = 'on'; // these tests exercise the reader; manual mode is tested at the end
 
 const express = require('express');
 const { PDFDocument } = require('pdf-lib');
@@ -40,7 +41,9 @@ const READINGS = [
   { readable: true, dg: 'DG532', certificateNo: '2601-ITS-GEN3691-01', jobNo: 'GEN-3691', manufacturer: 'CATERPILLAR', model: '3406', serial: '2R J0 4303', kva: 350, testDate: '2026-01-12', dueDate: '2027-01-11', result: 'PASS' },
   { readable: false, dg: '', certificateNo: '', jobNo: '', testDate: '', dueDate: '', result: '' },
 ];
+let readerCalls = 0;
 cert._setReader(async (pagePdf) => {
+  readerCalls++;
   const doc = await PDFDocument.load(pagePdf);
   const idx = doc.getPage(0).getWidth() - 400;
   return { ok: true, reading: cert.cleanReading(READINGS[idx]) };
@@ -213,6 +216,25 @@ async function main() {
       assert.strictEqual(d.status, 200);
       const after = await (await fetch(base + '/api/certificates/review')).json();
       assert.ok(!after.items.some((x) => x.id === id));
+    });
+    await ok('manual mode (default): upload is stored, nothing is read, staff type the DG', async () => {
+      delete process.env.CERT_AUTO_READ;
+      const before = readerCalls;
+      const r = await fetch(base + '/api/certificates/upload?name=manual.pdf', { method: 'POST', headers: { 'Content-Type': 'application/pdf' }, body: await makePdf(2) });
+      assert.strictEqual(r.status, 202);
+      await waitJobs();
+      assert.strictEqual(readerCalls, before, 'the reader must not run in manual mode');
+      const rv = await (await fetch(base + '/api/certificates/review')).json();
+      const mine = rv.items.filter((x) => x.sourceName === 'manual.pdf');
+      assert.strictEqual(mine.length, 2);
+      assert.ok(mine.every((x) => !x.dg && !x.error), 'pages have no DG and no error yet');
+      const c = await fetch(base + '/api/certificates/' + mine[0].id + '/confirm', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dg: 'DG-900' }),
+      });
+      assert.strictEqual(c.status, 200);
+      const live = await (await fetch(base + '/api/certificates?dg=DG-900')).json();
+      assert.strictEqual(live.items.length, 1);
+      await fetch(base + '/api/certificates/' + mine[1].id + '/delete', { method: 'POST' });
     });
   } finally {
     srv.close();

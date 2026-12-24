@@ -73,7 +73,7 @@
 
   <section class="card">
     <h2>3. Upload certificates</h2>
-    <div class="mut">Upload one PDF or several. A bundle with many pages is split so each page becomes its own certificate. Each page is read for its DG number, then you confirm it below.</div>
+    <div class="mut">Upload one PDF or several. A bundle with many pages is split so each page becomes its own certificate. Each page then appears under To confirm.</div>
     <div class="row">
       <input id="files" type="file" accept="application/pdf" multiple>
       <button class="ok" id="upBtn">Upload</button>
@@ -83,7 +83,7 @@
 
   <section class="card" id="reviewCard" style="display:none">
     <h2>4. To confirm <span id="reviewCount" class="mut"></span></h2>
-    <div class="mut">Check the DG number against the page before you confirm. Only confirmed certificates are shown when someone types a DG number or can be sent to a customer.</div>
+    <div class="mut">Type the DG number from each page, add the details if you want, then press Confirm. Only confirmed certificates are shown when someone types a DG number or can be sent to a customer.</div>
     <div id="review"></div>
   </section>
 
