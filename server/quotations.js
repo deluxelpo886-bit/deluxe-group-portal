@@ -121,9 +121,146 @@ function buildRental(rec) {
 }
 
 // ---- build a REPAIR / REWINDING quotation ----
+
+// ---- Customer requirements for repair & rewinding ----
+// Choosing a requirement on the quotation sets the job type (repair or rewinding), fills the
+// scope of work, the parts list, exclusions and customer responsibilities. Every line is editable
+// before the quote is saved. Prices are never filled in here; the estimator enters them.
+const REQUIREMENTS = [
+  {
+    key: 'rewind', label: 'Alternator rewinding', repairType: 'rewind',
+    scope: [
+      'Inspect the alternator: insulation resistance (megger) to earth on each phase, winding resistance of each phase, rotor and bearing check, AVR and rectifier diode check. Photograph the windings and record the nameplate.',
+      'Remove the alternator from the set. Strip the end covers, bearings, AVR and rotor as required.',
+      'Stator: remove the old windings and slot insulation, clean the core, check the laminations for hot spots and damage, and repair the core where possible.',
+      'Rewind the stator with new enamelled copper wire of the original size, to the original winding pattern (turns per coil and connection). Use slot liners, phase separators and end-winding insulation rated to the insulation class of the machine.',
+      'Impregnate the windings in insulating varnish (vacuum-pressure impregnation where available) and cure in an oven.',
+      'Rotor: rewind or replace the field winding as found, check the slip rings, and balance as required.',
+      'Replace the drive-end and non-drive-end bearings with the correct type, greased to the maker\u2019s specification.',
+      'Test the rewound alternator: insulation resistance before and after curing, balanced winding resistance on each phase, high-voltage withstand test, phase sequence and polarity, no-load voltage build-up, and an on-load test on the set.',
+      'Refit the alternator, align the coupling, and issue the test report and certificate with the readings.'
+    ],
+    parts: ['Enamelled copper wire (class to match the machine)', 'Slot liners, phase separators and end-winding insulation', 'Insulating varnish for impregnation', 'Drive-end and non-drive-end bearings', 'Rectifier diodes', 'AVR (only if found faulty)'],
+    exclusions: ['Engine work and control panel repair, unless quoted separately', 'Damage to the rotor shaft or frame found after the strip-down, which will be quoted separately', 'Crane and lifting for removal and refit, unless included'],
+    responsibilities: ['Safe access and a clean, flat working area', 'Crane or lifting, unless included', 'Load and fuel for the on-load test']
+  },
+  {
+    key: 'major', label: 'Major overhaul (engine)', repairType: 'engine',
+    scope: [
+      'Preparation: record the engine hours and controller readings, photograph the unit, drain oil and coolant, and label and bag all fasteners.',
+      'Strip-down: remove heads, injectors, rocker gear, turbocharger, manifolds, sump, oil pump, water pump, timing cover, and the flywheel or drive plate.',
+      'Cylinder heads: pressure test, check flatness, reface if within the limit, and replace any head that is cracked or out of limit.',
+      'Valves: lap or replace the valves, check guides and seats, and set the valve clearances at assembly.',
+      'Injectors: bench test each injector for spray pattern, opening pressure and leak-down. Replace the nozzles or injectors that fail, and fit new seals.',
+      'Pistons, rings and liners: measure bore wear and taper, fit new ring sets and pistons where needed, and replace the liners and liner seals where needed.',
+      'Crankshaft: measure all journals, check for cracks, and regrind to the next undersize where needed (machine shop). Record the undersize used.',
+      'Bearings: replace all main and connecting-rod bearing shells to the undersize, replace the thrust washers, and check end float and bearing clearances (plastigauge or micrometer).',
+      'Connecting rods: check the bores and bushes, replace the rod bolts as a set, and check alignment.',
+      'Camshaft and timing: check cam lobes, followers and bushes, and replace timing gears or chain and tensioners as a set where worn.',
+      'Lubrication: replace the oil pump (or its repair kit), clean or replace the oil cooler, replace the oil filters, and fit new crankshaft seals and sump gasket.',
+      'Cooling: replace the water pump, thermostat, belts and hoses where worn, pressure test and clean the radiator.',
+      'Air, exhaust and turbocharger: replace the air filter element, overhaul or replace the turbocharger, replace the manifold gaskets, and check the exhaust and silencer.',
+      'Fuel system: replace the fuel filters and water separator, check the lift pump and fuel pressure, and replace damaged fuel lines.',
+      'Governor and electrical: check the governor linkage and actuator, set the speed to the rated frequency, check the starter, battery and charging, check the wiring and sensors, and clear and record the controller alarms.',
+      'Reassembly: fit a full gasket set, set the valve and injector timing, prime the lubrication system, and check every joint for leaks.',
+      'Testing: warm up, then load in steps (25%, 50%, 75% and 100%) on a load bank, recording voltage, frequency, oil pressure, coolant temperature and exhaust colour at each step. Full-load run for the agreed period.',
+      'Handover: test report, list of parts fitted, list of parts recommended but not fitted, and the warranty card.'
+    ],
+    parts: ['Full engine gasket set', 'Main bearing shells (set)', 'Connecting-rod bearing shells (set)', 'Thrust washers', 'Piston and ring sets', 'Cylinder liners and seals (if wet liners)', 'Valve set', 'Injectors or nozzles', 'Oil, fuel, water separator and air filters', 'Water pump, thermostat and belts', 'Turbocharger (overhauled or new)', 'Timing gears or chain and tensioners (as required)', 'Oil and coolant (quantity per maker\u2019s manual)'],
+    exclusions: ['Control panel repair or replacement, unless listed', 'Cabling outside the engine, the enclosure, the canopy and the fuel tank', 'The alternator rewind, unless quoted separately', 'Electronic service tool and ECM reprogramming, unless listed', 'Crane, lifting, power, fuel and test load, unless listed as included', 'Any work found necessary after the strip-down and not listed above (quoted separately, with written approval)'],
+    responsibilities: ['Safe access and a clean, flat working area', 'Crane or lifting, unless included', 'Power, fuel and the test load, unless the load bank is included', 'Written approval before any extra work is carried out']
+  },
+  {
+    key: 'topend', label: 'Top-end overhaul (engine)', repairType: 'engine',
+    scope: [
+      'Preparation: record hours and controller readings, drain coolant, and label all fasteners.',
+      'Remove the cylinder heads, rocker gear, injectors and manifolds.',
+      'Cylinder heads: pressure test, check flatness, reface if within the limit, replace any head that is cracked or out of limit.',
+      'Valves: lap or replace the valves, check guides and seats, and set the valve clearances at assembly.',
+      'Injectors: bench test each injector and replace the nozzles or injectors that fail. Fit new seals and copper washers.',
+      'Pistons, rings and liners: measure bore wear, fit new ring sets (and pistons where damaged), and replace liners and liner seals where needed.',
+      'Gaskets: fit a full top-end gasket set (head gaskets, manifold gaskets, valve cover gasket, injector seals).',
+      'Reassembly: set valve clearances and injector timing, refit the fuel lines, and check for leaks.',
+      'Testing: warm up, then load in steps on a load bank, recording voltage, frequency, oil pressure, coolant temperature and exhaust colour. Compression or injector balance test before and after the work.',
+      'Handover: test report, list of parts fitted, list of parts recommended but not fitted, and the warranty card.'
+    ],
+    parts: ['Full top-end gasket set', 'Cylinder head gaskets', 'Valve set', 'Piston and ring sets (as required)', 'Cylinder liners and seals (as required)', 'Injectors or nozzles (as required)', 'Oil and fuel filters'],
+    exclusions: ['Crankshaft and main or connecting-rod bearings (not part of a top-end overhaul)', 'Control panel and cabling', 'Crane, lifting, power, fuel and test load, unless listed as included', 'Any work found necessary after the strip-down and not listed above (quoted separately, with written approval)'],
+    responsibilities: ['Safe access and a clean, flat working area', 'Crane or lifting, unless included', 'Power, fuel and the test load', 'Written approval before any extra work is carried out']
+  },
+  {
+    key: 'rebuild', label: 'Engine rebuild', repairType: 'engine',
+    scope: [
+      'Everything in the major overhaul scope.',
+      'Block and crankshaft: inspect for cracks, machine or replace the block and crankshaft as found, and record every measurement.',
+      'Full reconditioning of the camshaft, followers and timing gear train.',
+      'Test: full load test with the readings recorded, and a written statement of the rebuild standard.',
+      'Warranty period and terms to be agreed in writing with the quotation.'
+    ],
+    parts: ['All parts listed in the major overhaul', 'Replacement block or crankshaft (as found)', 'Camshaft and followers (as required)'],
+    exclusions: ['Control panel and cabling', 'Crane, lifting, power, fuel and test load, unless listed as included', 'Any work found necessary after the strip-down and not listed above (quoted separately, with written approval)'],
+    responsibilities: ['Safe access and a clean, flat working area', 'Crane or lifting, unless included', 'Written approval of the rebuild standard and warranty before work starts']
+  },
+  {
+    key: 'fault', label: 'Engine repair for a specific fault', repairType: 'engine',
+    scope: [
+      'Strip only the part of the engine affected by the fault. Describe the fault and the test result that proves it in the quotation.',
+      'Replace the parts that have failed (listed below). Replace the gaskets and seals disturbed by the work.',
+      'Check the parts that were not replaced against the limits, and list any that are close to the limit as recommendations.',
+      'Refit, set clearances and timing, prime, and test on load.',
+      'Test with readings recorded before and after the repair (compression, injector balance, boost, or load test in steps, as applicable).',
+      'Handover with the test readings, the parts list and a recommendation for any further work.'
+    ],
+    parts: ['Failed parts (as found on inspection)', 'Gaskets and seals disturbed by the work'],
+    exclusions: ['Work on other systems not connected with the fault, unless the customer approves it in writing', 'Parts found worn but not part of the fault (listed as recommendations)'],
+    responsibilities: ['Safe access and a clean, flat working area', 'Power, fuel and the test load', 'Written approval before any extra work']
+  },
+  {
+    key: 'avr', label: 'AVR / controller replacement', repairType: 'avr',
+    scope: [
+      'Remove the faulty AVR or controller and record its part number and settings.',
+      'Fit the replacement, check the wiring, and set the AVR or controller to the machine settings.',
+      'Test voltage build-up, regulation under load, and the protective alarms.',
+      'Handover with the test readings and the settings record.'
+    ],
+    parts: ['AVR or controller (as required)', 'Wiring and connectors (as required)'],
+    exclusions: ['Alternator rewinding, unless quoted separately', 'Engine work, unless listed'],
+    responsibilities: ['Safe access', 'Power and the test load']
+  },
+  {
+    key: 'bearing', label: 'Bearing / mechanical repair', repairType: 'bearing',
+    scope: [
+      'Inspect and measure the bearing, shaft or coupling concerned, and record the readings.',
+      'Replace the bearing or the worn part as found, using the correct type and size.',
+      'Check alignment and run the set to confirm the repair.',
+      'Handover with the readings and a list of parts fitted.'
+    ],
+    parts: ['Bearing or mechanical part (as found)', 'Grease or oil (as required)'],
+    exclusions: ['Other mechanical work not connected with the fault', 'Crane and lifting, unless included'],
+    responsibilities: ['Safe access', 'Crane or lifting, if required']
+  },
+  {
+    key: 'other', label: 'Other workshop job', repairType: 'other',
+    scope: ['Describe the job, the findings and the work to be done. Add one line per task.'],
+    parts: [],
+    exclusions: ['Anything not described in the scope above'],
+    responsibilities: ['Safe access and a clean working area']
+  }
+];
+
+function requirementFor(key) { return REQUIREMENTS.find((x) => x.key === String(key || '')) || null; }
+
+// Text lines from an array or from a newline-separated string. Keeps at most 60 lines of 400 characters.
+function textLines(v) {
+  const arr = Array.isArray(v) ? v : String(v || '').split(/\r?\n/);
+  return arr.map((x) => String(x == null ? '' : x).trim().slice(0, 400)).filter(Boolean).slice(0, 60);
+}
+
 function buildRepair(rec) {
   const kva = Number(rec.kva) || 0;
-  const type = s(rec.repairType, 20) || 'rewind';
+  // A chosen customer requirement decides the job type (repair or rewinding); otherwise use the form value.
+  const reqFirst = requirementFor(rec.requirement);
+  const type = reqFirst ? reqFirst.repairType : (s(rec.repairType, 20) || 'rewind');
   const typeDef = store.card.repairTypes.find((x) => x.key === type) || { label: 'Workshop job' };
   const labour = Number(rec.labour != null && rec.labour !== '' ? rec.labour : (type === 'rewind' ? rewindRate(kva) : 0));
   const lines = [];
@@ -135,8 +272,15 @@ function buildRepair(rec) {
   });
   const net = r2(labour + partsTotal);
   const vat = r2(net * VAT_RATE / 100);
+  // The requirement (if chosen) supplies the default scope; the office can edit each line.
+  const req = requirementFor(rec.requirement);
+  const scope = rec.scope != null ? textLines(rec.scope) : (req ? req.scope.slice() : []);
+  const exclusions = rec.exclusions != null ? textLines(rec.exclusions) : (req ? req.exclusions.slice() : []);
+  const responsibilities = rec.responsibilities != null ? textLines(rec.responsibilities) : (req ? req.responsibilities.slice() : []);
   return {
-    kind: 'repair', kva, repairType: type, repairLabel: typeDef.label,
+    kind: 'repair', kva, repairType: type, repairLabel: req ? req.label : typeDef.label,
+    requirement: req ? req.key : '',
+    scope, exclusions, responsibilities,
     lines, labour: r2(labour), partsTotal: r2(partsTotal),
     net, vatRate: VAT_RATE, vat, total: r2(net + vat),
   };
@@ -166,4 +310,4 @@ function saveCard(patch) {
   persist(); return getCard();
 }
 
-module.exports = { VAT_RATE, DEFAULT_CARD, create, remove, getAll, getOne, getCard, saveCard, buildRental, buildRepair, rentalRate, rewindRate, mobForArea };
+module.exports = { VAT_RATE, DEFAULT_CARD, create, remove, getAll, getOne, getCard, saveCard, buildRental, buildRepair, rentalRate, rewindRate, mobForArea, REQUIREMENTS, requirementFor, textLines };
