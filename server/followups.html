@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Follow-ups</title>
+<script src="/dx-theme.js?v=1"></script>
+<style>
+  :root{--bg:#0a0e13;--card:#141b24;--card2:#171f29;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--tx:#eef3f7;--mut:#93a1b0;--amb:#f4a83a;--grn:#41c98a;--red:#f0655a;--blu:#5aa2e6;--teal:#33c6c0;}
+  @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#f3f5f8;--card:#fff;--card2:#f7f9fb;--line:#dbe2ea;--line2:#c3cdd8;--tx:#16202b;--mut:#4f5f70;}}
+  :root[data-theme="light"]{--bg:#f3f5f8;--card:#fff;--card2:#f7f9fb;--line:#dbe2ea;--line2:#c3cdd8;--tx:#16202b;--mut:#4f5f70;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;}
+  main{max-width:720px;margin:0 auto;padding:16px 16px 40px;}
+  h1{font-size:20px;margin:0 0 4px;} h2{font-size:15px;margin:0 0 8px;}
+  .sub{color:var(--mut);font-size:13px;line-height:1.5;}
+  .back{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);text-decoration:none;font-size:13px;font-weight:700;margin-bottom:10px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0;}
+  .tabs button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:var(--card2);color:var(--tx);font-weight:700;}
+  .tabs button.on{background:var(--amb);color:#231500;border-color:var(--amb);}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;}
+  input,select,textarea{font:inherit;min-height:44px;padding:9px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--card2);color:var(--tx);max-width:100%;}
+  textarea{width:100%;min-height:120px;}
+  .grow{flex:1 1 180px;}
+  button{font:inherit;font-weight:800;min-height:44px;padding:0 14px;border-radius:10px;border:0;cursor:pointer;background:var(--amb);color:#231500;}
+  button.sec{background:var(--card2);color:var(--tx);border:1px solid var(--line2);font-weight:700;}
+  button.bad{background:transparent;color:var(--red);border:1px solid var(--red);font-weight:700;}
+  button:disabled{opacity:.5;cursor:default;}
+  .item{border-top:1px solid var(--line);padding:12px 0;} .item:first-child{border-top:0;}
+  .name{font-weight:800;font-size:15px;} .meta{color:var(--mut);font-size:13px;line-height:1.5;margin-top:2px;}
+  .tag{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:800;background:var(--line);margin-right:4px;}
+  .d-overdue{background:var(--red);color:#fff;} .d-today{background:var(--amb);color:#1a1200;} .d-upcoming{background:var(--line);} .d-done{background:var(--grn);color:#042016;}
+  .t-enquiry{background:rgba(90,162,230,.18);color:var(--blu);} .t-customer{background:rgba(65,201,138,.18);color:var(--grn);} .t-vendor{background:rgba(51,198,192,.18);color:var(--teal);}
+  .panel{background:var(--card2);border:1px solid var(--line2);border-radius:12px;padding:12px;margin-top:10px;}
+  .hist{margin-top:10px;font-size:12.5px;color:var(--mut);line-height:1.5;}
+  .hist div{padding:4px 0;border-top:1px dashed var(--line);} .hist .bad{color:var(--red);}
+  .empty{color:var(--mut);text-align:center;padding:24px 0;}
+  .notice{color:var(--red);font-size:13px;margin-top:8px;}
+  #msg{position:fixed;left:16px;right:16px;bottom:16px;padding:12px;border-radius:10px;background:var(--card);border:1px solid var(--line2);display:none;max-width:720px;margin:0 auto;}
+  details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center;}
+</style></head>
+<body>
+<main>
+  <a class="back" href="/menu">&larr; Menu</a>
+  <h1>Follow-ups</h1>
+  <div class="sub">Everyone we need to chase, in one list: enquiries, customers and vendors. Emails go from the company address, one person at a time. Every email and note is kept on the follow-up, and the next date moves on after each send.</div>
+
+  <div class="tabs" id="tabs">
+    <button data-f="due" class="on">Due now</button>
+    <button data-f="open">All open</button>
+    <button data-f="done">Done</button>
+  </div>
+
+  <details class="card">
+    <summary>Add a follow-up</summary>
+    <div class="row">
+      <input id="aName" class="grow" placeholder="Name (person or company)" aria-label="Name">
+      <input id="aEmail" class="grow" type="email" inputmode="email" autocapitalize="off" placeholder="Email address" aria-label="Email">
+    </div>
+    <div class="row">
+      <select id="aKind" aria-label="Type">
+        <option value="enquiry">Enquiry</option>
+        <option value="customer">Customer</option>
+        <option value="vendor">Vendor</option>
+        <option value="other">Other</option>
+      </select>
+      <select id="aCo" aria-label="Company">
+        <option value="Heavy">Deluxe Heavy Equipment Rental</option>
+        <option value="Energy">Deluxe Energy Solutions</option>
+      </select>
+      <input id="aPhone" class="grow" inputmode="tel" placeholder="Phone (optional)" aria-label="Phone">
+    </div>
+    <div class="row">
+      <input id="aTopic" class="grow" placeholder="What is it about? e.g. hire quote for DG-841" aria-label="Topic">
+      <input id="aDue" type="date" aria-label="First follow-up date">
+      <input id="aEvery" type="number" min="1" max="90" value="7" style="width:110px" aria-label="Days between follow-ups">
+    </div>
+    <div class="row"><button id="addBtn">Add follow-up</button></div>
+  </details>
+
+  <div class="card" id="listCard"><div class="empty">Loading…</div></div>
+</main>
+<div id="msg"></div>
+<script>
+(function(){
+  var TOKEN=null; try{ TOKEN=localStorage.getItem('deluxeFleetToken'); }catch(e){}
+  function auth(){ return 'Bearer '+(TOKEN||''); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function $(id){ return document.getElementById(id); }
+  function say(t,ok){ var m=$('msg'); m.textContent=t; m.style.display='block'; m.style.borderColor=ok?'var(--grn)':'var(--red)'; clearTimeout(say.t); say.t=setTimeout(function(){m.style.display='none';},4000); }
+  function when(iso){ if(!iso) return ''; var p=String(iso).slice(0,10).split('-'); return p.length===3?p[2]+'-'+p[1]+'-'+p[0]:iso; }
+  var FILTER='due', TODAY='';
+  var KIND_LBL={enquiry:'Enquiry',customer:'Customer',vendor:'Vendor',other:'Other'};
+  var DUE_LBL={overdue:'Overdue',today:'Due today',upcoming:'Upcoming',done:'Done'};
+
+  function sender(){ try{ return localStorage.getItem('dxSenderName')||''; }catch(e){ return ''; } }
+
+  function itemHtml(it){
+    var hist=(it.history||[]).slice(0,5).map(function(h){
+      if(h.type==='email') return '<div class="'+(h.ok?'':'bad')+'">'+(h.ok?'Emailed':'Email not sent')+' · '+esc(when(h.at))+' · '+esc(h.subject)+(h.ok?'':' — '+esc(h.message||''))+'</div>';
+      if(h.type==='note') return '<div>Note · '+esc(when(h.at))+' · '+esc(h.text)+'</div>';
+      return '<div>'+esc(h.text)+' · '+esc(when(h.at))+'</div>';
+    }).join('');
+    var meta=[it.email||'no email yet', it.phone, it.topic].filter(Boolean).map(esc).join(' · ');
+    return '<div class="item" data-id="'+esc(it.id)+'">'
+      +'<div><span class="tag t-'+esc(it.kind)+'">'+esc(KIND_LBL[it.kind]||'Other')+'</span>'
+      +'<span class="tag d-'+esc(it.due)+'">'+esc(DUE_LBL[it.due]||'')+'</span>'
+      +'<span class="tag">'+(it.company==='Energy'?'Energy':'Heavy')+'</span></div>'
+      +'<div class="name" style="margin-top:6px">'+esc(it.name)+'</div>'
+      +'<div class="meta">'+meta+'</div>'
+      +'<div class="meta">Next follow-up: <b>'+esc(when(it.nextDue))+'</b> · every '+esc(it.intervalDays)+' days'+(it.lastSentAt?' · last emailed '+esc(when(it.lastSentAt)):'')+'</div>'
+      +'<div class="row">'
+        +(it.status==='open'?'<button data-act="compose">Email</button>':'')
+        +(it.status==='open'?'<button class="sec" data-act="note">Note</button>':'')
+        +(it.status==='open'?'<button class="sec" data-act="done">Mark done</button>':'<button class="sec" data-act="reopen">Reopen</button>')
+        +'<button class="bad" data-act="remove">Remove</button>'
+      +'</div>'
+      +'<div class="panel" data-panel="compose" hidden>'
+        +(it.email?'':'<div class="notice">Add an email address to this follow-up before you send.</div>')
+        +'<div class="row"><select data-tpl>'
+          +'<option value="first">First follow-up</option><option value="reminder">Reminder</option><option value="final">Last follow-up</option></select>'
+          +'<input data-sender class="grow" placeholder="Your name (signs the email)" value="'+esc(sender())+'"></div>'
+        +'<div class="row"><input data-subject class="grow" placeholder="Subject"></div>'
+        +'<div class="row" style="margin-top:6px"><textarea data-body placeholder="Message"></textarea></div>'
+        +'<div class="row"><button data-act="send"'+(it.email?'':' disabled')+'>Send email</button><button class="sec" data-act="cancel">Cancel</button></div>'
+        +'<div class="mut" style="font-size:12px;color:var(--mut);margin-top:6px">Sent from the company address to '+esc(it.email||'—')+' only.</div>'
+      +'</div>'
+      +'<div class="panel" data-panel="note" hidden>'
+        +'<div class="row"><input data-text class="grow" placeholder="What was said or done?"><input data-nextdate type="date" aria-label="Next follow-up date"></div>'
+        +'<div class="row"><button data-act="savenote">Save note</button><button class="sec" data-act="cancel">Cancel</button></div>'
+      +'</div>'
+      +(hist?'<div class="hist">'+hist+'</div>':'')
+      +'</div>';
+  }
+
+  function load(){
+    fetch('/api/followups?'+(FILTER==='due'?'due=due':(FILTER==='done'?'status=done':'')),{headers:{Authorization:auth()},cache:'no-store'})
+      .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error||'Could not load'); return j; }); })
+      .then(function(j){
+        TODAY=j.today;
+        var items=j.items||[];
+        $('listCard').innerHTML = items.length
+          ? items.map(itemHtml).join('')
+          : '<div class="empty">'+(FILTER==='due'?'Nothing due today. Good work.':'No follow-ups here yet.')+'</div>';
+      })
+      .catch(function(err){ $('listCard').innerHTML='<div class="empty">Could not load: '+esc(err.message)+'</div>'; });
+  }
+
+  function post(url,body){
+    return fetch(url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:auth()},body:JSON.stringify(body||{})})
+      .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); });
+  }
+
+  document.querySelectorAll('#tabs button').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('#tabs button').forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on'); FILTER=b.getAttribute('data-f'); load();
+    });
+  });
+
+  $('addBtn').addEventListener('click',function(){
+    var body={name:$('aName').value,email:$('aEmail').value,kind:$('aKind').value,company:$('aCo').value,phone:$('aPhone').value,topic:$('aTopic').value,nextDue:$('aDue').value,intervalDays:Number($('aEvery').value)||7};
+    post('/api/followups/add',body).then(function(x){
+      if(!x.ok) throw new Error(x.j.error||'Could not add');
+      say('Follow-up added.',true);
+      ['aName','aEmail','aPhone','aTopic','aDue'].forEach(function(id){ $(id).value=''; });
+      load();
+    }).catch(function(err){ say(err.message,false); });
+  });
+
+  function panel(card,name){ return card.querySelector('[data-panel="'+name+'"]'); }
+
+  $('listCard').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-act]'); if(!b) return;
+    var card=b.closest('.item'); var id=card.getAttribute('data-id'); var act=b.getAttribute('data-act');
+    if(act==='compose'){ var p=panel(card,'compose'); p.hidden=!p.hidden; if(!p.hidden) loadTemplate(card,'first'); return; }
+    if(act==='note'){ var n=panel(card,'note'); n.hidden=!n.hidden; return; }
+    if(act==='cancel'){ var pc=b.closest('.panel'); pc.hidden=true; return; }
+    if(act==='done'||act==='reopen'){
+      post('/api/followups/'+encodeURIComponent(id)+'/status',{status:act==='done'?'done':'open'}).then(function(x){ if(!x.ok) throw new Error(x.j.error); say(act==='done'?'Marked done.':'Reopened.',true); load(); }).catch(function(err){ say(err.message,false); });
+      return;
+    }
+    if(act==='remove'){
+      if(!confirm('Remove this follow-up and its history?')) return;
+      post('/api/followups/'+encodeURIComponent(id)+'/remove',{}).then(function(x){ if(!x.ok) throw new Error(x.j.error); say('Removed.',true); load(); }).catch(function(err){ say(err.message,false); });
+      return;
+    }
+    if(act==='savenote'){
+      var text=panel(card,'note').querySelector('[data-text]').value;
+      var nd=panel(card,'note').querySelector('[data-nextdate]').value;
+      post('/api/followups/'+encodeURIComponent(id)+'/note',{text:text,nextDate:nd,by:sender()}).then(function(x){ if(!x.ok) throw new Error(x.j.error); say('Note saved.',true); load(); }).catch(function(err){ say(err.message,false); });
+      return;
+    }
+    if(act==='send'){
+      var pc2=panel(card,'compose');
+      var subject=pc2.querySelector('[data-subject]').value, body=pc2.querySelector('[data-body]').value, by=pc2.querySelector('[data-sender]').value.trim();
+      if(!subject.trim()||!body.trim()){ say('Add a subject and message first.',false); return; }
+      if(!confirm('Send this email now to the recipient shown on this follow-up?')) return;
+      try{ localStorage.setItem('dxSenderName',by); }catch(e){}
+      b.disabled=true; b.textContent='Sending…';
+      post('/api/followups/'+encodeURIComponent(id)+'/send',{subject:subject,body:body,by:by})
+        .then(function(x){ if(!x.ok){ throw new Error(x.j.error||'Not sent'); } say('Email sent.',true); load(); })
+        .catch(function(err){ b.disabled=false; b.textContent='Send email'; say(err.message,false); load(); });
+    }
+  });
+
+  $('listCard').addEventListener('change',function(e){
+    var sel=e.target.closest('select[data-tpl]'); if(!sel) return;
+    loadTemplate(sel.closest('.item'), sel.value);
+  });
+
+  function loadTemplate(card,name){
+    var id=card.getAttribute('data-id'); var by=(card.querySelector('[data-sender]')||{}).value||sender();
+    fetch('/api/followups/'+encodeURIComponent(id)+'/template?name='+encodeURIComponent(name)+'&sender='+encodeURIComponent(by),{headers:{Authorization:auth()},cache:'no-store'})
+      .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error); return j; }); })
+      .then(function(t){
+        var pc=panel(card,'compose');
+        pc.querySelector('[data-subject]').value=t.subject;
+        pc.querySelector('[data-body]').value=t.body;
+      })
+      .catch(function(err){ say(err.message,false); });
+  }
+
+  load();
+})();
+</script>
+</body></html>
