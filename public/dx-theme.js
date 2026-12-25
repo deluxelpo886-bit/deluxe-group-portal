@@ -17,8 +17,8 @@
       '--line': 'rgba(233,197,107,.13)', '--line2': 'rgba(233,197,107,.22)', '--text': '#f7efe2', '--muted': '#c9b696',
       '--amber': '#e8a24a', '--gold': '#e9c56b', '--teal': '#d8a86a' } },
     uae:     { name: 'UAE holiday', icon: '\uD83C\uDDE6\uD83C\uDDEA', scheme: 'dark', vars: {
-      '--bg': '#0b1713', '--bg2': '#10221c', '--card': '#132a22', '--card2': '#193428', '--panel': '#132a22', '--panel2': '#193428',
-      '--line': 'rgba(233,197,107,.15)', '--line2': 'rgba(233,197,107,.26)', '--text': '#f4f8f2', '--muted': '#b4c7bd',
+      '--bg': '#0e1321', '--bg2': '#131a2b', '--card': '#18213a', '--card2': '#1f2a46', '--panel': '#18213a', '--panel2': '#1f2a46',
+      '--line': 'rgba(255,255,255,.08)', '--line2': 'rgba(233,197,107,.30)', '--text': '#f5f7fb', '--muted': '#a9b4c8',
       '--amber': '#e9c56b', '--gold': '#f2d27c', '--red': '#e5484d', '--green': '#2fbf71', '--teal': '#38c8a0' } },
     festive: { name: 'Festive', icon: '\uD83C\uDF84', scheme: 'dark', vars: {
       '--bg': '#0b1a12', '--bg2': '#10241a', '--card': '#132a1e', '--card2': '#183526', '--panel': '#132a1e', '--panel2': '#183526',
@@ -87,7 +87,7 @@
     + 'background:radial-gradient(circle,#e5484d 4px,transparent 5px) 0 4px/26px 16px repeat-x,radial-gradient(circle,#f7d774 3px,transparent 4px) 13px 9px/26px 16px repeat-x;}'
     + 'html[data-palette="uae"] body::before{content:"";position:fixed;left:0;right:0;top:0;height:6px;pointer-events:none;z-index:41;'
     + 'background:linear-gradient(90deg,#ff0000 0 7px,transparent 7px),linear-gradient(#00732f 0 33.3%,#ffffff 33.3% 66.6%,#000000 66.6%);}'
-    + 'html[data-palette="uae"] body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.9;'
+    + 'html[data-palette="uae"] body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.6;'
     + 'background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 120 120%27%3E%3Cpath d=%27M30 40a18 18 0 1 0 14 26a14 14 0 1 1-14-26z%27 fill=%27%23e9c56b%27 fill-opacity=%27.07%27/%3E%3Cpath d=%27M92 20l2.2 5.4 5.6.4-4.3 3.6 1.4 5.5-4.9-3-4.9 3 1.4-5.5-4.3-3.6 5.6-.4z%27 fill=%27%23e9c56b%27 fill-opacity=%27.06%27/%3E%3C/svg%3E") repeat 0 0 / 120px 120px;}'
     + '.dx-snow{position:fixed;top:-14px;background:#ffffff;border-radius:50%;pointer-events:none;z-index:-1;opacity:.45;animation:dxfall linear infinite;}'
     + '@keyframes dxfall{from{transform:translateY(0)}to{transform:translateY(112vh)}}'
