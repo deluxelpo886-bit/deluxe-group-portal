@@ -1220,7 +1220,7 @@ const GATED_PAGES = new Set([
   '/enquiries', '/spares', '/specs', '/strategy', '/health', '/breakdowns', '/flags',
   '/growth', '/sales', '/marketing', '/utilisation', '/usage', '/workshop',
   '/vehicles', '/cars', '/tracking',
-  '/genset', '/history', '/profile', '/assets-master', '/shifts-live', '/daily-log', '/whatsapp-inbox', '/netsonic-import', '/management', '/certificates', '/followups',
+  '/genset', '/history', '/profile', '/assets-master', '/shifts-live', '/daily-log', '/whatsapp-inbox', '/netsonic-import', '/management', '/certificates', '/followups', '/repair-guide',
   '/netsonic', '/integration', '/erp',
   '/netsonic-cost', '/netsonic-costing', '/integration-cost', '/erp-cost',
   '/exec', '/exec-dashboard', '/executive', '/finance-dashboard', '/boss',
@@ -2228,6 +2228,12 @@ require('./whatsapp-intake').register(app, { fleetProtect, serviceLog, breakdown
 require('./certificates').register(app, { fleetProtect, secret: FLEET_SECRET, sites });
 // Company email follow-ups: enquiries, customers and vendors (see server/followups.js).
 require('./followups').register(app, { fleetProtect });
+// Repair and rewinding guide: quotation process, scope of work templates, parts and bearings (staff only).
+app.get('/repair-guide', (req, res) => {
+  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self' data:; manifest-src 'self';");
+  res.set('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'repair-guide.html'), { cacheControl: false });
+});
 app.get('/followups', (req, res) => {
   res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self' data:; manifest-src 'self';");
   res.set('Cache-Control', 'no-cache');
