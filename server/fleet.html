@@ -104,6 +104,8 @@
   .mapcat{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:18px;padding:6px 13px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:var(--sans);}
   .mapcat:hover{border-color:var(--amber);}
   .mapcat.active{background:var(--amber);color:#1a1300;border-color:var(--amber);}
+  .mapshow{background:transparent;border:1px dashed var(--amber);color:var(--amber);border-radius:18px;padding:6px 13px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:var(--sans);flex:0 0 auto;}
+  .mapshow.on{background:var(--amber);color:#1a1300;border-style:solid;}
   .dg-label{
     background:rgba(11,13,15,0.88); border:1px solid rgba(232,161,58,0.5); color:#e8ecef;
     font-family:'JetBrains Mono','SF Mono',Consolas,monospace; font-size:10px; font-weight:600;
@@ -391,6 +393,7 @@
         <button type="button" class="mapcat" data-cat="ready">🏭 Ready to rent</button>
         <button type="button" class="mapcat" data-cat="repair">🔧 In repair</button>
         <button type="button" class="mapcat" data-cat="servicedue">⚠ Service due</button>
+        <button type="button" class="mapshow" id="showAllBtn" title="Open every bubble so each generator shows on the map">⊞ Show every generator</button>
       </div>
       <div id="mapEl"></div>
       <style>
@@ -993,6 +996,24 @@ function showGenPopup(mk, latlng, zoom){
   if(genLayer.zoomToShowLayer){ genLayer.zoomToShowLayer(mk.circle, function(){ try{ mk.circle.openPopup(); }catch(e){} }); }
   else { if(latlng) map.flyTo(latlng, zoom||15, {duration:0.6}); setTimeout(function(){ try{ mk.circle.openPopup(); }catch(e){} }, 700); }
 }
+// One-click "show every generator": swaps the clustered layer for a plain
+// layer so each generator is its own pin, then fits the map to all of them.
+// Click again to go back to grouped bubbles.
+let showAllOn = false;
+const flatGen = L.layerGroup();
+function activeGenLayer(){ return showAllOn ? flatGen : genLayer; }
+function setShowAll(on){
+  showAllOn = !!on;
+  if(showAllOn){ map.removeLayer(genLayer); flatGen.addTo(map); }
+  else { map.removeLayer(flatGen); genLayer.addTo(map); }
+  if(typeof rebuildMap==='function') rebuildMap();
+  if(showAllOn){
+    try{ var b=flatGen.getBounds(); if(b && b.isValid()) map.fitBounds(b.pad(0.08),{maxZoom:13}); }catch(e){}
+  }
+  var btn=document.getElementById('showAllBtn');
+  if(btn){ btn.classList.toggle('on', showAllOn); btn.textContent = showAllOn ? '⊟ Group bubbles' : '⊞ Show every generator'; }
+}
+(function(){ var b=document.getElementById('showAllBtn'); if(b) b.addEventListener('click', function(){ setShowAll(!showAllOn); }); })();
 let routeLayer = L.layerGroup().addTo(map);
 const genMarkers = {};
 function statusColor(status){
@@ -1191,7 +1212,7 @@ function genWaText(r){
   return L.join('\n');
 }
 function rebuildMap(){
-  genLayer.clearLayers();
+  genLayer.clearLayers(); flatGen.clearLayers();
   for(const k in genMarkers) delete genMarkers[k];
   const _visible = getFiltered().filter(r=>r.status!=='Off-Fleet').filter(matchCat).filter(matchSearch).filter(matchZone).filter(r=> !availOn || isReadyToRent(r)).filter(r=> r.lat!=null && r.lon!=null);
   // Several gensets often sit on the SAME point (e.g. Al Reem RT8, Gulf
@@ -1275,7 +1296,7 @@ function rebuildMap(){
     var labelTxt = (availOn && svcH!=null) ? (r.dg + ' · ' + svcH + 'h') : r.dg;
     m.bindTooltip(labelTxt, { permanent: true, direction: 'top', offset: [0,-13], className: 'dg-label' });
     // generator pins are fixed (drag disabled)
-    m.addTo(genLayer);
+    m.addTo(activeGenLayer());
     genMarkers[r.dg] = { circle: m, drag: m };
   });
   try{ updateCatCounts(); updateShown(_visible.length); renderSheet(_visible); }catch(_){}
