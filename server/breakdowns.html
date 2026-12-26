@@ -75,6 +75,8 @@
   #printArea td{border-bottom:1px solid #bbb;padding:7px 8px;vertical-align:top;}
   #printArea .p-dg{font-weight:800;font-family:var(--mono);}
   #printArea .p-foot{margin-top:14px;font-size:11px;color:#555;}
+  #printArea .jc-sec{page-break-after:always;}
+  #printArea .jc-sec:last-child{page-break-after:auto;}
   #printArea .p-sn{font-family:var(--mono);font-size:11px;color:#333;margin-top:2px;}
   #printArea .p-loc{font-size:11px;color:#555;margin-top:2px;}
   #printArea .p-expl{font-size:12px;line-height:1.5;}
@@ -198,7 +200,7 @@
       <div class="field"><label>Reported by</label><input type="text" id="reportedBy" placeholder="e.g. TK" autocomplete="off"></div>
     </div>
     <div class="row">
-      <div class="field"><label>Serial number <span style="color:#ff8a75;">*required</span></label><input type="text" id="serial" placeholder="unit nameplate serial — auto-fills if on record" autocomplete="off"></div>
+      <div class="field"><label>Serial number <span class="muted" style="font-size:11px;">(optional)</span></label><input type="text" id="serial" placeholder="unit nameplate serial — auto-fills if on record" autocomplete="off"></div>
       <div class="field" style="flex:2;"><label>Parts likely needed — carry before attending</label><input type="text" id="partsNeeded" placeholder="e.g. AVR, fuel filter, 2× batteries, radiator hose"></div>
     </div>
     <div class="row">
@@ -402,45 +404,53 @@
   $('overlay').addEventListener('keydown',function(e){ if(e.key==='Enter') doLogin(); });
   $('signOut').addEventListener('click',function(){ TOKEN=''; localStorage.removeItem(LS); showLogin('Signed out.'); });
 
-  // Build a clean printable sheet of the current OPEN breakdowns and print it.
+  // Printable job cards: one card per OPEN breakdown, laid out like the ERP
+  // breakdown record (details, then the checklist, then signatures).
+  function jcTick(v){ return v ? '<span style="font-weight:800;">&#10003;</span>' : '<span style="color:#999;">&#9744;</span>'; }
+  function jcCard(it){
+    var pr=priorityOf(it);
+    var prLabel=String(pr.label||it.priority||'').replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu,'').trim();
+    var dash=function(v){ return v ? esc(v) : '<span style="color:#888;">—</span>'; };
+    var checklist=[
+      ['Root cause of breakdown', it.cause],
+      ['Corrective actions taken', it.correctiveActions],
+      ['Spare parts used', it.spareParts],
+      ['Further recommendations', it.furtherRecs],
+      ['Technician signature', it.techSignature]
+    ];
+    return '<section class="jc-sec">'
+      +'<div class="p-head">'
+        +'<img src="/logo-emblem.png?v=7" alt="Deluxe Heavy Equipment Rental LLC">'
+        +'<img src="/logo-energy.png?v=7" alt="Deluxe Energy Solutions LLC">'
+        +'<div style="margin-left:auto;text-align:right;">'
+          +'<h2>Breakdown Job Card</h2>'
+          +'<div class="p-meta">Ref: '+esc(it.id)+' · Printed '+esc(fmt(new Date().toISOString()))+'</div>'
+        +'</div>'
+      +'</div>'
+      +'<table style="margin-bottom:12px;"><tbody>'
+        +'<tr><th style="width:22%;">Generator (DG)</th><td class="p-dg">'+dash(it.dg)+'</td><th style="width:18%;">Serial no.</th><td>'+dash(it.serial)+'</td></tr>'
+        +'<tr><th>Location</th><td>'+dash(it.location)+'</td><th>Priority</th><td>'+dash(prLabel)+'</td></tr>'
+        +'<tr><th>Breakdown reported</th><td>'+esc(fmt(it.reportedAt))+(it.reportedBy?(' · by '+esc(it.reportedBy)):'')+'</td><th>Status</th><td>'+esc(it.status)+'</td></tr>'
+        +'<tr><th>Team sent</th><td>'+dash(it.truck)+'</td><th>Completed</th><td>'+(it.resolvedAt?esc(fmt(it.resolvedAt)):'<span style="color:#888;">Not yet</span>')+'</td></tr>'
+        +'<tr><th>Symptom</th><td>'+dash(it.symptom)+'</td><th>Fault category</th><td>'+dash(it.category)+'</td></tr>'
+        +'<tr><th>Problem reported</th><td colspan="3" style="white-space:pre-wrap;">'+dash(it.notes)+'</td></tr>'
+        +'<tr><th>Parts to carry before attending</th><td colspan="3" style="white-space:pre-wrap;">'+dash(it.partsNeeded)+'</td></tr>'
+      +'</tbody></table>'
+      +'<table><thead><tr><th style="width:5%;">#</th><th style="width:27%;">Checklist</th><th style="width:9%;text-align:center;">Done</th><th>Remarks</th></tr></thead><tbody>'
+        +checklist.map(function(r,k){ return '<tr><td>'+(k+1)+'</td><td>'+r[0]+'</td><td style="text-align:center;">'+jcTick(r[1])+'</td><td style="white-space:pre-wrap;">'+dash(r[1])+'</td></tr>'; }).join('')
+      +'</tbody></table>'
+      +'<div style="display:flex;gap:24px;margin-top:26px;font-size:12px;">'
+        +'<div style="flex:1;border-top:1px solid #111;padding-top:4px;">Technician</div>'
+        +'<div style="flex:1;border-top:1px solid #111;padding-top:4px;">Supervisor</div>'
+        +'<div style="flex:1;border-top:1px solid #111;padding-top:4px;">Date</div>'
+      +'</div>'
+      +'<div class="p-foot">Deluxe Heavy Equipment Rental LLC &amp; Deluxe Energy Solutions LLC · Emergency 055 335 6428 / 02 554 5718</div>'
+      +'</section>';
+  }
   function buildPrint(){
     var list=(window.__bd||[]).filter(function(x){return x.status!=='Resolved';});
-    var now=new Date().toLocaleString('en-GB',{weekday:'short',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
-    function explain(it){
-      var bits=[];
-      if(it.symptom) bits.push('<div><b>Symptom:</b> '+esc(it.symptom)+'</div>');
-      if(it.category) bits.push('<div><b>Fault category:</b> '+esc(it.category)+'</div>');
-      if(it.notes) bits.push('<div><b>Problem reported:</b> '+esc(it.notes)+'</div>');
-      if(it.partsNeeded) bits.push('<div><b>Parts to carry:</b> '+esc(it.partsNeeded)+'</div>');
-      if(it.truck) bits.push('<div><b>Team sent:</b> '+esc(it.truck)+'</div>');
-      if(it.cause) bits.push('<div><b>Cause found:</b> '+esc(it.cause)+'</div>');
-      return bits.length ? bits.join('') : '<span style="color:#777;">No details recorded</span>';
-    }
-    var rows=list.length ? list.map(function(it,i){
-      var pr=priorityOf(it);
-      return '<tr>'
-        +'<td>'+(i+1)+'</td>'
-        +'<td><span class="p-dg">'+esc(it.dg)+'</span>'
-          +(it.serial?'<div class="p-sn">SN '+esc(it.serial)+'</div>':'<div class="p-sn" style="color:#b00;">SN not recorded</div>')
-          +(it.location?'<div class="p-loc">'+esc(it.location)+'</div>':'')+'</td>'
-        +'<td>'+esc(it.status)+'<div class="p-loc">Priority: '+esc(String(pr.label||it.priority||'').replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu,'').trim())+'</div></td>'
-        +'<td>'+fmt(it.reportedAt)+(it.reportedBy?('<div class="p-loc">by '+esc(it.reportedBy)+'</div>'):'')+'</td>'
-        +'<td class="p-expl">'+explain(it)+'</td>'
-        +'<td style="width:110px;">&nbsp;</td>'
-        +'</tr>';
-    }).join('') : '<tr><td colspan="6" style="padding:14px;text-align:center;">No open breakdowns.</td></tr>';
-    $('printArea').innerHTML =
-      '<div class="p-head">'
-      +'<img src="/logo-emblem.png?v=7" alt="Deluxe Heavy Equipment Rental LLC">'
-      +'<img src="/logo-energy.png?v=7" alt="Deluxe Energy Solutions LLC">'
-      +'<div style="margin-left:auto;text-align:right;">'
-        +'<h2>Breakdown Log — Open</h2>'
-        +'<div class="p-meta">'+esc(now)+' · '+list.length+' open breakdown'+(list.length===1?'':'s')+'</div>'
-      +'</div></div>'
-      +'<table><thead><tr>'
-        +'<th>#</th><th>Generator</th><th>Status</th><th>Reported</th><th>Problem and explanation</th><th>Action taken</th>'
-      +'</tr></thead><tbody>'+rows+'</tbody></table>'
-      +'<div class="p-foot">Deluxe Heavy Equipment Rental LLC &amp; Deluxe Energy Solutions LLC · Emergency 055 335 6428 / 02 554 5718 · Generated from the Deluxe Operations portal.</div>';
+    $('printArea').innerHTML = list.length ? list.map(jcCard).join('')
+      : '<div style="padding:40px;text-align:center;font-size:14px;">No open breakdowns.</div>';
   }
   var _pb=$('printBtn'); if(_pb) _pb.addEventListener('click',function(){ buildPrint(); window.print(); });
 
@@ -464,7 +474,6 @@
       +'<div class="stat'+(s.critical?' alert':'')+'"><div class="big"'+(s.critical?' style="color:#e0644a;"':'')+'>'+(s.critical||0)+'</div><div class="lbl">🔴 Critical</div></div>'
       +'<div class="stat"><div class="big">'+(s.avgHours!=null?s.avgHours+'h':'—')+'</div><div class="lbl">Avg fix time</div></div>'
       +'<div class="stat"><div class="big">'+(s.total||0)+'</div><div class="lbl">Total logged</div></div>'
-      +(s.missingSerial?('<div class="stat alert" style="grid-column:1/-1;background:#2a1614;border-color:#5a2a22;"><div class="lbl" style="color:#ff9a86;margin:0 0 3px;">⚠ '+s.missingSerial+' record'+(s.missingSerial!==1?'s':'')+' missing a serial number</div><div class="muted" style="font-size:12px;">Open each one and add the unit serial so every breakdown is traceable to the exact machine.</div></div>'):'')
       +((s.byCategory&&s.byCategory.length)?('<div class="stat" style="grid-column:1/-1;"><div class="lbl" style="margin:0 0 8px;">📊 Breakdowns by cause</div>'
          +s.byCategory.map(function(c){var col=(CATCOL[c.category]||'#8b95a1');return '<span class="chip" style="background:'+col+'22;color:'+col+';">'+esc(c.category)+' · '+c.count+'×</span>';}).join('')+'</div>'):'')
       +((s.repeat&&s.repeat.length)?('<div class="stat" style="grid-column:1/-1;"><div class="lbl" style="margin:0 0 8px;">⚠ Repeat-offender generators</div>'
@@ -506,6 +515,21 @@
     else if(loc) m+='\n🗺️ https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(loc+', Abu Dhabi');
     return m;
   }
+  window.__jcOpen=window.__jcOpen||{};
+  function jcField(id,key,label,val,rows){
+    return '<div class="field" style="margin:0;"><label>'+label+'</label><textarea id="jc_'+key+'_'+esc(id)+'" rows="'+rows+'" style="width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;resize:vertical;">'+esc(val||'')+'</textarea></div>';
+  }
+  function jcRow(it){
+    return '<tr><td colspan="7" style="background:var(--panel2);"><div style="display:grid;gap:10px;padding:6px 2px;">'
+      +'<div style="font-weight:800;font-size:13px;">Job card — '+esc(it.dg)+' · '+esc(it.id)+'</div>'
+      +jcField(it.id,'cause','1. Root cause of breakdown',it.cause,2)
+      +jcField(it.id,'correctiveActions','2. Corrective actions taken',it.correctiveActions,2)
+      +jcField(it.id,'spareParts','3. Spare parts used',it.spareParts,2)
+      +jcField(it.id,'furtherRecs','4. Further recommendations',it.furtherRecs,2)
+      +jcField(it.id,'techSignature','5. Technician signature (names)',it.techSignature,1)
+      +'<div><button class="mini green" data-jcsave="'+esc(it.id)+'">Save job card</button> <button class="mini" data-jc="'+esc(it.id)+'">Close</button></div>'
+      +'</div></td></tr>';
+  }
   function render(list){
     window.__bdList=list;
     // Active jobs (anything not Resolved) first, ranked by priority, then by
@@ -526,7 +550,7 @@
       var clk = isActive ? openClock(it) : null;
       var timer = isActive ? ('<div style="font-size:11px;margin-top:3px;font-weight:700;color:'+(clk.over?'#e0644a':'#8b95a1')+';">'+(clk.over?'⏰ ':'⏱ ')+'open '+clk.txt+(clk.over?(' · over '+clk.target+'h target'):(' / '+clk.target+'h'))+'</div>') : '';
       return '<tr'+(isActive?'':' style="opacity:.7;"')+'>'
-        +'<td class="dg">'+esc(it.dg)+(it.serial?'<div class="muted" style="font-size:11px;font-family:monospace;letter-spacing:.3px;">SN '+esc(it.serial)+'</div>':'<div style="font-size:10.5px;color:#ff8a75;font-weight:700;">⚠ no serial <button type="button" class="mini" data-serial="'+esc(it.id)+'" style="margin-left:4px;padding:2px 7px;font-size:10.5px;">＋ add serial</button></div>')+(it.location?'<div class="muted" style="font-size:12px;">'+esc(it.location)+'</div>':'')+'</td>'
+        +'<td class="dg">'+esc(it.dg)+(it.serial?'<div class="muted" style="font-size:11px;font-family:monospace;letter-spacing:.3px;">SN '+esc(it.serial)+'</div>':'')+(it.location?'<div class="muted" style="font-size:12px;">'+esc(it.location)+'</div>':'')+'</td>'
         +'<td><span class="badge b-'+esc(String(it.status).replace(/ /g,"-"))+'">'+esc(it.status)+'</span>'
           +(isActive?('<div style="font-size:11px;font-weight:700;color:'+pr.color+';margin-top:4px;">'+pr.label+(oh===true?' · 🔴 customer down':'')+'</div>'):'')
           +timer+'</td>'
@@ -534,8 +558,8 @@
         +'<td class="muted">'+(it.truck?esc(it.truck):'—')+'</td>'
         +'<td class="muted">'+(it.category?('<span class="badge" style="background:'+((CATCOL[it.category]||"#8b95a1"))+'22;color:'+((CATCOL[it.category]||"#8b95a1"))+';margin-bottom:4px;">'+esc(it.category)+'</span><br>'):'')+(it.symptom?'<div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:2px;">'+esc(it.symptom)+'</div>':'')+(it.notes?esc(it.notes):'—')+(it.cause?'<div style="font-size:11.5px;margin-top:3px;">✔ cause: '+esc(it.cause)+'</div>':'')+(it.partsNeeded?'<div style="font-size:11.5px;margin-top:3px;">🧩 parts: '+esc(it.partsNeeded)+'</div>':'')+(it.alarmPhoto?'<div style="margin-top:6px;"><img src="'+it.alarmPhoto+'" alt="customer alarm" title="Customer alarm photo" style="max-width:130px;max-height:100px;border-radius:6px;border:1px solid var(--line);"></div>':'')+'</td>'
         +'<td class="muted">'+(it.resolvedAt?(fmt(it.resolvedAt)+'<br><span style="color:var(--green)">'+since(it.reportedAt,it.resolvedAt)+'</span>'):'—')+'</td>'
-        +'<td style="white-space:nowrap;">'+action+' <button class="x" data-rm="'+esc(it.id)+'" title="Delete">✕</button></td>'
-        +'</tr>';
+        +'<td style="white-space:nowrap;">'+action+' <button class="mini" data-jc="'+esc(it.id)+'">📝 Job card</button> <button class="x" data-rm="'+esc(it.id)+'" title="Delete">✕</button></td>'
+        +'</tr>'+(window.__jcOpen[it.id]?jcRow(it):'');
     }).join('') : '<tr><td colspan="7" class="muted" style="padding:14px;">No breakdowns logged yet. 👍</td></tr>';
     $('body').querySelectorAll('button[data-wa]').forEach(function(b){ b.addEventListener('click',function(){ var it=(window.__bd||[]).filter(function(x){return x.id===b.getAttribute('data-wa');})[0]; if(it){ var t=dispatchMsg(it); if(navigator.share){ navigator.share({text:t}).catch(function(){ window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank'); }); } else { window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank'); } } }); });
     $('body').querySelectorAll('button[data-step]').forEach(function(b){ b.addEventListener('click',function(){ post('/api/breakdowns/update',{id:b.getAttribute('data-step'),status:b.getAttribute('data-to')}); }); });
@@ -555,15 +579,12 @@
     }); });
     $('body').querySelectorAll('button[data-reopen]').forEach(function(b){ b.addEventListener('click',function(){ post('/api/breakdowns/reopen',{id:b.getAttribute('data-reopen')}); }); });
     $('body').querySelectorAll('button[data-rm]').forEach(function(b){ b.addEventListener('click',function(){ if(confirm('Delete this breakdown record?')) post('/api/breakdowns/remove',{id:b.getAttribute('data-rm')}); }); });
-    $('body').querySelectorAll('button[data-serial]').forEach(function(b){ b.addEventListener('click',async function(){
-      var it=(window.__bd||[]).filter(function(x){return x.id===b.getAttribute('data-serial');})[0]; if(!it) return;
-      var guess='';
-      try{ var r=await fetch('/api/genset?dg='+encodeURIComponent(it.dg),{headers:authHeaders()}); if(r.ok){ var d=await r.json(); guess=(d&&d.profile&&d.profile.serialNo)||''; } }catch(e){}
-      var sn=prompt('Serial number for '+it.dg+' (read it off the unit nameplate):', guess);
-      if(sn===null) return;
-      sn=String(sn).trim();
-      if(!sn){ alert('Serial number cannot be empty.'); return; }
-      post('/api/breakdowns/update',{id:it.id,serial:sn});
+    $('body').querySelectorAll('button[data-jc]').forEach(function(b){ b.addEventListener('click',function(){ var id=b.getAttribute('data-jc'); window.__jcOpen[id]=!window.__jcOpen[id]; render(window.__bdList); }); });
+    $('body').querySelectorAll('button[data-jcsave]').forEach(function(b){ b.addEventListener('click',function(){
+      var id=b.getAttribute('data-jcsave');
+      var g=function(k){ var el=document.getElementById('jc_'+k+'_'+id); return el?el.value:''; };
+      window.__jcOpen[id]=false;
+      post('/api/breakdowns/update',{id:id,cause:g('cause'),correctiveActions:g('correctiveActions'),spareParts:g('spareParts'),furtherRecs:g('furtherRecs'),techSignature:g('techSignature')});
     }); });
   }
   // Keep the "open for Xh Ym" timers live without hitting the network.
@@ -620,7 +641,6 @@
   $('add').addEventListener('click',async function(){
     $('err').textContent='';
     if(!$('dg').value.trim()){ $('err').textContent='Generator (DG) number is required'; $('dg').focus(); return; }
-    if(!$('serial').value.trim()){ $('err').textContent='Serial number is required — read it off the unit nameplate so every breakdown has the exact unit on record.'; $('serial').focus(); return; }
     $('add').disabled=true;
     var body={dg:$('dg').value,serial:$('serial').value,priority:$('priority').value,location:$('location').value,truck:$('truck').value,reportedBy:$('reportedBy').value,notes:$('notes').value,partsNeeded:$('partsNeeded').value,category:$('category').value,symptom:$('symptom').value};
     if(alarmPhotoData) body.alarmPhoto=alarmPhotoData;

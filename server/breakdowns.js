@@ -93,6 +93,13 @@ function add(rec) {
     // Next-service info the technician reports when closing the job (free text,
     // e.g. "next 9559h" or "next 20/10"). Kept with the breakdown for the record.
     nextService: String((rec && rec.nextService) || '').trim(),
+    // Job card (matches the ERP breakdown checklist): what was done, which
+    // spares were actually fitted, further recommendations, and the technician(s)
+    // who signed off the job.
+    correctiveActions: String((rec && rec.correctiveActions) || '').trim(),
+    spareParts: String((rec && rec.spareParts) || '').trim(),
+    furtherRecs: String((rec && rec.furtherRecs) || '').trim(),
+    techSignature: String((rec && rec.techSignature) || '').trim(),
     reportedBy: String((rec && rec.reportedBy) || '').trim(),
     reportedAt: (rec && rec.reportedAt) ? new Date(rec.reportedAt).toISOString() : new Date().toISOString(),
     // Parts the office/technician expects to need BEFORE attending, so the team
@@ -161,7 +168,7 @@ function reopen(id) {
 function update(id, fields) {
   const it = items.find((x) => x.id === id);
   if (!it) throw new Error('Breakdown not found');
-  ['location', 'truck', 'notes', 'reportedBy', 'symptom', 'category', 'cause', 'nextService', 'partsNeeded'].forEach((k) => {
+  ['location', 'truck', 'notes', 'reportedBy', 'symptom', 'category', 'cause', 'nextService', 'partsNeeded', 'correctiveActions', 'spareParts', 'furtherRecs', 'techSignature'].forEach((k) => {
     if (fields && fields[k] != null) it[k] = String(fields[k]).trim();
   });
   if (fields && fields.dg) it.dg = String(fields.dg).trim().toUpperCase();
@@ -361,9 +368,8 @@ function stats() {
 
   // How many logged breakdowns are still missing a serial number - so the
   // office can chase a "perfect" serial on every record.
-  const missingSerial = items.filter((x) => !String(x.serial || '').trim()).length;
 
-  return { total: items.length, open: open.length, critical, resolved: resolved.length, thisMonth, avgHours, repeat, byCategory, missingSerial };
+  return { total: items.length, open: open.length, critical, resolved: resolved.length, thisMonth, avgHours, repeat, byCategory };
 }
 
 // One-time, versioned import of breakdowns reported to the office (e.g. by
