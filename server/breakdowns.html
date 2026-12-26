@@ -404,40 +404,48 @@
   $('overlay').addEventListener('keydown',function(e){ if(e.key==='Enter') doLogin(); });
   $('signOut').addEventListener('click',function(){ TOKEN=''; localStorage.removeItem(LS); showLogin('Signed out.'); });
 
-  // Printable job cards: one card per OPEN breakdown, laid out like the ERP
-  // breakdown record (details, then the checklist, then signatures).
+  // Printable job cards (ERP-style layout with costing and downtime).
   function jcTick(v){ return v ? '<span style="font-weight:800;">&#10003;</span>' : '<span style="color:#999;">&#9744;</span>'; }
+  function jcDur(a,b){ if(!a||!b) return '—'; var ms=new Date(b)-new Date(a); if(!(ms>0)) return '—'; var h=Math.floor(ms/3600000), m=Math.floor(ms%3600000/60000); return h+'h '+m+'m'; }
   function jcCard(it){
     var pr=priorityOf(it);
     var prLabel=String(pr.label||it.priority||'').replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu,'').trim();
-    var dash=function(v){ return v ? esc(v) : '<span style="color:#888;">—</span>'; };
-    var checklist=[
-      ['Root cause of breakdown', it.cause],
-      ['Corrective actions taken', it.correctiveActions],
-      ['Spare parts used', it.spareParts],
-      ['Further recommendations', it.furtherRecs],
-      ['Technician signature', it.techSignature]
-    ];
+    var dash=function(v){ return (v===0||v) && v!=='' ? esc(v) : '<span style="color:#888;">—</span>'; };
+    var start=it.breakdownAt||it.reportedAt;
+    var spares=it.spares||[];
+    var spTotal=spares.reduce(function(a,r){ return a+(Number(r.cost)||0); },0);
+    var labour=Number(it.labourAmount)||0;
+    var checklist=[['Root cause of breakdown',it.cause],['Corrective actions taken',it.correctiveActions],['Further recommendations',it.furtherRecs],['Technician signature',it.techSignature]];
+    var sparesRows=spares.length ? spares.map(function(r,k){ return '<tr><td>'+(k+1)+'</td><td>'+dash(r.desc)+'</td><td style="text-align:center;">'+dash(r.qty)+'</td><td style="text-align:right;">'+(Number(r.cost)||0).toFixed(2)+'</td></tr>'; }).join('')
+      : '<tr><td colspan="4" style="color:#888;">No spare parts recorded</td></tr>';
     return '<section class="jc-sec">'
       +'<div class="p-head">'
         +'<img src="/logo-emblem.png?v=7" alt="Deluxe Heavy Equipment Rental LLC">'
         +'<img src="/logo-energy.png?v=7" alt="Deluxe Energy Solutions LLC">'
         +'<div style="margin-left:auto;text-align:right;">'
           +'<h2>Breakdown Job Card</h2>'
-          +'<div class="p-meta">Ref: '+esc(it.id)+' · Printed '+esc(fmt(new Date().toISOString()))+'</div>'
+          +'<div class="p-meta">Ref: '+esc(it.id)+(it.refNo?(' · Job ref: '+esc(it.refNo)):'')+' · Printed '+esc(fmt(new Date().toISOString()))+'</div>'
         +'</div>'
       +'</div>'
       +'<table style="margin-bottom:12px;"><tbody>'
-        +'<tr><th style="width:22%;">Generator (DG)</th><td class="p-dg">'+dash(it.dg)+'</td><th style="width:18%;">Serial no.</th><td>'+dash(it.serial)+'</td></tr>'
-        +'<tr><th>Location</th><td>'+dash(it.location)+'</td><th>Priority</th><td>'+dash(prLabel)+'</td></tr>'
-        +'<tr><th>Breakdown reported</th><td>'+esc(fmt(it.reportedAt))+(it.reportedBy?(' · by '+esc(it.reportedBy)):'')+'</td><th>Status</th><td>'+esc(it.status)+'</td></tr>'
-        +'<tr><th>Team sent</th><td>'+dash(it.truck)+'</td><th>Completed</th><td>'+(it.resolvedAt?esc(fmt(it.resolvedAt)):'<span style="color:#888;">Not yet</span>')+'</td></tr>'
+        +'<tr><th style="width:22%;">Machine</th><td>'+dash(it.machineName)+'</td><th style="width:18%;">Generator (DG)</th><td class="p-dg">'+dash(it.dg)+'</td></tr>'
+        +'<tr><th>Serial no.</th><td>'+dash(it.serial)+'</td><th>Location</th><td>'+dash(it.location)+'</td></tr>'
+        +'<tr><th>Breakdown date &amp; time</th><td>'+(start?esc(fmt(start)):'—')+'</td><th>Completed</th><td>'+(it.resolvedAt?esc(fmt(it.resolvedAt)):'<span style="color:#888;">Not yet</span>')+'</td></tr>'
+        +'<tr><th>Downtime</th><td>'+(it.resolvedAt?jcDur(start,it.resolvedAt):'Ongoing')+'</td><th>Status</th><td>'+esc(it.status)+' · '+dash(prLabel)+'</td></tr>'
+        +'<tr><th>Reported</th><td>'+esc(fmt(it.reportedAt))+(it.reportedBy?(' · by '+esc(it.reportedBy)):'')+'</td><th>Team sent</th><td>'+dash(it.truck)+'</td></tr>'
         +'<tr><th>Symptom</th><td>'+dash(it.symptom)+'</td><th>Fault category</th><td>'+dash(it.category)+'</td></tr>'
         +'<tr><th>Problem reported</th><td colspan="3" style="white-space:pre-wrap;">'+dash(it.notes)+'</td></tr>'
         +'<tr><th>Parts to carry before attending</th><td colspan="3" style="white-space:pre-wrap;">'+dash(it.partsNeeded)+'</td></tr>'
+        +'<tr><th>Est. work days</th><td colspan="3">'+dash(it.estDays)+'</td></tr>'
       +'</tbody></table>'
-      +'<table><thead><tr><th style="width:5%;">#</th><th style="width:27%;">Checklist</th><th style="width:9%;text-align:center;">Done</th><th>Remarks</th></tr></thead><tbody>'
+      +'<table style="margin-bottom:12px;"><thead><tr><th style="width:5%;">#</th><th style="width:27%;">Checklist</th><th style="width:9%;text-align:center;">Done</th><th>Remarks</th></tr></thead><tbody>'
         +checklist.map(function(r,k){ return '<tr><td>'+(k+1)+'</td><td>'+r[0]+'</td><td style="text-align:center;">'+jcTick(r[1])+'</td><td style="white-space:pre-wrap;">'+dash(r[1])+'</td></tr>'; }).join('')
+      +'</tbody></table>'
+      +'<table style="margin-bottom:12px;"><thead><tr><th style="width:5%;">#</th><th>Spare part used</th><th style="width:12%;text-align:center;">Qty</th><th style="width:18%;text-align:right;">Cost (AED)</th></tr></thead><tbody>'
+        +sparesRows
+        +'<tr><td colspan="3" style="text-align:right;">Spare parts total</td><td style="text-align:right;">'+spTotal.toFixed(2)+'</td></tr>'
+        +'<tr><td colspan="3" style="text-align:right;">Labour</td><td style="text-align:right;">'+labour.toFixed(2)+'</td></tr>'
+        +'<tr><td colspan="3" style="text-align:right;font-weight:800;">Total (AED, before VAT)</td><td style="text-align:right;font-weight:800;">'+(spTotal+labour).toFixed(2)+'</td></tr>'
       +'</tbody></table>'
       +'<div style="display:flex;gap:24px;margin-top:26px;font-size:12px;">'
         +'<div style="flex:1;border-top:1px solid #111;padding-top:4px;">Technician</div>'
@@ -447,8 +455,8 @@
       +'<div class="p-foot">Deluxe Heavy Equipment Rental LLC &amp; Deluxe Energy Solutions LLC · Emergency 055 335 6428 / 02 554 5718</div>'
       +'</section>';
   }
-  function buildPrint(){
-    var list=(window.__bd||[]).filter(function(x){return x.status!=='Resolved';});
+  function buildPrint(list){
+    list=list||(window.__bd||[]).filter(function(x){return x.status!=='Resolved';});
     $('printArea').innerHTML = list.length ? list.map(jcCard).join('')
       : '<div style="padding:40px;text-align:center;font-size:14px;">No open breakdowns.</div>';
   }
@@ -516,18 +524,44 @@
     return m;
   }
   window.__jcOpen=window.__jcOpen||{};
-  function jcField(id,key,label,val,rows){
-    return '<div class="field" style="margin:0;"><label>'+label+'</label><textarea id="jc_'+key+'_'+esc(id)+'" rows="'+rows+'" style="width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;resize:vertical;">'+esc(val||'')+'</textarea></div>';
+  var JCI='background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;width:100%;box-sizing:border-box;';
+  function localDT(iso){ if(!iso) return ''; var d=new Date(iso); if(isNaN(d.getTime())) return ''; var z=function(n){return (n<10?'0':'')+n;}; return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes()); }
+  function jcInp(label,key,id,type,val){ return '<label style="display:grid;gap:4px;font-size:12px;color:var(--muted,#8b95a1);">'+label+'<input type="'+(type||'text')+'" id="jc_'+key+'_'+esc(id)+'" value="'+esc(val==null?'':val)+'" style="'+JCI+'"></label>'; }
+  function jcArea(label,key,id,val){ return '<label style="display:grid;gap:4px;font-size:12px;color:var(--muted,#8b95a1);">'+label+'<textarea id="jc_'+key+'_'+esc(id)+'" rows="2" style="'+JCI+'resize:vertical;">'+esc(val||'')+'</textarea></label>'; }
+  function spareRow(r){ r=r||{}; return '<div class="jcp" style="display:grid;grid-template-columns:minmax(0,1fr) 64px 100px 34px;gap:6px;margin-bottom:6px;">'
+    +'<input class="jd" value="'+esc(r.desc||'')+'" placeholder="Part description" style="'+JCI+'">'
+    +'<input class="jq" type="number" min="0" value="'+(r.qty||'')+'" placeholder="Qty" style="'+JCI+'">'
+    +'<input class="jc" type="number" min="0" step="0.01" value="'+(r.cost||'')+'" placeholder="AED" style="'+JCI+'">'
+    +'<button type="button" class="x" data-jcdel title="Remove">✕</button></div>'; }
+  function jcTotal(id){
+    var sp=0; document.querySelectorAll('#jcparts_'+id+' .jcp .jc').forEach(function(i){ sp+=Number(i.value)||0; });
+    var lab=Number((document.getElementById('jc_labourAmount_'+id)||{}).value)||0;
+    var t=document.getElementById('jctot_'+id); if(t) t.textContent='Spares AED '+(sp).toFixed(2)+' + labour AED '+lab.toFixed(2)+' = AED '+(sp+lab).toFixed(2);
   }
   function jcRow(it){
-    return '<tr><td colspan="7" style="background:var(--panel2);"><div style="display:grid;gap:10px;padding:6px 2px;">'
-      +'<div style="font-weight:800;font-size:13px;">Job card — '+esc(it.dg)+' · '+esc(it.id)+'</div>'
-      +jcField(it.id,'cause','1. Root cause of breakdown',it.cause,2)
-      +jcField(it.id,'correctiveActions','2. Corrective actions taken',it.correctiveActions,2)
-      +jcField(it.id,'spareParts','3. Spare parts used',it.spareParts,2)
-      +jcField(it.id,'furtherRecs','4. Further recommendations',it.furtherRecs,2)
-      +jcField(it.id,'techSignature','5. Technician signature (names)',it.techSignature,1)
-      +'<div><button class="mini green" data-jcsave="'+esc(it.id)+'">Save job card</button> <button class="mini" data-jc="'+esc(it.id)+'">Close</button></div>'
+    var id=it.id, spares=it.spares||[];
+    var checklist=jcArea('1. Root cause of breakdown','cause',id,it.cause)
+      +jcArea('2. Corrective actions taken','correctiveActions',id,it.correctiveActions)
+      +jcArea('3. Further recommendations','furtherRecs',id,it.furtherRecs)
+      +jcArea('4. Technician signature (names)','techSignature',id,it.techSignature);
+    return '<tr data-jcrow="'+esc(id)+'"><td colspan="7" style="background:var(--panel2);"><div style="display:grid;gap:14px;padding:8px 2px;">'
+      +'<div style="font-weight:800;font-size:14px;">Job card — '+esc(it.dg)+' · '+esc(it.id)+'</div>'
+      +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;">'
+        +jcInp('Machine name / kVA','machineName',id,'text',it.machineName)
+        +jcInp('Reference no.','refNo',id,'text',it.refNo)
+        +jcInp('Breakdown date & time','breakdownAt',id,'datetime-local',localDT(it.breakdownAt||it.reportedAt))
+        +jcInp('Completed date & time','completedAt',id,'datetime-local',localDT(it.resolvedAt))
+        +jcInp('Est. work days','estDays',id,'text',it.estDays)
+      +'</div>'
+      +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">'+checklist+'</div>'
+      +'<div><div style="font-size:12px;color:var(--muted,#8b95a1);margin-bottom:6px;">5. Spare parts used</div>'
+        +'<div id="jcparts_'+esc(id)+'">'+spares.map(spareRow).join('')+'</div>'
+        +'<button type="button" class="mini" data-jcadd="'+esc(id)+'">+ Add part</button></div>'
+      +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end;">'
+        +jcInp('Labour amount (AED)','labourAmount',id,'number',it.labourAmount||'')
+        +'<div style="font-weight:800;font-size:13px;" id="jctot_'+esc(id)+'"></div>'
+      +'</div>'
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="mini green" data-jcsave="'+esc(id)+'">Save job card</button> <button class="mini" data-jcprint="'+esc(id)+'">🖨 Print this job card</button> <button class="mini" data-jc="'+esc(id)+'">Close</button></div>'
       +'</div></td></tr>';
   }
   function render(list){
@@ -558,7 +592,7 @@
         +'<td class="muted">'+(it.truck?esc(it.truck):'—')+'</td>'
         +'<td class="muted">'+(it.category?('<span class="badge" style="background:'+((CATCOL[it.category]||"#8b95a1"))+'22;color:'+((CATCOL[it.category]||"#8b95a1"))+';margin-bottom:4px;">'+esc(it.category)+'</span><br>'):'')+(it.symptom?'<div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:2px;">'+esc(it.symptom)+'</div>':'')+(it.notes?esc(it.notes):'—')+(it.cause?'<div style="font-size:11.5px;margin-top:3px;">✔ cause: '+esc(it.cause)+'</div>':'')+(it.partsNeeded?'<div style="font-size:11.5px;margin-top:3px;">🧩 parts: '+esc(it.partsNeeded)+'</div>':'')+(it.alarmPhoto?'<div style="margin-top:6px;"><img src="'+it.alarmPhoto+'" alt="customer alarm" title="Customer alarm photo" style="max-width:130px;max-height:100px;border-radius:6px;border:1px solid var(--line);"></div>':'')+'</td>'
         +'<td class="muted">'+(it.resolvedAt?(fmt(it.resolvedAt)+'<br><span style="color:var(--green)">'+since(it.reportedAt,it.resolvedAt)+'</span>'):'—')+'</td>'
-        +'<td style="white-space:nowrap;">'+action+' <button class="mini" data-jc="'+esc(it.id)+'">📝 Job card</button> <button class="x" data-rm="'+esc(it.id)+'" title="Delete">✕</button></td>'
+        +'<td style="white-space:nowrap;">'+action+' <button class="mini" data-jc="'+esc(it.id)+'">📝 Job card</button> <button class="mini" data-jcprint="'+esc(it.id)+'">🖨</button> <button class="x" data-rm="'+esc(it.id)+'" title="Delete">✕</button></td>'
         +'</tr>'+(window.__jcOpen[it.id]?jcRow(it):'');
     }).join('') : '<tr><td colspan="7" class="muted" style="padding:14px;">No breakdowns logged yet. 👍</td></tr>';
     $('body').querySelectorAll('button[data-wa]').forEach(function(b){ b.addEventListener('click',function(){ var it=(window.__bd||[]).filter(function(x){return x.id===b.getAttribute('data-wa');})[0]; if(it){ var t=dispatchMsg(it); if(navigator.share){ navigator.share({text:t}).catch(function(){ window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank'); }); } else { window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank'); } } }); });
@@ -580,12 +614,30 @@
     $('body').querySelectorAll('button[data-reopen]').forEach(function(b){ b.addEventListener('click',function(){ post('/api/breakdowns/reopen',{id:b.getAttribute('data-reopen')}); }); });
     $('body').querySelectorAll('button[data-rm]').forEach(function(b){ b.addEventListener('click',function(){ if(confirm('Delete this breakdown record?')) post('/api/breakdowns/remove',{id:b.getAttribute('data-rm')}); }); });
     $('body').querySelectorAll('button[data-jc]').forEach(function(b){ b.addEventListener('click',function(){ var id=b.getAttribute('data-jc'); window.__jcOpen[id]=!window.__jcOpen[id]; render(window.__bdList); }); });
+    $('body').querySelectorAll('tr[data-jcrow]').forEach(function(tr){
+      var id=tr.getAttribute('data-jcrow');
+      tr.addEventListener('input',function(){ jcTotal(id); });
+      tr.addEventListener('click',function(e){
+        var t=e.target;
+        if(t.closest && t.closest('[data-jcadd]')){ document.getElementById('jcparts_'+id).insertAdjacentHTML('beforeend',spareRow({})); jcTotal(id); }
+        else if(t.closest && t.closest('[data-jcdel]')){ t.closest('.jcp').remove(); jcTotal(id); }
+      });
+      jcTotal(id);
+    });
     $('body').querySelectorAll('button[data-jcsave]').forEach(function(b){ b.addEventListener('click',function(){
       var id=b.getAttribute('data-jcsave');
       var g=function(k){ var el=document.getElementById('jc_'+k+'_'+id); return el?el.value:''; };
+      var spares=[]; document.querySelectorAll('#jcparts_'+id+' .jcp').forEach(function(row){
+        spares.push({desc:row.querySelector('.jd').value,qty:row.querySelector('.jq').value,cost:row.querySelector('.jc').value}); });
       window.__jcOpen[id]=false;
-      post('/api/breakdowns/update',{id:id,cause:g('cause'),correctiveActions:g('correctiveActions'),spareParts:g('spareParts'),furtherRecs:g('furtherRecs'),techSignature:g('techSignature')});
+      post('/api/breakdowns/update',{id:id,machineName:g('machineName'),refNo:g('refNo'),estDays:g('estDays'),
+        breakdownAt:g('breakdownAt'),completedAt:g('completedAt'),
+        cause:g('cause'),correctiveActions:g('correctiveActions'),furtherRecs:g('furtherRecs'),techSignature:g('techSignature'),
+        labourAmount:g('labourAmount'),spares:spares});
     }); });
+    $('body').querySelectorAll('button[data-jcprint]').forEach(function(b){ b.addEventListener('click',function(){
+      var it=(window.__bd||[]).filter(function(x){return x.id===b.getAttribute('data-jcprint');})[0]; if(!it) return;
+      buildPrint([it]); window.print(); }); });
   }
   // Keep the "open for Xh Ym" timers live without hitting the network.
   setInterval(function(){ if(window.__bdList && document.getElementById('body') && (window.__bdList.some(function(x){return x.status!=='Resolved';}))) render(window.__bdList); }, 30000);

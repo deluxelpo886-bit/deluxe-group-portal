@@ -69,6 +69,21 @@ function normPriority(v) {
   return PRIORITIES.find((x) => x.toLowerCase() === p.toLowerCase()) || null;
 }
 
+// Spare parts actually fitted (desc / qty / cost). Capped to keep records small.
+function normSpares(v) {
+  if (!Array.isArray(v)) return null;
+  return v.slice(0, 50).map((r) => ({
+    desc: String((r && r.desc) || '').trim().slice(0, 200),
+    qty: Number(r && r.qty) || 0,
+    cost: Number(r && r.cost) || 0,
+  })).filter((r) => r.desc || r.cost > 0);
+}
+function toIso(v) {
+  if (!v) return null;
+  const d = new Date(v);
+  return isNaN(d.getTime()) ? null : d.toISOString();
+}
+
 function add(rec) {
   const dg = String((rec && rec.dg) || '').trim().toUpperCase();
   if (!dg) throw new Error('Generator (DG) number is required');
@@ -98,6 +113,14 @@ function add(rec) {
     // who signed off the job.
     correctiveActions: String((rec && rec.correctiveActions) || '').trim(),
     spareParts: String((rec && rec.spareParts) || '').trim(),
+    // Job card header fields (ERP-style) plus costing.
+    machineName: String((rec && rec.machineName) || '').trim(),
+    refNo: String((rec && rec.refNo) || '').trim(),
+    estDays: String((rec && rec.estDays) || '').trim(),
+    // When the breakdown actually happened (may differ from when it was reported).
+    breakdownAt: toIso(rec && rec.breakdownAt),
+    spares: normSpares(rec && rec.spares) || [],
+    labourAmount: Number(rec && rec.labourAmount) || 0,
     furtherRecs: String((rec && rec.furtherRecs) || '').trim(),
     techSignature: String((rec && rec.techSignature) || '').trim(),
     reportedBy: String((rec && rec.reportedBy) || '').trim(),
@@ -168,10 +191,15 @@ function reopen(id) {
 function update(id, fields) {
   const it = items.find((x) => x.id === id);
   if (!it) throw new Error('Breakdown not found');
-  ['location', 'truck', 'notes', 'reportedBy', 'symptom', 'category', 'cause', 'nextService', 'partsNeeded', 'correctiveActions', 'spareParts', 'furtherRecs', 'techSignature'].forEach((k) => {
+  ['location', 'truck', 'notes', 'reportedBy', 'symptom', 'category', 'cause', 'nextService', 'partsNeeded', 'correctiveActions', 'spareParts', 'furtherRecs', 'techSignature', 'machineName', 'refNo', 'estDays'].forEach((k) => {
     if (fields && fields[k] != null) it[k] = String(fields[k]).trim();
   });
   if (fields && fields.dg) it.dg = String(fields.dg).trim().toUpperCase();
+  if (fields && fields.spares !== undefined) it.spares = normSpares(fields.spares) || [];
+  if (fields && fields.labourAmount !== undefined) it.labourAmount = Number(fields.labourAmount) || 0;
+  if (fields && fields.breakdownAt !== undefined) it.breakdownAt = toIso(fields.breakdownAt);
+  // Completed time is editable on the job card; it does not change the status.
+  if (fields && fields.completedAt) { const c = toIso(fields.completedAt); if (c) it.resolvedAt = c; }
   if (fields && fields.serial != null) it.serial = String(fields.serial).trim().toUpperCase();
   // Allow attaching / replacing the customer alarm photo after the fact.
   if (fields && typeof fields.alarmPhoto === 'string' && fields.alarmPhoto.slice(0, 11) === 'data:image/' && fields.alarmPhoto.length < 3000000) it.alarmPhoto = fields.alarmPhoto;
