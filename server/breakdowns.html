@@ -416,7 +416,7 @@
     var spTotal=spares.reduce(function(a,r){ return a+(Number(r.cost)||0); },0);
     var labour=Number(it.labourAmount)||0;
     var checklist=[['Root cause of breakdown',it.cause],['Corrective actions taken',it.correctiveActions],['Further recommendations',it.furtherRecs],['Technician signature',it.techSignature]];
-    var sparesRows=spares.length ? spares.map(function(r,k){ return '<tr><td>'+(k+1)+'</td><td>'+dash(r.desc)+'</td><td style="text-align:center;">'+dash(r.qty)+'</td><td style="text-align:right;">'+(Number(r.cost)||0).toFixed(2)+'</td></tr>'; }).join('')
+    var sparesRows=spares.length ? spares.map(function(r,k){ return '<tr><td>'+(k+1)+'</td><td>'+dash(r.desc)+'</td><td style="text-align:center;">'+(r.qty?esc(r.qty):'—')+'</td><td style="text-align:right;">'+(Number(r.cost)||0).toFixed(2)+'</td></tr>'; }).join('')
       : '<tr><td colspan="4" style="color:#888;">No spare parts recorded</td></tr>';
     return '<section class="jc-sec">'
       +'<div class="p-head">'
