@@ -2995,7 +2995,7 @@ app.get('/api/invoices/einvoice', fleetProtect, (req, res) => {
 const quotations = require('./quotations');
 app.get('/api/quotations', fleetProtect, (req, res) => {
   res.set('Cache-Control', 'no-store');
-  res.json({ quotes: quotations.getAll(), card: quotations.getCard(), vatRate: quotations.VAT_RATE });
+  res.json({ quotes: quotations.getAll(), card: quotations.getCard(), vatRate: quotations.VAT_RATE, requirements: quotations.REQUIREMENTS });
 });
 app.post('/api/quotations/add', fleetProtect, (req, res) => {
   try { res.json({ ok: true, quote: quotations.create(req.body || {}) }); }

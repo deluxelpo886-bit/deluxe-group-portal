@@ -49,6 +49,7 @@
   .acc.on{border-color:var(--gold);}
 
   .li{display:grid;grid-template-columns:1fr 60px 100px 32px;gap:8px;align-items:center;margin-bottom:8px;}
+  .fld textarea{width:100%;background:var(--bg2);color:var(--text);border:1px solid var(--line2);border-radius:9px;padding:10px 11px;font:inherit;font-size:13px;line-height:1.45;resize:vertical;}
   .li .del{background:rgba(240,101,90,.12);border:1px solid rgba(240,101,90,.3);color:var(--red);border-radius:8px;height:38px;cursor:pointer;}
   .addrow{background:var(--card2);border:1px dashed var(--line2);color:var(--muted);border-radius:9px;padding:9px;width:100%;cursor:pointer;font-weight:700;font-size:12.5px;font-family:inherit;}
 
@@ -145,6 +146,7 @@
 
     <!-- REPAIR fields -->
     <div id="repairBox" style="display:none">
+      <div class="fld"><label>Customer requirement — sets repair or rewinding and fills the scope</label><select id="p_req"></select></div>
       <div class="grid3">
         <div class="fld"><label>Job type</label><select id="p_type"></select></div>
         <div class="fld"><label>Machine size (kVA)</label><input id="p_kva" type="number" inputmode="decimal" value="250"></div>
@@ -154,6 +156,9 @@
       <div class="li" style="font-size:10px;color:var(--faint);text-transform:uppercase"><span>Description</span><span>Qty</span><span style="text-align:right">Unit AED</span><span></span></div>
       <div id="parts"></div>
       <button type="button" class="addrow" id="addPart">+ Add part</button>
+      <div class="fld" style="margin-top:14px"><label>Scope of work (fills from the requirement — edit as needed, one line per task)</label><textarea id="p_scope" rows="9"></textarea></div>
+      <div class="fld"><label>Exclusions (one per line)</label><textarea id="p_excl" rows="3"></textarea></div>
+      <div class="fld"><label>Customer responsibilities (one per line)</label><textarea id="p_resp" rows="3"></textarea></div>
     </div>
 
     <div class="fld" style="margin-top:14px"><label>Subject / notes (optional)</label><input id="f_notes" placeholder="e.g. Rental of 5 × 20 kVA — site Abu Dhabi"></div>
@@ -193,7 +198,7 @@
   function $(id){return document.getElementById(id);}
   function money(n){ return (Math.round((Number(n)||0)*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
-  var CARD=null, VAT=5, kind='rental', QUOTES=[];
+  var CARD=null, VAT=5, kind='rental', QUOTES=[], REQS=[];
 
   function bandRate(bands,kva){ kva=Number(kva)||0; for(var i=0;i<bands.length;i++){ if(kva<=bands[i].upTo) return bands[i].rate; } return bands.length?bands[bands.length-1].rate:0; }
 
@@ -247,6 +252,27 @@
     }
   }
 
+  // customer requirement -> job type, labour, parts, scope, exclusions, responsibilities
+  function fillReq(){
+    var sel=$('p_req'); if(!sel) return; var cur=sel.value; sel.innerHTML='';
+    var o0=document.createElement('option'); o0.value=''; o0.textContent='— choose the customer requirement —'; sel.appendChild(o0);
+    REQS.forEach(function(r){ var o=document.createElement('option'); o.value=r.key; o.textContent=r.label; sel.appendChild(o); });
+    if(cur) sel.value=cur;
+  }
+  function applyReq(key){
+    var r=REQS.find(function(x){return x.key===key;}); if(!r) return;
+    if(Array.prototype.some.call($('p_type').options,function(o){return o.value===r.repairType;})) $('p_type').value=r.repairType;
+    $('p_labour').value=r.repairType==='rewind'?bandRate(CARD.rewindByKva,$('p_kva').value):0;
+    $('parts').innerHTML='';
+    (r.parts||[]).forEach(function(desc){ addPart(); var rows=document.querySelectorAll('#parts .li'); rows[rows.length-1].querySelector('.pd').value=desc; });
+    $('p_scope').value=(r.scope||[]).join('\n');
+    $('p_excl').value=(r.exclusions||[]).join('\n');
+    $('p_resp').value=(r.responsibilities||[]).join('\n');
+    recompute();
+  }
+  $('p_req').addEventListener('change',function(){ applyReq(this.value); });
+  function lines(id){ return String($(id).value||'').split(/\r?\n/).map(function(x){return x.trim();}).filter(Boolean); }
+
   // parts rows
   function addPart(){ var d=document.createElement('div'); d.className='li';
     d.innerHTML='<input class="pd" placeholder="Bearing / winding wire / AVR…"><input class="pq" type="number" value="1"><input class="pu" type="number" placeholder="0"><button type="button" class="del">✕</button>';
@@ -276,7 +302,7 @@
   function payload(){
     var base={ customer:$('f_customer').value, attn:$('f_attn').value, customerAddress:$('f_addr').value, notes:$('f_notes').value, subject:$('f_notes').value, kind:kind };
     if(kind==='rental'){ return Object.assign(base,{ kva:Number($('r_kva').value)||0, qty:Number($('r_qty').value)||1, months:Number($('r_months').value)||1, rentalRate:Number($('r_rate').value)||0, area:$('r_area').value, mobOverride:$('r_mob').value, accessories:selectedAccs() }); }
-    return Object.assign(base,{ kva:Number($('p_kva').value)||0, repairType:$('p_type').value, labour:$('p_labour').value, parts:partRows().map(function(r){return {desc:r.desc,qty:r.qty,unitPrice:r.unit};}) });
+    return Object.assign(base,{ kva:Number($('p_kva').value)||0, repairType:$('p_type').value, requirement:$('p_req').value, labour:$('p_labour').value, parts:partRows().map(function(r){return {desc:r.desc,qty:r.qty,unitPrice:r.unit};}), scope:lines('p_scope'), exclusions:lines('p_excl'), responsibilities:lines('p_resp') });
   }
 
   $('createBtn').addEventListener('click',function(){
@@ -322,6 +348,9 @@
       +'<div style="text-align:right"><div class="h">Subject</div>'+esc(q.subject||(q.kind==='rental'?(q.kva+' kVA generator rental'):(q.repairLabel||'Workshop job')))+'</div></div>'
       +'<table><thead><tr><th>Description</th><th class="r">Basis</th><th class="r">Rate (AED)</th></tr></thead><tbody>'+rows+'</tbody></table>'
       +'<div class="sum"><table>'+summ+'</table></div>'
+      +(q.kind==='repair'&&q.scope&&q.scope.length?'<div style="margin:16px 0 6px;font-weight:700;color:#0a2a43">Scope of work</div><ol style="margin:0 0 10px 20px;padding:0;font-size:12.5px;line-height:1.5">'+q.scope.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ol>':'')
+      +(q.kind==='repair'&&q.exclusions&&q.exclusions.length?'<div style="margin:12px 0 6px;font-weight:700;color:#0a2a43">Exclusions</div><ul style="margin:0 0 10px 20px;padding:0;font-size:12.5px;line-height:1.5">'+q.exclusions.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'')
+      +(q.kind==='repair'&&q.responsibilities&&q.responsibilities.length?'<div style="margin:12px 0 6px;font-weight:700;color:#0a2a43">Customer responsibilities</div><ul style="margin:0 0 10px 20px;padding:0;font-size:12.5px;line-height:1.5">'+q.responsibilities.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'')
       +'<div class="terms"><b>Payment:</b> As agreed on award. &nbsp;<b>Validity:</b> '+(q.validity||30)+' days. &nbsp;<b>Lead time:</b> 3–5 working days from LPO. &nbsp;<b>Prices:</b> AED, VAT 5% shown separately.'
       +(q.kind==='rental'?' &nbsp;<b>Includes:</b> delivery, installation, commissioning, initial fuel fill &amp; routine maintenance. <b>Excludes:</b> refuelling after initial fill.':'')
       +'</div>'
@@ -375,7 +404,7 @@
 
   function load(){
     fetch('/api/quotations',{headers:H(),cache:'no-store'}).then(function(r){ if(r.status===401){ location.href='/menu'; return null; } return r.json(); })
-    .then(function(d){ if(!d)return; CARD=d.card; VAT=d.vatRate||5; QUOTES=d.quotes||[]; if(!window.__init){ fillStatic(); window.__init=true; } recompute(); render(); })
+    .then(function(d){ if(!d)return; CARD=d.card; VAT=d.vatRate||5; QUOTES=d.quotes||[]; REQS=d.requirements||[]; if(!window.__init){ fillStatic(); window.__init=true; } fillReq(); recompute(); render(); })
     .catch(function(){ $('list').innerHTML='<div class="empty">Could not load.</div>'; });
     fetch('/api/genset/list',{headers:H()}).then(function(r){return r.json();}).catch(function(){});
   }
