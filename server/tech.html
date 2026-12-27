@@ -126,6 +126,50 @@
   .installbtn{position:fixed;left:12px;right:12px;bottom:14px;max-width:456px;margin:0 auto;background:var(--amber);color:#1a1200;border:none;border-radius:13px;padding:14px;font-weight:800;font-size:15px;display:none;z-index:30;box-shadow:0 12px 30px -10px rgba(0,0,0,.6);}
 </style>
   <link rel="stylesheet" href="/portal-polish.css?v=3">
+<style id="design-v2">
+  /* ===== Design pass v2: calmer header, clearer hierarchy, field-friendly contrast ===== */
+  html{scroll-padding-top:86px;}
+  .bar{padding:10px 14px;gap:9px;}
+  .bar .logos{padding:4px 8px;border-radius:12px;}
+  .bar .logos img{height:20px;}
+  .bar .logos .sep{height:16px;}
+  .bar .who{min-width:0;flex:1 1 auto;}
+  .bar .who b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .bar .who span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px;font-size:11px;}
+  .bar .help,.bar .bell{font-size:19px;}
+  .bar .bell{margin-left:10px;}
+  .bar .out{margin-left:8px;}
+  .wrap{padding:14px 14px 12px;}
+  .h{align-items:center;justify-content:space-between;margin:8px 2px 10px;}
+  .h b{font-size:20px;letter-spacing:-.01em;}
+  .h span{font-size:12px;color:var(--mut);}
+  .h .count{font-size:12px;font-weight:800;background:var(--card2);border:1px solid var(--line);padding:3px 10px;border-radius:999px;color:#cfe0ee;}
+  .ur,.u{color:#c3d1de;opacity:.92;}
+  .act .u,.act .hi{color:rgba(255,255,255,.9);opacity:1;}
+  .act{min-height:128px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:16px 12px;border-radius:18px;}
+  .act .ic{font-size:30px;margin-bottom:6px;}
+  .act .hi{font-size:12.5px;}
+  .act .u{font-size:12px;}
+  .hours-list{border-radius:14px;}
+  .banner-info{border-radius:14px;padding:12px 14px;}
+  .banner-info .u{text-align:left;}
+  .login #lSubU{margin-bottom:24px;}
+  .who-pick{margin-top:6px;}
+  .job{border-radius:20px;padding:16px 16px 16px 18px;}
+  .job .task{font-size:15px;}
+  .job .go2{border-radius:14px;}
+  .sec{font-size:14px;margin:6px 2px 10px;}
+  .steps{border-radius:20px;padding:8px;}
+  .step{padding:14px 12px;}
+  .step .tx span{color:#b7c7d6;}
+  .step .tx .u{margin-top:2px;}
+  .empty{background:var(--card);border:1px dashed var(--line);border-radius:20px;padding:34px 20px;margin:6px 0;}
+  .empty .ic{font-size:44px;}
+  #screen{padding-bottom:104px;}
+  .installbtn{left:50%;right:auto;transform:translateX(-50%);width:calc(100% - 28px);bottom:12px;padding:12px 16px;border-radius:999px;font-size:13.5px;font-weight:800;box-shadow:0 14px 30px -10px rgba(245,158,11,.55),0 0 0 4px rgba(245,158,11,.12);}
+  .installbtn .ur{color:#3a2a06;}
+  .noti{border:1px solid rgba(15,23,42,.06);}
+</style>
 </head>
 <body>
   <div class="noti" id="noti"><div class="ic">🔔</div><div><b id="notiT">New job</b><span id="notiS">नया काम आया</span></div></div>
@@ -601,7 +645,7 @@
       '</div>'+
       '<button class="leadbtn" onclick="openLead()">📣 Spot a rental lead → office<span class="hi">नया काम/लीड ऑफिस को भेजो</span><span class="u">نیا لیڈ آفس کو بھیجیں</span></button>'+
       '<button class="cardbtn" onclick="shareCard()">📄 Share our rental card<span class="hi">रेंटल कार्ड WhatsApp पर भेजो</span><span class="u">کرایہ کارڈ بھیجیں</span></button>'+
-      '<div class="h"><b>My jobs</b><span>मेरे काम · <span class="ur">میرے کام</span> ('+active.length+')</span></div>';
+      '<div class="h"><b>My jobs <span class="ur" style="font-size:14px;font-weight:600;">میرے کام</span></b><span class="count">'+active.length+' open</span></div>';
     if(!active.length && !done.length) html+='<div class="empty"><div class="ic">☕</div><b>No jobs now</b><span>अभी कोई काम नहीं<span class="u">ابھی کوئی کام نہیں</span></span></div>';
     active.forEach(function(j){ html+=jobCard(j); });
     if(done.length){ html+='<div class="h" style="margin-top:18px;"><b>Done today</b><span>आज पूरा हुआ · <span class="ur">آج مکمل</span></span></div>'; done.forEach(function(j){ html+=jobCard(j); }); }

@@ -129,75 +129,202 @@
     .hero-logos img{height:38px;}
     .hero-act{width:100%;margin-left:0;justify-content:flex-end;}
   }
+  /* ===== Redesign: web sidebar layout + phone app layout ===== */
+  html,body{background:#0d1217;}
+  body{padding:0 !important;margin:0;min-height:100vh;background:
+      radial-gradient(90% 50% at 85% -10%,rgba(244,168,58,.08),transparent 60%),
+      radial-gradient(70% 45% at 0% 110%,rgba(51,198,192,.06),transparent 60%),#0d1217;}
+  .app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh;}
+  .side{position:sticky;top:0;height:100vh;overflow:auto;background:#0b1015;border-right:1px solid var(--line);padding:18px 14px 20px;display:flex;flex-direction:column;gap:14px;}
+  .brand{display:flex;align-items:center;gap:10px;padding:2px 6px 6px;}
+  .brand img{height:38px;width:38px;border-radius:50%;object-fit:cover;}
+  .brand b{display:block;font-size:12.5px;letter-spacing:.03em;color:var(--text);line-height:1.2;}
+  .brand small{display:block;font-size:10.5px;color:var(--amber);font-weight:700;letter-spacing:.06em;margin-top:2px;}
+  .side .g{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:10px 8px 4px;font-weight:700;}
+  .side a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;color:#c3ccd6;text-decoration:none;font-size:13.5px;font-weight:600;}
+  .side a:hover{background:rgba(255,255,255,.05);color:#fff;}
+  .side a.on{background:rgba(244,168,58,.14);color:var(--amber);box-shadow:inset 3px 0 0 var(--amber);}
+  .side .foot{margin-top:auto;font-size:11px;color:var(--faint);padding:8px;}
+  .main{min-width:0;padding:20px 24px 40px;}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
+  .top h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.01em;}
+  .top .sub{margin:4px 0 0;color:var(--muted);font-size:12.5px;line-height:1.45;max-width:720px;}
+  .top-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .top-brand{display:none;align-items:center;gap:8px;}
+  .top-brand img{height:34px;width:auto;}
+  .live{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(65,201,138,.4);background:rgba(65,201,138,.1);color:var(--green);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;}
+  .live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(65,201,138,.18);}
+  .attn:empty{display:none;}
+  .attn{margin-bottom:14px;}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px;margin-bottom:14px;}
+  .tile{position:relative;background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:14px 14px 13px;cursor:pointer;text-align:left;min-width:0;}
+  .tile.good{border-color:rgba(65,201,138,.42);}
+  .tile.warn{border-color:rgba(233,197,107,.45);}
+  .tile.alert{border-color:rgba(240,101,90,.5);}
+  .t-top{display:flex;align-items:center;justify-content:space-between;}
+  .t-ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(244,168,58,.12);color:var(--amber);font-size:17px;}
+  .tile.good .t-ic{background:rgba(65,201,138,.14);color:var(--green);}
+  .tile.warn .t-ic{background:rgba(233,197,107,.14);color:var(--gold);}
+  .tile.alert .t-ic{background:rgba(240,101,90,.14);color:var(--red);}
+  .t-go{color:var(--faint);font-size:14px;}
+  .big{font-family:var(--mono);font-size:26px;font-weight:800;margin-top:12px;color:var(--text);line-height:1.1;}
+  .tile.good .big{color:var(--green);} .tile.warn .big{color:var(--gold);} .tile.alert .big{color:var(--red);}
+  .lbl{font-size:12.5px;color:var(--text);font-weight:700;margin-top:4px;}
+  .sm{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.35;}
+  .cols{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;margin-bottom:14px;}
+  .cols3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px;}
+  .panel{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:14px 16px;min-width:0;margin-bottom:14px;}
+  .cols .panel,.cols3 .panel{margin-bottom:0;}
+  .panel h2{font-size:14px;font-weight:800;margin:0 0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+  .panel h2 .link,.link{color:var(--amber);font-size:12px;font-weight:700;text-decoration:none;}
+  .mapcard iframe{width:100%;height:360px;border:0;border-radius:12px;background:#0b1014;display:block;}
+  .qa{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .qa a{display:flex;gap:11px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02);color:var(--text);text-decoration:none;min-width:0;}
+  .qa a:hover{border-color:var(--line2);background:rgba(255,255,255,.04);}
+  .qa b{display:block;font-size:13.5px;font-weight:700;}
+  .qa small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px;line-height:1.3;}
+  .dash-ic{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(244,168,58,.13);color:var(--amber);flex:0 0 auto;font-size:17px;}
+  .dash-ic.teal{background:rgba(51,198,192,.14);color:var(--teal);}
+  .dash-ic.green{background:rgba(65,201,138,.14);color:var(--green);}
+  .dash-ic.red{background:rgba(240,101,90,.14);color:var(--red);}
+  .dash-ic.blue{background:rgba(90,162,230,.14);color:var(--blue);}
+  .links{display:flex;flex-direction:column;gap:6px;}
+  .links a{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;color:var(--text);text-decoration:none;font-size:13px;font-weight:600;}
+  .links a:hover{border-color:var(--line2);}
+  .links a::after{content:"›";margin-left:auto;color:var(--faint);font-size:16px;}
+  .links .dash-ic{width:30px;height:30px;font-size:14px;border-radius:8px;}
+  #detailPanel{margin-bottom:14px;}
+  .btn{font-family:var(--sans);text-decoration:none;}
+  .apptabbar{display:none !important;}
+  @media (max-width:899px){
+    .app{display:block;}
+    .side{display:none;}
+    .main{padding:12px 12px 96px;}
+    .top h1{font-size:20px;}
+    .top-brand{display:flex;}
+    .top .sub{font-size:11.5px;}
+    .top-r .btn.sec{padding:7px 11px;font-size:12px;}
+    .kpis{grid-template-columns:1fr 1fr;gap:10px;}
+    .big{font-size:22px;}
+    .tile{padding:12px;}
+    .t-ic{width:32px;height:32px;}
+    .cols,.cols3{grid-template-columns:1fr;}
+    .mapcard iframe{height:230px;}
+    .qa{grid-template-columns:1fr;}
+    .apptabbar{display:flex !important;position:fixed;left:0;right:0;bottom:0;z-index:60;justify-content:space-around;background:rgba(13,18,23,.96);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));margin:0;border-radius:0;backdrop-filter:blur(8px);}
+    .apptabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;font-size:10.5px;font-weight:700;color:var(--muted);text-decoration:none;background:none;border:0;border-radius:0;}
+    .apptabbar a .ti{font-size:20px;line-height:1;}
+    .apptabbar a.on{color:var(--amber);}
+  }
+  @media (max-width:420px){ .kpis{grid-template-columns:1fr 1fr;} .lbl{font-size:12px;} }
 </style>
-<link rel="stylesheet" href="/theme.css">
-<link rel="manifest" href="/manifest-portal.json">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Deluxe Ops">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=7">
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/portal-sw.js').catch(function(){});});}</script>
-<script src="/alarm.js?v=4" defer></script>
-  <link rel="stylesheet" href="/portal-polish.css?v=3">
-  <script src="/otp-verify.js?v=1"></script>
 </head>
 <body>
-<div class="wrap">
-  <nav>
-    <a href="/menu">🏠 Home</a>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <img src="/logo-emblem.png?v=7" alt="Deluxe Heavy Equipment Rental LLC">
+      <div><b>DELUXE</b><small>HEAVY &amp; ENERGY</small></div>
+    </div>
+    <div class="g">Main</div>
     <a href="/dashboard" class="on">📊 Dashboard</a>
-    <a href="/fleet">🗺️ Map</a>
+    <a href="/fleet">🗺️ Fleet map</a>
+    <a href="/breakdowns">🚨 Breakdowns</a>
     <a href="/service">🔧 Service</a>
-    <a href="/genset">📖 History</a>
-    <a href="/service-monthly">📈 Report</a>
+    <a href="/schedule">📅 Schedule</a>
+    <div class="g">Business</div>
+    <a href="/rentals">💰 Rentals</a>
     <a href="/growth">📈 Growth</a>
+    <a href="/service-monthly">📈 Reports</a>
+    <a href="/spares">🧩 Spares</a>
     <a href="/specs">🧰 Parts</a>
     <a href="/plan">🧭 Plan</a>
-    <a href="/schedule">📅 Schedule</a>
-    <a href="/spares">🧩 Spares</a>
-    <a href="/breakdowns">🚨 Breakdowns</a>
-    <a href="/rentals">💰 Rentals</a>
-  </nav>
+    <a href="/genset">📖 History</a>
+    <div class="g">Admin</div>
+    <a href="/certificates">📜 Certificates</a>
+    <a href="/lpo">🧾 LPO &amp; billing</a>
+    <a href="/followups">📬 Follow-ups</a>
+    <a href="/netsonic">🔗 Netsonic</a>
+    <a href="/apps">🔗 All apps</a>
+    <a href="/menu">🏠 Home menu</a>
+    <div class="foot">Deluxe Operations Portal</div>
+  </aside>
 
-  <div class="hero">
-    <div class="hero-top">
-      <div class="hero-logos">
-        <img class="em" src="/logo-emblem.png?v=7" alt="Deluxe Heavy Equipment Rental LLC">
-        <img src="/logo-energy.png?v=7" alt="Deluxe Energy Solutions LLC">
+  <main class="main">
+    <header class="top">
+      <div>
+        <div class="top-brand">
+          <img src="/logo-emblem.png?v=7" alt="Deluxe Heavy Equipment Rental LLC">
+          <img src="/logo-energy.png?v=7" alt="Deluxe Energy Solutions LLC">
+        </div>
+        <h1>Dashboard</h1>
+        <p class="sub" id="asOf">Your whole operation at a glance.</p>
       </div>
-      <div class="hero-act">
-        <a href="#" class="link" id="refresh">↻ Refresh</a>
+      <div class="top-r">
+        <span class="live">Live</span>
+        <a href="#" class="btn sec" id="refresh">↻ Refresh</a>
         <button class="btn sec" id="signOut" style="display:none;">Sign out</button>
       </div>
-    </div>
-    <div class="eyebrow">Deluxe Heavy Equipment &amp; Deluxe Energy</div>
-    <h1>Operations Dashboard</h1>
-    <p class="sub" id="asOf">Your whole operation at a glance.</p>
-  </div>
+    </header>
 
-  <div class="attn" id="attn"></div>
-  <div class="grid" id="tiles">
-    <div class="tile"><div class="big">…</div><div class="lbl">Loading</div></div>
-  </div>
+    <div class="attn" id="attn"></div>
+    <section class="kpis" id="tiles">
+      <div class="tile"><div class="big">…</div><div class="lbl">Loading</div></div>
+    </section>
+
+    <div class="cols">
+      <section class="panel mapcard">
+        <h2>🗺️ Live map <a href="/fleet" class="link">Expand live map ▸</a></h2>
+        <iframe src="/quickmap" title="Live generator map" loading="lazy"></iframe>
+      </section>
+      <section class="panel">
+        <h2>⚡ Quick actions</h2>
+        <div class="qa">
+          <a href="/breakdowns"><span class="dash-ic red">🚨</span><span><b>Breakdowns</b><small>Log &amp; dispatch a breakdown</small></span></a>
+          <a href="/service"><span class="dash-ic">🔧</span><span><b>Log a service</b><small>Enter hours after the job</small></span></a>
+          <a href="/workshop"><span class="dash-ic teal">🛠️</span><span><b>Workshop manager</b><small>Repairs, parts &amp; history</small></span></a>
+          <a href="/schedule"><span class="dash-ic blue">📅</span><span><b>Schedule</b><small>Services due &amp; plan</small></span></a>
+          <a href="/quotation"><span class="dash-ic green">📝</span><span><b>Quotation</b><small>Repair &amp; rental quotes</small></span></a>
+          <a href="/sizing"><span class="dash-ic teal">🧮</span><span><b>Genset size advisor</b><small>Load → recommended kVA</small></span></a>
+        </div>
+      </section>
+    </div>
 
   <div class="panel" id="detailPanel" style="display:none;">
     <h2><span id="detailTitle">List</span> <a class="link" id="detailOpen" style="display:none;">Open page ▸</a> <a href="#" class="link" id="detailClose">Hide ▸</a></h2>
     <div id="detailList"><div class="empty">Loading…</div></div>
   </div>
 
-  <div class="split">
-    <div class="panel">
-      <h2>🔧 Service due soon <a href="/service" class="link">Open service ▸</a></h2>
-      <div id="dueList"><div class="empty">Loading…</div></div>
+    <div class="cols3">
+      <section class="panel">
+        <h2>🔧 Service due soon <a href="/service" class="link">Open service ▸</a></h2>
+        <div id="dueList"><div class="empty">Loading…</div></div>
+      </section>
+      <section class="panel">
+        <h2>🧰 Spare parts pending <a href="/spares" class="link">Open spares ▸</a></h2>
+        <div id="sparesList"><div class="empty">Loading…</div></div>
+      </section>
+      <section class="panel">
+        <h2>💰 Financials &amp; tally</h2>
+        <div class="links">
+          <a href="/pnl"><span class="dash-ic green">📈</span>Rental income &amp; ROI</a>
+          <a href="/reconcile"><span class="dash-ic">⚖️</span>Reconciliation &amp; tally</a>
+          <a href="/invoicing"><span class="dash-ic blue">🧾</span>Invoicing</a>
+          <a href="/netsonic-cost"><span class="dash-ic teal">💹</span>Netsonic cost &amp; ROI</a>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>📜 Compliance &amp; admin</h2>
+        <div class="links">
+          <a href="/certificates"><span class="dash-ic">📜</span>Certificates</a>
+          <a href="/lpo"><span class="dash-ic red">🧾</span>LPO &amp; billing tracker</a>
+          <a href="/followups"><span class="dash-ic">📬</span>Follow-ups</a>
+          <a href="/netsonic-import"><span class="dash-ic teal">📥</span>Netsonic import</a>
+        </div>
+      </section>
     </div>
-    <div class="panel">
-      <h2>🧰 Spare parts pending <a href="/spares" class="link">Open spares ▸</a></h2>
-      <div id="sparesList"><div class="empty">Loading…</div></div>
-    </div>
-  </div>
 
-  <div class="panel">
+      <div class="panel">
     <h2>🔔 Morning service reminder <span class="muted" style="font-weight:400;font-size:13px;">(WhatsApp / email)</span> <span id="waState" class="muted" style="font-weight:400;"></span></h2>
     <div id="waPreview" class="muted" style="white-space:pre-wrap;font-family:var(--mono);font-size:12px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px;max-height:220px;overflow:auto;">Loading…</div>
     <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
@@ -218,9 +345,19 @@
     </div>
     <div class="muted" id="almStatus" style="margin-top:10px;font-size:12px;"></div>
   </div>
+
+
+
+  </main>
 </div>
 
-
+<nav class="apptabbar">
+  <a href="/menu"><span class="ti">🏠</span>Home</a>
+  <a href="/fleet"><span class="ti">🗺️</span>Map</a>
+  <a href="/service"><span class="ti">🔧</span>Service</a>
+  <a href="/plan"><span class="ti">🧭</span>Plan</a>
+  <a href="/apps"><span class="ti">☰</span>More</a>
+</nav>
 <div id="overlay">
   <div class="card">
     <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 14px;"><img src="/logo-emblem.png?v=7" alt="Deluxe Heavy Equipment Rental" style="height:54px;width:auto;"><img src="/logo-energy.png?v=7" alt="Deluxe Energy Solutions" style="height:44px;width:auto;background:#fff;border-radius:8px;padding:3px 7px;"></div><div class="eyebrow" style="margin-top:0;">Deluxe Operations</div>
@@ -509,5 +646,6 @@
   });
 })();
 </script>
+<script src="/dx-icons.js?v=5" defer></script>
 </body>
 </html>
