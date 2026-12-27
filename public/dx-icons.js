@@ -69,6 +69,7 @@
     gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
     camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
     mobile: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+    plug: '<path d="M9 2v5M15 2v5"/><path d="M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v5"/>',
     dot: '<circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/>'
   };
 
@@ -84,7 +85,7 @@
     '📱': 'mobile', '📷': 'camera', '🔎': 'search', '🏭': 'factory', '🛣': 'road', '🛰': 'signal', '🎫': 'ticket',
     '🔒': 'lock', '⬇': 'download', '🔄': 'refresh', '⚡': 'bolt', '➕': 'plus', '⏰': 'alarm', '👍': 'thumb',
     '⛔': 'nope', '❓': 'help', '📤': 'upload', '💡': 'bulb', '🖼': 'image', '👤': 'user', '☰': 'menu',
-    '🌙': 'moon', '⚙': 'gear', '⊞': 'grid'
+    '🌙': 'moon', '⚙': 'gear', '⊞': 'grid', '🔌': 'plug', '✅': 'check', '🔁': 'refresh'
   };
 
   function clean(s) { return String(s || '').replace(/\uFE0F/g, '').trim(); }
@@ -92,8 +93,8 @@
   function style() {
     if (document.getElementById('dx-icons-css')) return;
     var st = document.createElement('style'); st.id = 'dx-icons-css';
-    st.textContent = '.chip svg,.t-ico svg,.ti svg{display:block;margin:auto;width:22px;height:22px;flex:0 0 auto;}'
-      + '.t-ico svg,.ti svg{width:22px;height:22px;}';
+    st.textContent = '.chip svg,.t-ico svg,.ti svg,.t-ic svg,.dash-ic svg{display:block;margin:auto;width:22px;height:22px;flex:0 0 auto;}'
+      + '.t-ico svg,.ti svg{width:22px;height:22px;}' + '.t-ic svg,.dash-ic svg{width:19px;height:19px;}';
     (document.head || document.documentElement).appendChild(st);
   }
 
@@ -106,7 +107,7 @@
   }
 
   // Buttons: replace a leading emoji with the line icon, keep the label text.
-  var BTN = '.btn, .mini, .mapcat, .mapshow, nav a';
+  var BTN = '.btn, .mini, .mapcat, .mapshow, nav a, .side a, .links a, .qa a';
   function leading(el) {
     if (el.querySelector(':scope > .dx-bi')) return;
     var node = null;
@@ -138,7 +139,7 @@
   function run() {
     style();
     styleBtn();
-    document.querySelectorAll('.chip, .t-ico, .ti').forEach(swap);
+    document.querySelectorAll('.chip, .t-ico, .ti, .t-ic, .dash-ic').forEach(swap);
     document.querySelectorAll(BTN).forEach(leading);
   }
 
