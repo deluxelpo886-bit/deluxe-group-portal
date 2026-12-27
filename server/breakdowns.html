@@ -523,7 +523,6 @@
     else if(loc) m+='\n🗺️ https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(loc+', Abu Dhabi');
     return m;
   }
-  window.__jcOpen=window.__jcOpen||{};
   var JCI='background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;width:100%;box-sizing:border-box;';
   function localDT(iso){ if(!iso) return ''; var d=new Date(iso); if(isNaN(d.getTime())) return ''; var z=function(n){return (n<10?'0':'')+n;}; return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes()); }
   function jcInp(label,key,id,type,val){ return '<label style="display:grid;gap:4px;font-size:12px;color:var(--muted,#8b95a1);">'+label+'<input type="'+(type||'text')+'" id="jc_'+key+'_'+esc(id)+'" value="'+esc(val==null?'':val)+'" style="'+JCI+'"></label>'; }
@@ -544,8 +543,8 @@
       +jcArea('2. Corrective actions taken','correctiveActions',id,it.correctiveActions)
       +jcArea('3. Further recommendations','furtherRecs',id,it.furtherRecs)
       +jcArea('4. Technician signature (names)','techSignature',id,it.techSignature);
-    return '<tr data-jcrow="'+esc(id)+'"><td colspan="7" style="background:var(--panel2);"><div style="display:grid;gap:14px;padding:8px 2px;">'
-      +'<div style="font-weight:800;font-size:14px;">Job card — '+esc(it.dg)+' · '+esc(it.id)+'</div>'
+    return '<div data-jcrow="'+esc(id)+'" style="display:grid;gap:14px;">'
+      +'<div style="font-weight:800;font-size:15px;">Job card — '+esc(it.dg)+' · '+esc(it.id)+'</div>'
       +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;">'
         +jcInp('Machine name / kVA','machineName',id,'text',it.machineName)
         +jcInp('Reference no.','refNo',id,'text',it.refNo)
@@ -561,8 +560,46 @@
         +jcInp('Labour amount (AED)','labourAmount',id,'number',it.labourAmount||'')
         +'<div style="font-weight:800;font-size:13px;" id="jctot_'+esc(id)+'"></div>'
       +'</div>'
-      +'<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="mini green" data-jcsave="'+esc(id)+'">Save job card</button> <button class="mini" data-jcprint="'+esc(id)+'">🖨 Print this job card</button> <button class="mini" data-jc="'+esc(id)+'">Close</button></div>'
-      +'</div></td></tr>';
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap;position:sticky;bottom:0;background:var(--panel);padding:8px 0;">'
+        +'<button class="mini green" data-jcsave="'+esc(id)+'">Save job card</button>'
+        +'<button class="mini" data-jcprint="'+esc(id)+'">🖨 Print this job card</button>'
+        +'<button class="mini" data-jc="'+esc(id)+'">Close</button>'
+      +'</div>'
+      +'</div>';
+  }
+  function closeJc(){ var o=document.getElementById('jcOverlay'); if(o) o.parentNode.removeChild(o); }
+  // Job card opens as a full-screen panel on top of the page, so it works the
+  // same on a phone (the list table scrolls sideways there).
+  function openJc(id){
+    var it=(window.__bd||[]).filter(function(x){return x.id===id;})[0]; if(!it) return;
+    closeJc();
+    var ov=document.createElement('div'); ov.id='jcOverlay';
+    ov.setAttribute('style','position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9000;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px;box-sizing:border-box;');
+    ov.innerHTML='<div style="max-width:760px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;box-sizing:border-box;">'
+      +'<div style="display:flex;justify-content:flex-end;margin-bottom:6px;"><button type="button" class="x" data-jc="close" title="Close" style="font-size:15px;padding:4px 10px;">✕</button></div>'
+      +jcRow(it)+'</div>';
+    document.body.appendChild(ov);
+    var root=ov.querySelector('[data-jcrow]');
+    root.addEventListener('input', function(){ jcTotal(id); });
+    root.addEventListener('click', function(e){
+      var t=e.target;
+      if(t.closest('[data-jcadd]')){ document.getElementById('jcparts_'+id).insertAdjacentHTML('beforeend',spareRow({})); jcTotal(id); }
+      else if(t.closest('[data-jcdel]')){ t.closest('.jcp').remove(); jcTotal(id); }
+      else if(t.closest('[data-jcsave]')){
+        var g=function(k){ var el=document.getElementById('jc_'+k+'_'+id); return el?el.value:''; };
+        var spares=[]; document.querySelectorAll('#jcparts_'+id+' .jcp').forEach(function(row){
+          spares.push({desc:row.querySelector('.jd').value,qty:row.querySelector('.jq').value,cost:row.querySelector('.jc').value}); });
+        var payload={id:id,machineName:g('machineName'),refNo:g('refNo'),estDays:g('estDays'),
+          breakdownAt:g('breakdownAt'),completedAt:g('completedAt'),
+          cause:g('cause'),correctiveActions:g('correctiveActions'),furtherRecs:g('furtherRecs'),techSignature:g('techSignature'),
+          labourAmount:g('labourAmount'),spares:spares};
+        closeJc();
+        post('/api/breakdowns/update',payload);
+      }
+      else if(t.closest('[data-jcprint]')){ buildPrint([it]); window.print(); }
+    });
+    ov.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('[data-jc]')) closeJc(); });
+    jcTotal(id);
   }
   function render(list){
     window.__bdList=list;
@@ -593,7 +630,7 @@
         +'<td class="muted">'+(it.category?('<span class="badge" style="background:'+((CATCOL[it.category]||"#8b95a1"))+'22;color:'+((CATCOL[it.category]||"#8b95a1"))+';margin-bottom:4px;">'+esc(it.category)+'</span><br>'):'')+(it.symptom?'<div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:2px;">'+esc(it.symptom)+'</div>':'')+(it.notes?esc(it.notes):'—')+(it.cause?'<div style="font-size:11.5px;margin-top:3px;">✔ cause: '+esc(it.cause)+'</div>':'')+(it.partsNeeded?'<div style="font-size:11.5px;margin-top:3px;">🧩 parts: '+esc(it.partsNeeded)+'</div>':'')+(it.alarmPhoto?'<div style="margin-top:6px;"><img src="'+it.alarmPhoto+'" alt="customer alarm" title="Customer alarm photo" style="max-width:130px;max-height:100px;border-radius:6px;border:1px solid var(--line);"></div>':'')+'</td>'
         +'<td class="muted">'+(it.resolvedAt?(fmt(it.resolvedAt)+'<br><span style="color:var(--green)">'+since(it.reportedAt,it.resolvedAt)+'</span>'):'—')+'</td>'
         +'<td style="white-space:nowrap;">'+action+' <button class="mini" data-jc="'+esc(it.id)+'">📝 Job card</button> <button class="mini" data-jcprint="'+esc(it.id)+'">🖨</button> <button class="x" data-rm="'+esc(it.id)+'" title="Delete">✕</button></td>'
-        +'</tr>'+(window.__jcOpen[it.id]?jcRow(it):'');
+        +'</tr>';
     }).join('') : '<tr><td colspan="7" class="muted" style="padding:14px;">No breakdowns logged yet. 👍</td></tr>';
     $('body').querySelectorAll('button[data-wa]').forEach(function(b){ b.addEventListener('click',function(){ var it=(window.__bd||[]).filter(function(x){return x.id===b.getAttribute('data-wa');})[0]; if(it){ var t=dispatchMsg(it); if(navigator.share){ navigator.share({text:t}).catch(function(){ window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank'); }); } else { window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank'); } } }); });
     $('body').querySelectorAll('button[data-step]').forEach(function(b){ b.addEventListener('click',function(){ post('/api/breakdowns/update',{id:b.getAttribute('data-step'),status:b.getAttribute('data-to')}); }); });
@@ -613,28 +650,7 @@
     }); });
     $('body').querySelectorAll('button[data-reopen]').forEach(function(b){ b.addEventListener('click',function(){ post('/api/breakdowns/reopen',{id:b.getAttribute('data-reopen')}); }); });
     $('body').querySelectorAll('button[data-rm]').forEach(function(b){ b.addEventListener('click',function(){ if(confirm('Delete this breakdown record?')) post('/api/breakdowns/remove',{id:b.getAttribute('data-rm')}); }); });
-    $('body').querySelectorAll('button[data-jc]').forEach(function(b){ b.addEventListener('click',function(){ var id=b.getAttribute('data-jc'); window.__jcOpen[id]=!window.__jcOpen[id]; render(window.__bdList); }); });
-    $('body').querySelectorAll('tr[data-jcrow]').forEach(function(tr){
-      var id=tr.getAttribute('data-jcrow');
-      tr.addEventListener('input',function(){ jcTotal(id); });
-      tr.addEventListener('click',function(e){
-        var t=e.target;
-        if(t.closest && t.closest('[data-jcadd]')){ document.getElementById('jcparts_'+id).insertAdjacentHTML('beforeend',spareRow({})); jcTotal(id); }
-        else if(t.closest && t.closest('[data-jcdel]')){ t.closest('.jcp').remove(); jcTotal(id); }
-      });
-      jcTotal(id);
-    });
-    $('body').querySelectorAll('button[data-jcsave]').forEach(function(b){ b.addEventListener('click',function(){
-      var id=b.getAttribute('data-jcsave');
-      var g=function(k){ var el=document.getElementById('jc_'+k+'_'+id); return el?el.value:''; };
-      var spares=[]; document.querySelectorAll('#jcparts_'+id+' .jcp').forEach(function(row){
-        spares.push({desc:row.querySelector('.jd').value,qty:row.querySelector('.jq').value,cost:row.querySelector('.jc').value}); });
-      window.__jcOpen[id]=false;
-      post('/api/breakdowns/update',{id:id,machineName:g('machineName'),refNo:g('refNo'),estDays:g('estDays'),
-        breakdownAt:g('breakdownAt'),completedAt:g('completedAt'),
-        cause:g('cause'),correctiveActions:g('correctiveActions'),furtherRecs:g('furtherRecs'),techSignature:g('techSignature'),
-        labourAmount:g('labourAmount'),spares:spares});
-    }); });
+    $('body').querySelectorAll('button[data-jc]').forEach(function(b){ b.addEventListener('click',function(){ openJc(b.getAttribute('data-jc')); }); });
     $('body').querySelectorAll('button[data-jcprint]').forEach(function(b){ b.addEventListener('click',function(){
       var it=(window.__bd||[]).filter(function(x){return x.id===b.getAttribute('data-jcprint');})[0]; if(!it) return;
       buildPrint([it]); window.print(); }); });
