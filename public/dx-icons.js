@@ -44,6 +44,31 @@
     book: '<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>',
     calc: '<rect x="5" y="3" width="14" height="18" rx="2"/><rect x="8" y="6" width="8" height="3"/><path d="M9 13h.01M12 13h.01M15 13h.01M9 17h.01M12 17h.01M15 17h.01"/>',
     receipt: '<path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6"/><path d="M9 12h6"/>',
+    print: '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/>',
+    check: '<path d="M4 12.5l5 5L20 6.5"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+    factory: '<path d="M3 21V10l5 3V10l5 3V7h8v14z"/><path d="M3 21h18"/>',
+    road: '<path d="M8 3L4 21"/><path d="M16 3l4 18"/><path d="M12 5v2M12 11v2M12 17v2"/>',
+    signal: '<circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.5 5.5a9 9 0 0 0 0 13M18.5 5.5a9 9 0 0 1 0 13"/>',
+    ticket: '<path d="M3 8a2 2 0 0 0 0 4v4h18v-4a2 2 0 0 1 0-4V4H3z"/><path d="M14 4v16" stroke-dasharray="2 2"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    download: '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/>',
+    refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
+    bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    alarm: '<circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 2"/><path d="M5 4L2 7M19 4l3 3"/>',
+    thumb: '<path d="M7 11v9H4v-9z"/><path d="M7 11l4-7a2 2 0 0 1 2 2v4h6a2 2 0 0 1 2 2l-1 6a2 2 0 0 1-2 2H7"/>',
+    nope: '<circle cx="12" cy="12" r="9"/><path d="M5.5 5.5l13 13"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><circle cx="12" cy="17.5" r=".6"/>',
+    upload: '<path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M4 20h16"/>',
+    bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+    image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+    camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    mobile: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
     dot: '<circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/>'
   };
 
@@ -54,7 +79,12 @@
     '🚨': 'alert', '🚚': 'truck', '🚗': 'car', '🚐': 'truck', '🗓': 'calendar', '🔗': 'link', '📲': 'phone', '📬': 'mail',
     '📨': 'send', '📦': 'box', '📥': 'inbox', '📣': 'megaphone', '📜': 'files', '📖': 'book', '📈': 'trend', '📅': 'calendar',
     '💹': 'trend', '💰': 'coin', '🏷': 'tag', '🌐': 'globe', '🃏': 'layers', '⚖': 'scale', '⏱': 'timer', '🧾': 'receipt',
-    '🧮': 'calc', '📄': 'files', '🔍': 'compass'
+    '🧮': 'calc', '📄': 'files', '🔍': 'search',
+    '🖨': 'print', '✓': 'check', '✔': 'check', '✕': 'x', '✗': 'x', '⚠': 'alert', '📞': 'phone', '☎': 'phone',
+    '📱': 'mobile', '📷': 'camera', '🔎': 'search', '🏭': 'factory', '🛣': 'road', '🛰': 'signal', '🎫': 'ticket',
+    '🔒': 'lock', '⬇': 'download', '🔄': 'refresh', '⚡': 'bolt', '➕': 'plus', '⏰': 'alarm', '👍': 'thumb',
+    '⛔': 'nope', '❓': 'help', '📤': 'upload', '💡': 'bulb', '🖼': 'image', '👤': 'user', '☰': 'menu',
+    '🌙': 'moon', '⚙': 'gear', '⊞': 'grid'
   };
 
   function clean(s) { return String(s || '').replace(/\uFE0F/g, '').trim(); }
@@ -62,8 +92,8 @@
   function style() {
     if (document.getElementById('dx-icons-css')) return;
     var st = document.createElement('style'); st.id = 'dx-icons-css';
-    st.textContent = '.chip svg,.t-ico svg{display:block;margin:auto;width:22px;height:22px;flex:0 0 auto;}'
-      + '.t-ico svg{width:22px;height:22px;}';
+    st.textContent = '.chip svg,.t-ico svg,.ti svg{display:block;margin:auto;width:22px;height:22px;flex:0 0 auto;}'
+      + '.t-ico svg,.ti svg{width:22px;height:22px;}';
     (document.head || document.documentElement).appendChild(st);
   }
 
@@ -75,11 +105,54 @@
     el.setAttribute('aria-hidden', 'true');
   }
 
+  // Buttons: replace a leading emoji with the line icon, keep the label text.
+  var BTN = '.btn, .mini, .mapcat, .mapshow, nav a';
+  function leading(el) {
+    if (el.querySelector(':scope > .dx-bi')) return;
+    var node = null;
+    for (var i = 0; i < el.childNodes.length; i += 1) {
+      var n = el.childNodes[i];
+      if (n.nodeType === 3 && n.nodeValue.trim()) { node = n; break; }
+      if (n.nodeType === 1) break;
+    }
+    if (!node) return;
+    var t = node.nodeValue.replace(/^\s+/, '');
+    var cp = Array.from(t)[0];
+    var key = cp && MAP[clean(cp)];
+    if (!key) return;
+    var span = document.createElement('span');
+    span.className = 'dx-bi';
+    span.setAttribute('aria-hidden', 'true');
+    span.innerHTML = OPEN + ICONS[key] + '</svg>';
+    el.insertBefore(span, node);
+    node.nodeValue = t.slice(cp.length).replace(/^\uFE0F?\s*/, '');
+  }
+  function styleBtn() {
+    if (document.getElementById('dx-icons-btn-css')) return;
+    var st = document.createElement('style'); st.id = 'dx-icons-btn-css';
+    st.textContent = '.dx-bi{display:inline-flex;width:1.15em;height:1.15em;vertical-align:-0.22em;margin-right:.4em;}'
+      + '.dx-bi svg{width:100%;height:100%;}';
+    (document.head || document.documentElement).appendChild(st);
+  }
+
   function run() {
     style();
-    document.querySelectorAll('.chip, .t-ico').forEach(swap);
+    styleBtn();
+    document.querySelectorAll('.chip, .t-ico, .ti').forEach(swap);
+    document.querySelectorAll(BTN).forEach(leading);
+  }
+
+  var queued = false;
+  function schedule() {
+    if (queued) return;
+    queued = true;
+    var later = function () { queued = false; run(); };
+    if (window.requestAnimationFrame) window.requestAnimationFrame(later); else setTimeout(later, 16);
   }
 
   run();
-  document.addEventListener('DOMContentLoaded', run);
+  document.addEventListener('DOMContentLoaded', function () {
+    run();
+    if (window.MutationObserver) new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+  });
 })();
