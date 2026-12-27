@@ -169,6 +169,23 @@
   .installbtn{left:50%;right:auto;transform:translateX(-50%);width:calc(100% - 28px);bottom:12px;padding:12px 16px;border-radius:999px;font-size:13.5px;font-weight:800;box-shadow:0 14px 30px -10px rgba(245,158,11,.55),0 0 0 4px rgba(245,158,11,.12);}
   .installbtn .ur{color:#3a2a06;}
   .noti{border:1px solid rgba(15,23,42,.06);}
+  .tscard{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:14px;box-shadow:0 14px 30px -22px rgba(0,0,0,.75);}
+  .ts-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+  .ts-h b{font-size:15px;}
+  .ts-h span{font-size:12px;color:var(--mut);}
+  .ts-row{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap;}
+  .ts-l{flex:1 1 130px;font-size:13px;font-weight:700;color:#dbe6f0;min-width:0;}
+  .ts-b{flex:0 0 auto;background:var(--card);border:1px solid var(--line);color:#cfe0ee;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:800;cursor:pointer;}
+  .ts-b.on{background:rgba(34,197,94,.18);border-color:#22c55e;color:#86efac;}
+  .ts-b.bad.on{background:rgba(239,68,68,.16);border-color:#ef4444;color:#fca5a5;}
+  .ts-step{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;font-weight:800;cursor:pointer;}
+  .ts-ot{min-width:64px;text-align:center;font-family:monospace;font-weight:800;font-size:18px;color:#fcd34d;}
+  .ts-save{width:100%;margin-top:10px;background:linear-gradient(180deg,#f59e0b,#d97706);color:#1a1200;border:0;border-radius:14px;padding:13px;font-weight:800;font-size:15px;cursor:pointer;}
+  .ts-save:disabled{opacity:.6;}
+  .ts-month{font-size:12.5px;color:var(--mut);margin-top:10px;line-height:1.5;}
+  .ts-month b{color:#eef3f7;}
+  .ts-msg{font-size:12.5px;color:#86efac;min-height:16px;margin-top:4px;}
+  .ts-msg.err{color:#fca5a5;}
 </style>
 </head>
 <body>
@@ -612,6 +629,64 @@
     return '<div class="banner-info" onclick="enablePush()"><div class="ic">🔔</div><div><b>Turn on job alerts</b><span>नए काम की घंटी चालू करो — दबाओ<span class="u">نئے کام کی گھنٹی چالو کریں</span></span></div></div>'; }
 
   // Greeting card: time-of-day greeting (UAE time) with the technician's first name and today's open jobs.
+  // ---------- Timesheet: today's attendance + overtime ----------
+  var TS={today:{am:'',pm:'',ot:0},summary:null,busy:false};
+  function todayDubai(){ return new Date(Date.now()+4*3600*1000).toISOString().slice(0,10); }
+  function tsCard(){
+    var d=TS.today||{am:'',pm:'',ot:0};
+    var seg=function(key,label){ var v=d[key]||'';
+      return '<div class="ts-row"><span class="ts-l">'+label+'</span>'
+        +'<button type="button" class="ts-b'+(v==='P'?' on':'')+'" data-ts="'+key+'" data-v="P">✔ Present</button>'
+        +'<button type="button" class="ts-b bad'+(v==='A'?' on':'')+'" data-ts="'+key+'" data-v="A">✖ Absent</button></div>'; };
+    var sm=TS.summary;
+    var line=sm ? ('This month: <b>'+sm.present+'</b> days present · <b>'+sm.absentHalves+'</b> absent half-days · <b>'+sm.overtime+'</b> OT h')
+                : 'This month: loading…';
+    return '<section class="tscard" id="tsCard">'
+      +'<div class="ts-h"><b>⏱️ Today’s timesheet</b><span>आज की हाज़िरी · <span class="ur">آج کی حاضری</span></span></div>'
+      + seg('am','Morning · सुबह') + seg('pm','Afternoon · दोपहर')
+      +'<div class="ts-row"><span class="ts-l">Overtime · ओवरटाइम</span>'
+        +'<button type="button" class="ts-step" data-ot="-0.5" aria-label="Less overtime">−</button>'
+        +'<span class="ts-ot" id="tsOt">'+(d.ot||0)+' h</span>'
+        +'<button type="button" class="ts-step" data-ot="0.5" aria-label="More overtime">+</button></div>'
+      +'<button type="button" class="ts-save" id="tsSave"'+(TS.busy?' disabled':'')+'>'+(TS.busy?'Saving…':'Save today · सेव करें')+'</button>'
+      +'<div class="ts-month" id="tsMonth">'+line+'</div>'
+      +'<div class="ts-msg" id="tsMsg"></div>'
+      +'</section>';
+  }
+  function tsRedraw(){ var el=document.getElementById('tsCard'); if(el){ el.outerHTML=tsCard(); } }
+  async function loadTs(){
+    if(!TOKEN) return;
+    try{
+      var r=await fetch('/api/tech/'+encodeURIComponent(TOKEN)+'/timesheet?month='+todayDubai().slice(0,7),{cache:'no-store'});
+      if(!r.ok) return;
+      var d=await r.json();
+      var t=todayDubai();
+      var row=(d.rows||[]).filter(function(x){return x.date===t;})[0];
+      TS.today=row?{am:row.am||'',pm:row.pm||'',ot:row.ot||0}:{am:'',pm:'',ot:0};
+      TS.summary=d.summary||null;
+      tsRedraw();
+    }catch(e){}
+  }
+  function tsMsg(t,err){ var m=document.getElementById('tsMsg'); if(m){ m.textContent=t||''; m.className='ts-msg'+(err?' err':''); } }
+  async function tsSave(){
+    if(TS.busy) return;
+    TS.busy=true; tsRedraw();
+    try{
+      var body={date:todayDubai(),am:TS.today.am||'',pm:TS.today.pm||'',ot:TS.today.ot||0};
+      var r=await fetch('/api/tech/'+encodeURIComponent(TOKEN)+'/timesheet',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      if(!r.ok){ TS.busy=false; tsRedraw(); tsMsg('Could not save. Try again.',true); return; }
+      TS.busy=false; await loadTs(); tsMsg('Saved ✓');
+    }catch(e){ TS.busy=false; tsRedraw(); tsMsg('No connection. Try again when you are online.',true); }
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-ts]');
+    if(b){ var k=b.getAttribute('data-ts'), v=b.getAttribute('data-v');
+      TS.today[k]=(TS.today[k]===v)?'':v; tsRedraw(); tsMsg(''); return; }
+    var st=e.target.closest&&e.target.closest('[data-ot]');
+    if(st){ var step=Number(st.getAttribute('data-ot')); TS.today.ot=Math.min(24,Math.max(0,(Number(TS.today.ot)||0)+step)); tsRedraw(); tsMsg(''); return; }
+    if(e.target.closest&&e.target.closest('#tsSave')){ tsSave(); }
+  });
+
   function greetCard(openCount){
     var now=new Date();
     var h=parseInt(new Intl.DateTimeFormat('en-GB',{hour:'numeric',hour12:false,timeZone:'Asia/Dubai'}).format(now),10);
@@ -634,7 +709,7 @@
   function renderList(){ openId=null;
     var active=JOBS.filter(function(j){return j.status!=='done';});
     var done=JOBS.filter(function(j){return j.status==='done';});
-    var html=pushBanner()+greetCard(active.length)+
+    var html=pushBanner()+greetCard(active.length)+tsCard()+
       '<div class="two" style="margin-bottom:10px;">'+
       '<button class="act" style="background:#1f6b3b;" onclick="openService(\'\')"><span class="ic">🔧</span>Log service<span class="hi">सर्विस दर्ज करो</span><span class="u">سروس درج کریں</span></button>'+
       '<button class="act" style="background:#b3261e;" onclick="openBreakdown(\'\')"><span class="ic">🚨</span>Report breakdown<span class="hi">ब्रेकडाउन बताओ</span><span class="u">بریک ڈاؤن بتائیں</span></button>'+
@@ -650,6 +725,7 @@
     active.forEach(function(j){ html+=jobCard(j); });
     if(done.length){ html+='<div class="h" style="margin-top:18px;"><b>Done today</b><span>आज पूरा हुआ · <span class="ur">آج مکمل</span></span></div>'; done.forEach(function(j){ html+=jobCard(j); }); }
     $('screen').innerHTML=html;
+    loadTs();
     $('screen').querySelectorAll('[data-open]').forEach(function(el){ el.addEventListener('click',function(){ var j=JOBS.filter(function(x){return x.id===el.getAttribute('data-open');})[0]; if(j) renderDetail(j); }); });
   }
   function jobCard(j){ var T=TYPE[tkey(j.type)]; var si=stepIndex(j.status);
