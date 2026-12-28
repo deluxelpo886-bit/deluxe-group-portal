@@ -56,6 +56,7 @@ const serviceAlert = require('./service-alert');
 const breakdowns = require('./breakdowns');
 const timesheet = require('./timesheet');
 const weather = require('./weather');
+const gensheet = require('./gensheet');
 const gensets = require('./gensets');
 const repairdiv = require('./repairdiv');
 const amc = require('./amc');
@@ -1219,7 +1220,7 @@ const GATED_PAGES = new Set([
   '/service-monthly', '/monthly-report', '/monthly', '/major-service', '/major', '/team',
   '/service-areas', '/servicebyarea', '/area-plan', '/service-plan-area',
   '/technicians', '/lpo', '/pnl', '/rentals', '/dispatch',
-  '/enquiries', '/spares', '/specs', '/strategy', '/health', '/breakdowns', '/timesheet', '/flags',
+  '/enquiries', '/spares', '/specs', '/strategy', '/health', '/breakdowns', '/timesheet', '/gensheet', '/flags',
   '/growth', '/sales', '/marketing', '/utilisation', '/usage', '/workshop',
   '/vehicles', '/cars', '/tracking',
   '/genset', '/history', '/profile', '/assets-master', '/shifts-live', '/daily-log', '/whatsapp-inbox', '/netsonic-import', '/management', '/certificates', '/followups', '/repair-guide',
@@ -2827,6 +2828,29 @@ app.post('/api/timesheet/set', fleetProtect, (req, res) => {
   try { res.json({ ok: true, item: timesheet.setDay(t, b, 'office') }); }
   catch (e) { res.status(400).json({ error: (e && e.message) || 'Invalid' }); }
 });
+// ---------- Generator timesheet (monthly sheet per generator and PO) ----------
+app.get('/api/gensheets', fleetProtect, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try { res.json({ month: gensheet.cleanMonth(req.query.month), sheets: gensheet.forMonth(req.query.month) }); }
+  catch (e) { res.status(400).json({ error: (e && e.message) || 'Invalid' }); }
+});
+app.post('/api/gensheets/save', fleetProtect, (req, res) => {
+  try { res.json({ ok: true, item: gensheet.save(req.body || {}) }); }
+  catch (e) { res.status(400).json({ error: (e && e.message) || 'Invalid' }); }
+});
+app.post('/api/gensheets/remove', fleetProtect, (req, res) => {
+  res.json({ ok: gensheet.remove(String((req.body || {}).id || '')) });
+});
+app.get('/gensheet', (req, res) => {
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+      + "img-src 'self' data:; connect-src 'self'; font-src 'self' data:; manifest-src 'self';"
+  );
+  res.set('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'gensheet.html'), { cacheControl: false });
+});
+
 app.get('/timesheet', (req, res) => {
   res.setHeader(
     'Content-Security-Policy',
