@@ -55,6 +55,7 @@ const hire = require('./hire');
 const serviceAlert = require('./service-alert');
 const breakdowns = require('./breakdowns');
 const timesheet = require('./timesheet');
+const weather = require('./weather');
 const gensets = require('./gensets');
 const repairdiv = require('./repairdiv');
 const amc = require('./amc');
@@ -1246,6 +1247,12 @@ app.use((req, res, next) => {
   return res.type('html').send(fleetLoginPageHtml());
 });
 
+// UAE weather for the home page (cached 20 min; "unavailable" if the service is down).
+app.get('/api/weather', fleetProtect, async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try { res.json(await weather.forecast()); }
+  catch (e) { res.json({ ok: false, areas: [], rainLikely: false, maxRainChance: 0 }); }
+});
 app.get('/api/positions', fleetProtect, (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json(positions.getSnapshot());
