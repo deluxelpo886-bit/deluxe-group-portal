@@ -54,6 +54,7 @@ const drivers = require('./drivers');
 const hire = require('./hire');
 const serviceAlert = require('./service-alert');
 const breakdowns = require('./breakdowns');
+const timesheet = require('./timesheet');
 const gensets = require('./gensets');
 const repairdiv = require('./repairdiv');
 const amc = require('./amc');
@@ -1217,7 +1218,7 @@ const GATED_PAGES = new Set([
   '/service-monthly', '/monthly-report', '/monthly', '/major-service', '/major', '/team',
   '/service-areas', '/servicebyarea', '/area-plan', '/service-plan-area',
   '/technicians', '/lpo', '/pnl', '/rentals', '/dispatch',
-  '/enquiries', '/spares', '/specs', '/strategy', '/health', '/breakdowns', '/flags',
+  '/enquiries', '/spares', '/specs', '/strategy', '/health', '/breakdowns', '/timesheet', '/flags',
   '/growth', '/sales', '/marketing', '/utilisation', '/usage', '/workshop',
   '/vehicles', '/cars', '/tracking',
   '/genset', '/history', '/profile', '/assets-master', '/shifts-live', '/daily-log', '/whatsapp-inbox', '/netsonic-import', '/management', '/certificates', '/followups', '/repair-guide',
@@ -2787,6 +2788,48 @@ app.post('/api/breakdowns/update', fleetProtect, (req, res) => {
   try { res.json({ ok: true, item: breakdowns.update(b.id, b) }); }
   catch (e) { res.status(400).json({ error: (e && e.message) || 'Invalid' }); }
 });
+// ---------- Technician timesheet (attendance + overtime) ----------
+// Technicians record their own day from the technician app (token only, same
+// as the job list). The office sees and corrects everyone from the portal.
+function currentMonthDubai() { return new Date(Date.now() + 4 * 3600 * 1000).toISOString().slice(0, 7); }
+app.get('/api/tech/:token/timesheet', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const t = technicians.byToken(req.params.token);
+  if (!t) return res.status(404).json({ error: 'Unknown link' });
+  const month = timesheet.cleanMonth(req.query.month) || currentMonthDubai();
+  if (!timesheet.cleanMonth(month)) return res.status(400).json({ error: 'Month must be YYYY-MM' });
+  res.json({ tech: { id: t.id, name: t.name }, month, rows: timesheet.forMonth(month, t.id), summary: timesheet.summary(month, [t.id])[0] });
+});
+app.post('/api/tech/:token/timesheet', (req, res) => {
+  const t = technicians.byToken(req.params.token);
+  if (!t) return res.status(404).json({ error: 'Unknown link' });
+  try { res.json({ ok: true, item: timesheet.setDay(t, req.body || {}, 'technician') }); }
+  catch (e) { res.status(400).json({ error: (e && e.message) || 'Invalid' }); }
+});
+app.get('/api/timesheet', fleetProtect, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const month = timesheet.cleanMonth(req.query.month) || currentMonthDubai();
+  if (!timesheet.cleanMonth(month)) return res.status(400).json({ error: 'Month must be YYYY-MM' });
+  const techs = technicians.list().map((x) => ({ id: x.id, name: x.name }));
+  res.json({ month, techs, rows: timesheet.forMonth(month), summary: timesheet.summary(month, techs.map((x) => x.id)) });
+});
+app.post('/api/timesheet/set', fleetProtect, (req, res) => {
+  const b = req.body || {};
+  const t = technicians.byId(b.tech);
+  if (!t) return res.status(400).json({ error: 'Unknown technician' });
+  try { res.json({ ok: true, item: timesheet.setDay(t, b, 'office') }); }
+  catch (e) { res.status(400).json({ error: (e && e.message) || 'Invalid' }); }
+});
+app.get('/timesheet', (req, res) => {
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+      + "img-src 'self' data:; connect-src 'self'; font-src 'self' data:; manifest-src 'self';"
+  );
+  res.set('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'timesheet.html'), { cacheControl: false });
+});
+
 app.post('/api/breakdowns/remove', fleetProtect, (req, res) => {
   breakdowns.remove((req.body || {}).id);
   res.json({ ok: true });
