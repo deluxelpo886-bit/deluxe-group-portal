@@ -19,6 +19,7 @@ const DEFAULT_FEEDS = [
 const FEEDS = String(process.env.NEWS_FEEDS || '').split(',').map((s) => s.trim()).filter(Boolean);
 if (!FEEDS.length) FEEDS.push(...DEFAULT_FEEDS);
 const TTL_MS = 30 * 60 * 1000;
+const FAIL_TTL_MS = 5 * 60 * 1000;
 const MAX_AGE_DAYS = 21;
 const GEN_RE = /\b(generators?|gensets?|diesel|temporary power|power supply|power solutions?|standby power|kva|kw)\b/i;
 
@@ -69,27 +70,42 @@ function parse(xml, source) {
   return out;
 }
 
+// Browser-style User-Agent: some news hosts refuse the default Node client.
+const UA = 'Mozilla/5.0 (compatible; DeluxePortal/1.0; +news-reader)';
+
 async function fetchText(url) {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 8000);
+  const timer = setTimeout(() => ctrl.abort(), 10000);
   try {
-    const r = await fetch(url, { signal: ctrl.signal, headers: { Accept: 'application/rss+xml, application/atom+xml, text/xml, */*' } });
+    const r = await fetch(url, {
+      signal: ctrl.signal,
+      redirect: 'follow',
+      headers: { 'User-Agent': UA, Accept: 'application/rss+xml, application/atom+xml, text/xml;q=0.9, */*;q=0.5' },
+    });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return await r.text();
+  } catch (e) {
+    throw new Error(e.name === 'AbortError' ? 'timeout' : (e.message || 'request failed'));
   } finally { clearTimeout(timer); }
 }
 
 async function latest() {
-  if (cache.data && Date.now() - cache.at < TTL_MS) return cache.data;
+  if (cache.data && Date.now() - cache.at < (cache.data.ok ? TTL_MS : FAIL_TTL_MS)) return cache.data;
   if (!FEEDS.length) {
-    return { ok: false, configured: false, items: [], updatedAt: new Date().toISOString() };
+    return { ok: false, configured: false, items: [], errors: [], updatedAt: new Date().toISOString() };
   }
   const results = await Promise.all(FEEDS.map(async (url) => {
+    const host = (() => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch (_) { return 'feed'; } })();
     try {
-      const host = (() => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch (_) { return 'feed'; } })();
-      return { ok: true, items: parse(await fetchText(url), host) };
-    } catch (e) { return { ok: false, items: [] }; }
+      const items = parse(await fetchText(url), host);
+      if (!items.length) return { ok: false, items: [], error: 'no items in feed (not RSS/Atom?)' };
+      return { ok: true, items };
+    } catch (e) {
+      console.warn('[news] feed failed:', host, e.message);
+      return { ok: false, items: [], error: e.message };
+    }
   }));
+  const errors = results.filter((r) => !r.ok).map((r) => r.error);
   const cutoff = Date.now() - MAX_AGE_DAYS * 86400000;
   const seen = new Set();
   let items = [];
@@ -109,8 +125,9 @@ async function latest() {
     configured: true,
     updatedAt: new Date().toISOString(),
     items: items.slice(0, 25),
+    errors,
   };
-  if (data.ok) cache = { at: Date.now(), data };
+  cache = { at: Date.now(), data }; // failures are cached briefly so we do not retry on every page load
   return data;
 }
 
