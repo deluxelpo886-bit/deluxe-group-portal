@@ -3,14 +3,21 @@
 /*
  * Construction news for the home page, with generator leads flagged.
  *
- * Reads RSS or Atom feeds listed in the NEWS_FEEDS setting (comma-separated
- * URLs), keeps items from the last 21 days, and marks the ones that mention
- * generators, gensets, diesel or temporary power. Cached 30 minutes. If no
- * feed is set, or the feeds cannot be read, the page says so instead of
- * showing made-up items.
+ * Reads RSS or Atom feeds: the NEWS_FEEDS setting (comma-separated URLs) if
+ * set, otherwise two Google News searches. Keeps items from the last 21 days,
+ * and marks the ones that mention generators, gensets, diesel or temporary
+ * power. Cached 30 minutes. If the feeds cannot be read, the page says so
+ * instead of showing made-up items.
  */
 
+// Default: two Google News search feeds (UAE construction projects; generator/genset/temporary power).
+// NEWS_FEEDS (comma-separated URLs) overrides these.
+const DEFAULT_FEEDS = [
+  'https://news.google.com/rss/search?q=UAE+construction+project+tender&hl=en-AE&gl=AE&ceid=AE:en',
+  'https://news.google.com/rss/search?q=UAE+generator+OR+genset+OR+%22temporary+power%22&hl=en-AE&gl=AE&ceid=AE:en',
+];
 const FEEDS = String(process.env.NEWS_FEEDS || '').split(',').map((s) => s.trim()).filter(Boolean);
+if (!FEEDS.length) FEEDS.push(...DEFAULT_FEEDS);
 const TTL_MS = 30 * 60 * 1000;
 const MAX_AGE_DAYS = 21;
 const GEN_RE = /\b(generators?|gensets?|diesel|temporary power|power supply|power solutions?|standby power|kva|kw)\b/i;
@@ -24,6 +31,7 @@ function decode(s) {
     .replace(/&nbsp;/g, ' ')
     .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
+    .replace(/<[^>]+>/g, ' ') // tags that were escaped inside the text
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -52,7 +60,7 @@ function parse(xml, source) {
     out.push({
       title,
       link,
-      source,
+      source: tag(b, 'source') || source, // Google News puts the publisher name in <source>
       date: isNaN(t) ? null : new Date(t).toISOString(),
       summary: summary.slice(0, 220),
       generator: GEN_RE.test(title + ' ' + summary),
