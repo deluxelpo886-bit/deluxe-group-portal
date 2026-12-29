@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<!-- Deluxe Fleet & Operations Portal — © 2026 Deluxe Heavy Equipment Rental L.L.C & Deluxe Energy Solutions L.L.C. All rights reserved. Proprietary & confidential. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Deluxe — Generator Timesheet</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101417">
+<style>
+  :root{--bg:#101417;--panel:#1b2127;--panel2:#20272e;--line:#2a323a;--text:#eef3f7;--muted:#8b95a1;--amber:#f4a83a;--sans:'Inter',-apple-system,'Segoe UI',sans-serif;}
+  *{box-sizing:border-box;}
+  body{margin:0;padding:18px 16px 40px;background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;}
+  .wrap{max-width:1400px;margin:0 auto;}
+  .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+  .top h1{margin:0;font-size:22px;}
+  .top .sp{flex:1;}
+  .btn{background:var(--amber);color:#1a1300;border:0;border-radius:10px;padding:9px 14px;font-weight:800;font-size:13px;cursor:pointer;}
+  .btn.sec{background:var(--panel2);color:var(--text);border:1px solid var(--line);}
+  .btn.red{background:#7f1d1d;color:#fecaca;}
+  input,select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;}
+  .add{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:14px;}
+  .add label{display:grid;gap:4px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;}
+  .msg{font-size:12.5px;color:var(--muted);min-height:18px;margin:6px 0;}
+  .msg.err{color:#f0655a;}
+  .sheet-wrap{background:#fff;border-radius:12px;padding:10px;margin-bottom:16px;overflow-x:auto;}
+  .sheet-tools{display:flex;gap:8px;align-items:center;margin:0 0 8px;flex-wrap:wrap;}
+  .sheet-tools .muted{color:var(--muted);font-size:12px;margin-right:auto;}
+  /* --- the printable timesheet (A4 landscape) --- */
+  .sheet{background:#fff;color:#111;width:100%;font-family:Arial,Helvetica,sans-serif;}
+  .sheet table{border-collapse:collapse;width:100%;table-layout:fixed;}
+  .sheet td{border:1px solid #333;padding:0 2px;font-size:10px;text-align:center;height:22px;overflow:hidden;}
+  .sheet .logo{width:150px;}
+  .sheet .logo img{height:34px;display:block;margin:2px auto;}
+  .sheet .title{font-size:13px;font-weight:700;letter-spacing:.02em;}
+  .sheet .lbl{text-align:left;font-weight:700;padding:0 6px;white-space:nowrap;}
+  .sheet .mon{background:#ffc000;font-weight:700;font-size:12px;}
+  .sheet .wd{background:#548235;color:#fff;font-weight:700;font-size:9px;}
+  .sheet .dt{background:#548235;color:#fff;font-weight:700;font-size:11px;}
+  .sheet td.sun{background:#ffff00 !important;color:#111 !important;}
+  .sheet .pcell{font-size:12px;font-weight:700;cursor:pointer;user-select:none;}
+  .sheet .pcell.on{color:#111;}
+  .sheet .field{border:0;background:transparent;width:100%;font:inherit;text-align:center;padding:0;color:#111;}
+  .sheet .field.left{text-align:left;}
+  .sheet .foot td{height:auto;padding:8px 6px;text-align:center;font-weight:700;font-size:11px;vertical-align:middle;}
+  .sheet .foot .h{font-size:12px;}
+  .sheet .foot input{font-weight:700;font-size:11px;}
+  .sheet .sub{font-weight:400;font-size:10px;}
+  @media print{
+    @page{size:A4 landscape;margin:8mm;}
+    html,body{background:#fff !important;padding:0 !important;margin:0 !important;color:#111;}
+    .noprint{display:none !important;}
+    .sheet-wrap{background:#fff;padding:0;margin:0;border-radius:0;overflow:visible;}
+    #sheets > .sheet-wrap{break-after:page;page-break-after:always;}
+    #sheets > .sheet-wrap:last-child{break-after:auto;page-break-after:auto;}
+    .sheet{break-inside:avoid;}
+    .sheet td{height:20px;}
+    .sheet td.sun{background:#ffff00 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .sheet .wd,.sheet .dt,.sheet .mon{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    body.print-one .sheet:not(.only){display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top noprint">
+    <h1>Generator timesheet</h1>
+    <div class="sp"></div>
+    <input type="month" id="month" aria-label="Month">
+    <button class="btn sec" id="refresh" type="button">↻ Refresh</button>
+    <button class="btn" id="printAll" type="button">🖨 Print all (A4 landscape)</button>
+  </div>
+
+  <div class="add noprint" id="addForm">
+    <label>Generator (DG)<input id="a_dg" placeholder="DG-456"></label>
+    <label>kVA<input id="a_kva" placeholder="40KVA"></label>
+    <label>Client / customer<input id="a_client" placeholder="Agritek"></label>
+    <label>Site / farm<input id="a_site" placeholder="FARM - 284"></label>
+    <label>PO number<input id="a_po" placeholder="AG-PO-2026-09-00025"></label>
+    <label>Prepared by<input id="a_prep" placeholder="Timekeeper name"></label>
+    <label>Prepared by phone<input id="a_prepph" placeholder="052…"></label>
+    <label>Approved by<input id="a_appr" placeholder="Approver name"></label>
+    <label>Approved by phone<input id="a_apprph" placeholder="050…"></label>
+    <button class="btn" id="addBtn" type="button">+ Add sheet for this month</button>
+  </div>
+  <div class="msg noprint" id="msg"></div>
+  <div id="sheets"></div>
+</div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var WD=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  var state={month:'',sheets:[]};
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function todayMonth(){ return new Date(Date.now()+4*3600*1000).toISOString().slice(0,7); }
+  function msg(t,err){ var m=$('msg'); m.textContent=t||''; m.className='msg noprint'+(err?' err':''); }
+  function daysIn(y,m){ return new Date(y,m,0).getDate(); }
+  function monLabel(month){ var p=month.split('-'); return MONTHS[Number(p[1])-1]+'-'+p[0].slice(2); }
+
+  async function load(){
+    var month=$('month').value||todayMonth(); state.month=month; $('month').value=month;
+    msg('Loading…');
+    try{
+      var r=await fetch('/api/gensheets?month='+encodeURIComponent(month),{credentials:'same-origin',cache:'no-store'});
+      if(r.status===401){ msg('Your session has ended. Reload the page to sign in again.',true); return; }
+      if(!r.ok){ msg('Could not load sheets (error '+r.status+').',true); return; }
+      var d=await r.json(); state.sheets=d.sheets||[]; render(); msg(state.sheets.length?'':'No sheets for this month yet. Add one above.');
+    }catch(e){ msg('Could not reach the server.',true); }
+  }
+
+  function sheetHtml(s){
+    var p=s.month.split('-'), y=Number(p[0]), m=Number(p[1]), n=daysIn(y,m);
+    var days=[]; for(var d=1;d<=n;d++) days.push(d);
+    var id=esc(s.id);
+    var h='<section class="sheet-wrap" data-id="'+id+'">';
+    h+='<div class="sheet-tools noprint"><span class="muted">'+esc(s.dg)+' · '+esc(s.kva)+' · '+esc(s.po||'no PO')+'</span>'
+      +'<button class="btn sec" type="button" data-save="'+id+'">Save sheet</button>'
+      +'<button class="btn sec" type="button" data-print="'+id+'">🖨 Print this sheet</button>'
+      +'<button class="btn red" type="button" data-remove="'+id+'">Remove</button></div>';
+    h+='<div class="sheet" data-sheet="'+id+'"><table>';
+    // column widths: label column + 31 day columns
+    var T=n+1, fl=Math.floor(T*0.36), fm=Math.round(T*0.28), fr=T-fl-fm;
+    h+='<colgroup><col style="width:160px">'; for(var c=1;c<=n;c++) h+='<col>'; h+='</colgroup>';
+    // title block
+    h+='<tr><td class="logo" rowspan="2" colspan="1"><img src="/logo-emblem.png?v=7" alt="Deluxe Heavy Equipment Rental"><img src="/logo-energy.png?v=7" alt="Deluxe Energy Solutions" style="height:30px"></td>'
+      +'<td colspan="'+n+'" class="title" style="height:30px;">TIME SHEET-GENERATOR- DELUXE HEAVY EQUIPMENT RENTAL L.L.C</td></tr>';
+    h+='<tr><td colspan="'+n+'" style="height:24px;">SITE / FARM: <input class="field" data-f="site" value="'+esc(s.site)+'" style="width:60%;font-weight:700;"> &nbsp; CLIENT: <input class="field" data-f="client" value="'+esc(s.client)+'" style="width:30%;font-weight:700;"></td></tr>';
+    // weekday row
+    h+='<tr><td class="mon">'+esc(monLabel(s.month))+'</td>';
+    days.forEach(function(d){ var wd=new Date(y,m-1,d).getDay(); h+='<td class="wd'+(wd===0?' sun':'')+'">'+WD[wd]+'</td>'; });
+    h+='</tr>';
+    // date row with PO
+    h+='<tr><td class="lbl">PO: <input class="field left" data-f="po" value="'+esc(s.po)+'" style="width:110px;"></td>';
+    days.forEach(function(d){ var wd=new Date(y,m-1,d).getDay(); h+='<td class="dt'+(wd===0?' sun':'')+'" style="'+(wd===0?'':'')+'">'+d+'</td>'; });
+    h+='</tr>';
+    // generator row with P marks
+    h+='<tr><td class="lbl">'+esc(s.dg)+' ('+esc(s.kva)+')<input type="hidden" data-f="dg" value="'+esc(s.dg)+'"><input type="hidden" data-f="kva" value="'+esc(s.kva)+'"></td>';
+    days.forEach(function(d){
+      var k=String(d).padStart(2,'0'); var on=s.days&&s.days[k]==='P';
+      var wd=new Date(y,m-1,d).getDay();
+      h+='<td class="pcell'+(on?' on':'')+(wd===0?' sun':'')+'" data-day="'+k+'">'+(on?'P':'')+'</td>';
+    });
+    h+='</tr>';
+    // footer: prepared / approved
+    h+='<tr class="foot"><td colspan="'+fl+'"><div class="h">PREPARE BY :</div><input class="field" data-f="prepBy" value="'+esc(s.prepBy)+'" style="font-weight:700;"><div>PH: <input class="field" data-f="prepPh" value="'+esc(s.prepPh)+'" style="width:140px;"></div></td>'
+      +'<td colspan="'+fm+'"></td>'
+      +'<td colspan="'+fr+'"><div class="h">APPROVED BY:</div><input class="field" data-f="apprBy" value="'+esc(s.apprBy)+'" style="font-weight:700;"><div>PH: <input class="field" data-f="apprPh" value="'+esc(s.apprPh)+'" style="width:140px;"></div></td></tr>';
+    h+='</table></div></section>';
+    return h;
+  }
+
+  function render(){
+    $('sheets').innerHTML = state.sheets.map(sheetHtml).join('');
+    document.querySelectorAll('.sheet .pcell').forEach(function(td){
+      td.addEventListener('click',function(){ td.classList.toggle('on'); td.textContent=td.classList.contains('on')?'P':''; });
+    });
+    document.querySelectorAll('[data-save]').forEach(function(b){ b.addEventListener('click',function(){ saveSheet(b.getAttribute('data-save')); }); });
+    document.querySelectorAll('[data-print]').forEach(function(b){ b.addEventListener('click',function(){ printOne(b.getAttribute('data-print')); }); });
+    document.querySelectorAll('[data-remove]').forEach(function(b){ b.addEventListener('click',function(){ removeSheet(b.getAttribute('data-remove')); }); });
+  }
+
+  function collect(id){
+    var root=document.querySelector('[data-sheet="'+CSS.escape(id)+'"]');
+    var g=function(k){ var el=root.querySelector('[data-f="'+k+'"]'); return el?el.value:''; };
+    var days={}; root.querySelectorAll('.pcell.on').forEach(function(td){ days[td.getAttribute('data-day')]='P'; });
+    var s=state.sheets.filter(function(x){return x.id===id;})[0]||{};
+    return {month:s.month, dg:g('dg'), kva:g('kva'), site:g('site'), client:g('client'), po:g('po'),
+      prepBy:g('prepBy'), prepPh:g('prepPh'), apprBy:g('apprBy'), apprPh:g('apprPh'), days:days};
+  }
+  async function saveSheet(id){
+    var body=collect(id);
+    try{
+      var r=await fetch('/api/gensheets/save',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      if(!r.ok){ var e=await r.json().catch(function(){return{};}); msg(e.error||'Could not save.',true); return; }
+      msg('Saved '+body.dg+' ✓'); load();
+    }catch(e){ msg('Could not save. Check the connection.',true); }
+  }
+  async function removeSheet(id){
+    if(!confirm('Remove this sheet? This cannot be undone.')) return;
+    try{
+      var r=await fetch('/api/gensheets/remove',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id})});
+      if(!r.ok){ msg('Could not remove.',true); return; }
+      load();
+    }catch(e){ msg('Could not remove.',true); }
+  }
+  function printOne(id){
+    document.querySelectorAll('.sheet').forEach(function(s){ s.classList.toggle('only', s.getAttribute('data-sheet')===id); });
+    document.body.classList.add('print-one');
+    var done=function(){ document.body.classList.remove('print-one'); document.querySelectorAll('.sheet.only').forEach(function(s){s.classList.remove('only');}); window.removeEventListener('afterprint',done); };
+    window.addEventListener('afterprint',done);
+    window.print();
+  }
+  $('printAll').addEventListener('click',function(){ document.body.classList.remove('print-one'); window.print(); });
+
+  $('addBtn').addEventListener('click',async function(){
+    var body={month:$('month').value||todayMonth(), dg:$('a_dg').value, kva:$('a_kva').value, client:$('a_client').value,
+      site:$('a_site').value, po:$('a_po').value, prepBy:$('a_prep').value, prepPh:$('a_prepph').value, apprBy:$('a_appr').value, apprPh:$('a_apprph').value, days:{}};
+    try{
+      var r=await fetch('/api/gensheets/save',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      if(!r.ok){ var e=await r.json().catch(function(){return{};}); msg(e.error||'Could not add.',true); return; }
+      ['a_dg','a_kva','a_site','a_po'].forEach(function(k){ $(k).value=''; });
+      msg('Sheet added ✓'); load();
+    }catch(e){ msg('Could not add. Check the connection.',true); }
+  });
+  $('month').addEventListener('change',load);
+  $('refresh').addEventListener('click',load);
+  $('month').value=todayMonth();
+  load();
+})();
+</script>
+</body>
+</html>

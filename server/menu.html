@@ -514,6 +514,7 @@
     <a class="card" href="/netsonic-cost" style="--cbg:rgba(51,198,192,.20)"><div class="chip">💹</div><div class="c-body"><div class="c-title">Netsonic · Cost &amp; ROI</div><div class="c-desc">Integration cost &amp; payback + live per-genset cost dashboard fed by Netsonic.</div></div></a>
     <a class="card" href="/rentals" style="--cbg:rgba(65,201,138,.14)"><div class="chip">🧾</div><div class="c-body"><div class="c-title">Rental Income</div><div class="c-desc">Rates, total income, earning vs idle per genset.</div></div></a>
     <a class="card" href="/timesheet" style="--cbg:rgba(233,197,107,.16)"><div class="chip">⏱️</div><div class="c-body"><div class="c-title">Technician Timesheet</div><div class="c-desc">Attendance and overtime per technician, by month.</div></div></a>
+    <a class="card" href="/gensheet" style="--cbg:rgba(84,130,53,.18)"><div class="chip">📄</div><div class="c-body"><div class="c-title">Generator Timesheet</div><div class="c-desc">Monthly generator sheets per PO, printed A4 landscape.</div></div></a>
     <a class="card" href="/promote" style="--cbg:rgba(244,168,58,.20)"><div class="chip">📣</div><div class="c-body"><div class="c-title">Rent-Out &amp; Marketing</div><div class="c-desc">Idle generators + a share-ready "Available for Rent" flyer for WhatsApp.</div></div></a>
     <a class="card" href="/netsonic-import" style="--cbg:rgba(90,162,230,.14)"><div class="chip">📥</div><div class="c-body"><div class="c-title">Netsonic · Import</div><div class="c-desc">Upload a Netsonic CSV export for review.</div></div></a>
     <a class="card" href="/certificates" style="--cbg:rgba(47,191,113,.14)"><div class="chip">📜</div><div class="c-body"><div class="c-title">Certificates</div><div class="c-desc">Type a DG number to see and send its test certificates.</div></div></a>
@@ -747,7 +748,6 @@
     sel.addEventListener('change',function(){ try{ localStorage.setItem('dxIdleHours',sel.value); }catch(e){} });
   })();
   </script>
-  <script src="/dx-icons.js?v=2" defer></script>
   <script src="/idle-logout.js?v=3" defer></script>
 <script>
 (function(){
