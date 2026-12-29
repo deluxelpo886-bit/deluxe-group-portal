@@ -56,6 +56,7 @@ const serviceAlert = require('./service-alert');
 const breakdowns = require('./breakdowns');
 const timesheet = require('./timesheet');
 const weather = require('./weather');
+const news = require('./news');
 const gensheet = require('./gensheet');
 const gensets = require('./gensets');
 const repairdiv = require('./repairdiv');
@@ -1253,6 +1254,13 @@ app.get('/api/weather', fleetProtect, async (req, res) => {
   res.set('Cache-Control', 'no-store');
   try { res.json(await weather.forecast()); }
   catch (e) { res.json({ ok: false, areas: [], rainLikely: false, maxRainChance: 0 }); }
+});
+
+// Construction news with generator leads (NEWS_FEEDS env; cached 30 min).
+app.get('/api/news', fleetProtect, async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try { res.json(await news.latest()); }
+  catch (e) { res.json({ ok: false, configured: true, items: [] }); }
 });
 app.get('/api/positions', fleetProtect, (req, res) => {
   res.set('Cache-Control', 'no-store');
