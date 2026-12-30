@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<!-- Deluxe Fleet & Operations Portal — © 2026 Deluxe Heavy Equipment Rental L.L.C & Deluxe Energy Solutions L.L.C. All rights reserved. Proprietary & confidential. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generator Price List — Deluxe</title>
+<style>
+  :root{--bg:#0f1418;--panel:#161d23;--line:#2a333c;--text:#e8ecef;--muted:#8b95a1;--gold:#e8a13a;--hd:#1f2830;}
+  @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#f5f6f8;--panel:#fff;--line:#d9dde3;--text:#1b2127;--muted:#5d6670;--gold:#b87300;--hd:#eef1f5;}}
+  :root[data-theme="light"]{--bg:#f5f6f8;--panel:#fff;--line:#d9dde3;--text:#1b2127;--muted:#5d6670;--gold:#b87300;--hd:#eef1f5;}
+  :root[data-theme="dark"]{--bg:#0f1418;--panel:#161d23;--line:#2a333c;--text:#e8ecef;--muted:#8b95a1;--gold:#e8a13a;--hd:#1f2830;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,Segoe UI,Roboto,sans-serif;padding:16px;}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+  h1{font-size:20px;margin:0;}
+  .sub{font-size:12.5px;color:var(--muted);margin-top:3px;}
+  .btns{display:flex;gap:8px;}
+  .btn{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-weight:700;font-size:13px;text-decoration:none;cursor:pointer;}
+  .btn.gold{background:var(--gold);color:#1a1300;border-color:var(--gold);}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow-x:auto;margin-bottom:16px;}
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px;}
+  th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;}
+  th{background:var(--hd);font-weight:800;font-size:12px;}
+  th.grp{text-align:center;color:var(--gold);}
+  td.kva,th.kva{text-align:left;font-weight:800;}
+  tbody tr:nth-child(even){background:rgba(127,127,127,.05);}
+  .note{font-size:12px;color:var(--muted);line-height:1.5;}
+  .swipe{display:none;font-size:12px;color:var(--muted);margin:-8px 0 10px;}
+  @media (max-width:600px){
+    body{padding:12px;}
+    table{font-size:12px;min-width:520px;}
+    th,td{padding:6px 6px;}
+    .swipe{display:block;}
+  }
+  @media print{
+    @page{size:A4 landscape;margin:8mm;}
+    body{background:#fff;color:#000;padding:0;}
+    .btns,.no-print,.swipe{display:none !important;}
+    .top{margin-bottom:6px;}
+    h1{font-size:16px;}
+    .panel{border:0;overflow:visible;margin-bottom:6px;}
+    table{min-width:0;font-size:9.5px;}
+    th,td{padding:2px 5px;border-color:#999;line-height:1.2;}
+    .note{font-size:9px;margin:4px 0 0;}
+    th{background:#eee;color:#000;}
+    th.grp{color:#000;}
+    tbody tr:nth-child(even){background:#f6f6f6;}
+    :root{--muted:#333;}
+  }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div>
+      <h1>Generator Price List</h1>
+      <div class="sub">Deluxe Heavy Equipment — revised generator prices (Non-Zone 2)</div>
+    </div>
+    <div class="btns no-print">
+      <a class="btn" href="/menu">☰ Menu</a>
+      <button class="btn gold" type="button" onclick="window.print()">🖨️ Print</button>
+    </div>
+  </div>
+
+  <div class="swipe">Swipe the table sideways to see the 24 HRS prices.</div>
+  <div class="panel">
+    <table>
+      <thead>
+        <tr>
+          <th class="kva" rowspan="2">KVA</th>
+          <th class="grp" colspan="4">12 HRS — price</th>
+          <th class="grp" colspan="4">24 HRS — price</th>
+        </tr>
+        <tr>
+          <th>Day rate<br><small>min 3 days</small></th>
+          <th>Weekly</th>
+          <th>Half month</th>
+          <th>Monthly</th>
+          <th>Day rate<br><small>min 3 days</small></th>
+          <th>Weekly</th>
+          <th>Half month</th>
+          <th>Monthly</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <p class="note">Source: revised generator price list, Non-Zone 2. Day rate has a minimum of 3 days. Transcribed from the printed sheet; please check against the original before quoting.</p>
+
+<script>
+(function(){
+  // kVA, then 12 HRS: day, weekly, half month, monthly; then 24 HRS: day, weekly, half month, monthly
+  var ROWS = [
+    [5,   100, 300,  500, 1000,   160,  480,  800, 1600],
+    [10,  200, 350,  600, 1200,   320,  560,  960, 1920],
+    [15,  200, 400,  700, 1400,   320,  640, 1120, 2240],
+    [20,  300, 400,  700, 1600,   480,  640, 1120, 2560],
+    [30,  300, 500,  800, 1700,   480,  800, 1280, 2720],
+    [45,  300, 600, 1200, 1800,   480,  960, 1920, 2880],
+    [50,  400, 650, 1400, 2000,   640, 1040, 2240, 3200],
+    [60,  400, 700, 1400, 2000,   640, 1120, 2240, 3200],
+    [80,  500,1000, 1600, 2600,   800, 1600, 2560, 4160],
+    [100, 500,1200, 1800, 2800,   800, 1920, 2880, 4480],
+    [120, 500,1400, 2000, 3000,   800, 2240, 3200, 4800],
+    [150, 600,1600, 2200, 3300,   960, 2560, 3520, 5280],
+    [160, 600,1700, 2300, 3500,   960, 2720, 3680, 5600],
+    [200, 700,1800, 2500, 4000,  1120, 2880, 4000, 6400],
+    [250, 750,2000, 2800, 4500,  1200, 3200, 4480, 7200],
+    [300, 800,2200, 3000, 5500,  1280, 3520, 4800, 8800],
+    [350, 800,2500, 3200, 6000,  1280, 4000, 5120, 9600],
+    [375, 900,2600, 3500, 6500,  1440, 4160, 5600,10400],
+    [400, 900,2800, 4000, 7000,  1440, 4480, 6400,11200],
+    [450,1000,3000, 4200, 7500,  1600, 4800, 6720,12000],
+    [500,1200,3500, 4500, 7800,  1920, 5600, 7200,12480],
+    [550,1300,3600, 4800, 9000,  2080, 5760, 7680,14400],
+    [600,1400,4000, 5000, 9500,  2240, 6400, 8000,15200],
+    [650,2000,4200, 5500,10000,  3200, 6720, 8800,16000],
+    [750,2500,5000, 8000,16000,  4000, 8000,12800,25600]
+  ];
+  var fmt = function(n){ return Number(n).toLocaleString('en-US'); };
+  document.getElementById('rows').innerHTML = ROWS.map(function(r){
+    return '<tr><td class="kva">'+r[0]+'</td>' + r.slice(1).map(function(v){ return '<td>'+fmt(v)+'</td>'; }).join('') + '</tr>';
+  }).join('');
+})();
+</script>
+</body>
+</html>

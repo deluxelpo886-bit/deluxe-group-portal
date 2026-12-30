@@ -1221,7 +1221,7 @@ const GATED_PAGES = new Set([
   '/service-monthly', '/monthly-report', '/monthly', '/major-service', '/major', '/team',
   '/service-areas', '/servicebyarea', '/area-plan', '/service-plan-area',
   '/technicians', '/lpo', '/pnl', '/rentals', '/dispatch',
-  '/enquiries', '/spares', '/specs', '/strategy', '/health', '/breakdowns', '/timesheet', '/gensheet', '/flags',
+  '/pricelist', '/enquiries', '/spares', '/specs', '/strategy', '/health', '/breakdowns', '/timesheet', '/gensheet', '/flags',
   '/growth', '/sales', '/marketing', '/utilisation', '/usage', '/workshop',
   '/vehicles', '/cars', '/tracking',
   '/genset', '/history', '/profile', '/assets-master', '/shifts-live', '/daily-log', '/whatsapp-inbox', '/netsonic-import', '/management', '/certificates', '/followups', '/repair-guide',
@@ -2848,6 +2848,15 @@ app.post('/api/gensheets/save', fleetProtect, (req, res) => {
 });
 app.post('/api/gensheets/remove', fleetProtect, (req, res) => {
   res.json({ ok: gensheet.remove(String((req.body || {}).id || '')) });
+});
+app.get('/pricelist', (req, res) => {
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+      + "img-src 'self' data:; connect-src 'self'; font-src 'self' data:;"
+  );
+  res.set('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'pricelist.html'), { cacheControl: false });
 });
 app.get('/gensheet', (req, res) => {
   res.setHeader(
