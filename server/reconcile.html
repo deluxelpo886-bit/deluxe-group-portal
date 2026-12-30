@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Deluxe — Reconciliation & Tally</title>
+<title>Deluxe — Reconciliation</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0e13">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -89,9 +89,9 @@
 <body>
 <div class="wrap">
   <a class="back" href="/exec">← Executive dashboard</a>
-  <div class="eyebrow">Finance · Reconciliation &amp; Tally · Deluxe Group</div>
-  <h1>Reconciliation &amp; Tally Export</h1>
-  <p class="sub">Every dirham in and out — invoices, bills, petty cash and loans — in one day-book that balances, and a one-click export to <b>Tally</b> (XML) or a CSV day-book. AED.</p>
+  <div class="eyebrow">Finance · Reconciliation · Deluxe Group</div>
+  <h1>Reconciliation</h1>
+  <p class="sub">Every dirham in and out — invoices, bills, petty cash and loans — in one day-book that balances, and a one-click CSV day-book export. AED.</p>
 
   <div id="content" style="display:none">
     <div class="tiles">
@@ -106,10 +106,9 @@
     <div class="sec">Export to accounting<span class="ln"></span></div>
     <section class="card" style="padding:16px 18px">
       <div class="exports">
-        <button class="xbtn" id="xTally"><span class="i">📒</span><span>Download Tally XML<small>Import Data → Vouchers in Tally</small></span></button>
-        <button class="xbtn" id="xCsv"><span class="i">📄</span><span>Download CSV day-book<small>Opens in Excel / Tally CSV import</small></span></button>
+        <button class="xbtn" id="xCsv"><span class="i">📄</span><span>Download CSV day-book<small>Opens in Excel</small></span></button>
       </div>
-      <div class="xmsg" id="xMsg">Tally XML posts expenses as Payment vouchers, invoices as Sales vouchers (with Output VAT 5%), petty &amp; loans as Receipt/Payment. Ledger names are plain words — map them to your Tally masters or let Tally auto-create them.</div>
+      <div class="xmsg" id="xMsg">Download the CSV day-book and open it in Excel.</div>
     </section>
 
     <div class="sec">Reconciliation · it balances<span class="ln"></span></div>
@@ -136,7 +135,7 @@
 
   <div class="foot">
     <div class="ws"><a href="https://www.deluxehe.com" target="_blank" rel="noopener">🌐 www.deluxehe.com</a><a href="https://www.deluxeenergy.ae" target="_blank" rel="noopener">🌐 www.deluxeenergy.ae</a></div>
-    Deluxe Heavy Equipment Rental L.L.C · Deluxe Energy Solutions L.L.C<br>Reconciliation &amp; Tally export
+    Deluxe Heavy Equipment Rental L.L.C · Deluxe Energy Solutions L.L.C<br>Reconciliation
   </div>
 </div>
 
@@ -211,10 +210,9 @@
     fetch(url,{headers:H()}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.blob(); }).then(function(b){
       var u=URL.createObjectURL(b); var a=document.createElement('a'); a.href=u; a.download=fname; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function(){ URL.revokeObjectURL(u); },4000);
-      m.textContent=label+' downloaded. Import it into Tally (Gateway → Import Data → Vouchers) or open the CSV in Excel.';
+      m.textContent=label+' downloaded. Open the CSV in Excel.';
     }).catch(function(){ m.textContent='Could not generate '+label+'. Try again.'; });
   }
-  $('xTally').addEventListener('click',function(){ download('/api/export/tally','deluxe-tally-vouchers.xml','Tally XML'); });
   $('xCsv').addEventListener('click',function(){ download('/api/export/csv','deluxe-daybook.csv','CSV day-book'); });
 
   fetch('/api/reconcile',{headers:H(),cache:'no-store'}).then(function(r){

@@ -15,10 +15,8 @@
   var ITEMS = [
     { href: '/menu',         label: 'Menu',        icon: '▤', match: ['/menu'] },
     { href: '/exec',         label: 'Executive',   icon: '📊', match: ['/exec', '/exec-dashboard', '/executive', '/finance-dashboard', '/boss'] },
-    { href: '/quotation',    label: 'Quotation',   icon: '📝', match: ['/quotation', '/quote', '/quotations'] },
     { href: '/costs',        label: 'Cost Control',icon: '🧮', match: ['/costs', '/cost-control', '/expenses', '/finance'] },
-    { href: '/invoicing',    label: 'Invoicing',   icon: '🧾', match: ['/invoicing', '/invoice', '/invoices'] },
-    { href: '/reconcile',    label: 'Reconcile',   icon: '⚖️', match: ['/reconcile', '/reconciliation', '/tally'] },
+    { href: '/reconcile',    label: 'Reconcile',   icon: '⚖️', match: ['/reconcile', '/reconciliation'] },
     { href: '/netsonic',     label: 'Netsonic',    icon: '🔗', match: ['/netsonic', '/integration', '/erp'] },
     { href: '/netsonic-cost',label: 'Cost & ROI',  icon: '💹', match: ['/netsonic-cost', '/netsonic-costing', '/integration-cost', '/erp-cost'] }
   ];

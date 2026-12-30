@@ -1229,8 +1229,7 @@ const GATED_PAGES = new Set([
   '/netsonic', '/integration', '/erp',
   '/netsonic-cost', '/netsonic-costing', '/integration-cost', '/erp-cost',
   '/exec', '/exec-dashboard', '/executive', '/finance-dashboard', '/boss',
-  '/invoicing', '/invoice', '/invoices', '/reconcile', '/reconciliation', '/tally',
-  '/quotation', '/quote', '/quotations',
+  '/reconcile', '/reconciliation',
   '/costs', '/cost-control', '/expenses', '/finance',
   '/hire-status', '/hirelist', '/onoffhire',
   '/promote', '/rentout', '/marketing',
@@ -2367,7 +2366,7 @@ app.get(['/exec', '/exec-dashboard', '/executive', '/finance-dashboard', '/boss'
 });
 
 // Reconciliation day-book + Tally / CSV export.
-app.get(['/reconcile', '/reconciliation', '/tally'], (req, res) => {
+app.get(['/reconcile', '/reconciliation'], (req, res) => {
   res.setHeader(
     'Content-Security-Policy',
     "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
@@ -2377,27 +2376,6 @@ app.get(['/reconcile', '/reconciliation', '/tally'], (req, res) => {
   res.sendFile(path.join(__dirname, 'reconcile.html'), { cacheControl: false });
 });
 
-// Quotation generator (rental + repair/rewinding, area-wise rates).
-app.get(['/quotation', '/quote', '/quotations'], (req, res) => {
-  res.setHeader(
-    'Content-Security-Policy',
-    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
-      + "img-src 'self' data:; connect-src 'self'; font-src 'self' data:; manifest-src 'self';"
-  );
-  res.set('Cache-Control', 'no-cache');
-  res.sendFile(path.join(__dirname, 'quotation.html'), { cacheControl: false });
-});
-
-// Tax invoicing (UAE, AED) — e-invoice ready.
-app.get(['/invoicing', '/invoice', '/invoices'], (req, res) => {
-  res.setHeader(
-    'Content-Security-Policy',
-    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
-      + "img-src 'self' data:; connect-src 'self'; font-src 'self' data:; manifest-src 'self';"
-  );
-  res.set('Cache-Control', 'no-cache');
-  res.sendFile(path.join(__dirname, 'invoicing.html'), { cacheControl: false });
-});
 
 // Netsonic integration — cost & ROI + live per-genset cost dashboard.
 app.get(['/netsonic-cost', '/netsonic-costing', '/integration-cost', '/erp-cost'], (req, res) => {
@@ -3101,44 +3079,7 @@ app.get('/api/invoices', fleetProtect, (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json({ invoices: invoices.getAll(), settings: invoices.getSettings(), summary: invoices.summary(), vatRate: invoices.VAT_RATE });
 });
-app.post('/api/invoices/add', fleetProtect, (req, res) => {
-  try { res.json({ ok: true, invoice: invoices.create(req.body || {}) }); }
-  catch (e) { res.status(400).json({ error: (e && e.message) || 'Invalid invoice' }); }
-});
-app.post('/api/invoices/remove', fleetProtect, (req, res) => {
-  res.json({ ok: !!invoices.remove((req.body || {}).id) });
-});
-app.post('/api/invoices/status', fleetProtect, (req, res) => {
-  const b = req.body || {};
-  res.json({ ok: !!invoices.setStatus(b.id, b.status) });
-});
-app.post('/api/invoices/settings', fleetProtect, (req, res) => {
-  res.json({ ok: true, settings: invoices.saveSettings(req.body || {}) });
-});
-// e-invoice JSON (UAE PINT / Peppol shape) for one invoice — ready for FTA ASP.
-app.get('/api/invoices/einvoice', fleetProtect, (req, res) => {
-  const e = invoices.eInvoice(req.query.no || req.query.id || '');
-  if (!e) return res.status(404).json({ error: 'Not found' });
-  res.set('Cache-Control', 'no-store');
-  res.json(e);
-});
 
-// ---------- Quotations (rental + repair/rewinding), area-wise rates ----------
-const quotations = require('./quotations');
-app.get('/api/quotations', fleetProtect, (req, res) => {
-  res.set('Cache-Control', 'no-store');
-  res.json({ quotes: quotations.getAll(), card: quotations.getCard(), vatRate: quotations.VAT_RATE, requirements: quotations.REQUIREMENTS });
-});
-app.post('/api/quotations/add', fleetProtect, (req, res) => {
-  try { res.json({ ok: true, quote: quotations.create(req.body || {}) }); }
-  catch (e) { res.status(400).json({ error: (e && e.message) || 'Invalid quotation' }); }
-});
-app.post('/api/quotations/preview', fleetProtect, (req, res) => {
-  try { const b = req.body || {}; res.json({ ok: true, preview: b.kind === 'repair' ? quotations.buildRepair(b) : quotations.buildRental(b) }); }
-  catch (e) { res.status(400).json({ error: (e && e.message) || 'Invalid' }); }
-});
-app.post('/api/quotations/remove', fleetProtect, (req, res) => { res.json({ ok: !!quotations.remove((req.body || {}).id) }); });
-app.post('/api/quotations/card', fleetProtect, (req, res) => { res.json({ ok: true, card: quotations.saveCard(req.body || {}) }); });
 
 // ---------- Reconciliation day-book + Tally / CSV export ----------
 const tally = require('./tally');
@@ -3147,14 +3088,7 @@ app.get('/api/reconcile', fleetProtect, (req, res) => {
   try { res.json(finance.ledger()); }
   catch (e) { res.status(500).json({ error: (e && e.message) || 'ledger failed' }); }
 });
-app.get('/api/export/tally', fleetProtect, (req, res) => {
-  try {
-    const xml = tally.buildXml(finance.ledger(), 'Deluxe Group');
-    res.set('Content-Type', 'application/xml; charset=utf-8');
-    res.set('Content-Disposition', 'attachment; filename="deluxe-tally-vouchers.xml"');
-    res.send(xml);
-  } catch (e) { res.status(500).json({ error: (e && e.message) || 'export failed' }); }
-});
+
 app.get('/api/export/csv', fleetProtect, (req, res) => {
   try {
     const csv = tally.buildCsv(finance.ledger());
