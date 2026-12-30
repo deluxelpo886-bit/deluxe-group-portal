@@ -3039,6 +3039,26 @@ app.get('/api/finance/genset', fleetProtect, (req, res) => {
 // Executive finance view: revenue, cost, profit, margin, per-company + per-genset
 // P&L and the reconciliation that proves every dirham is accounted for.
 const finance = require('./finance');
+// Issues per month from the cost ledger. An "issue" is one distinct issue or bill
+// number (a spares issue with several lines counts once); a manual entry with no
+// number counts as one.
+function monthlyIssues() {
+  const by = {};
+  (costs.getAll() || []).forEach((e) => {
+    const m = String(e.date || '').slice(0, 7);
+    if (!/^\d{4}-\d{2}$/.test(m)) return;
+    const b = by[m] || (by[m] = { docs: new Set(), entries: 0, amount: 0, byType: {} });
+    b.entries += 1;
+    b.amount += Number(e.amount) || 0;
+    b.docs.add(e.billNo || e.ref || e.id);
+    const t = e.type || 'other';
+    b.byType[t] = (b.byType[t] || 0) + 1;
+  });
+  return Object.keys(by).sort().map((m) => ({
+    month: m, issues: by[m].docs.size, entries: by[m].entries,
+    amount: Math.round(by[m].amount * 100) / 100, byType: by[m].byType,
+  }));
+}
 app.get('/api/exec', fleetProtect, (req, res) => {
   res.set('Cache-Control', 'no-store');
   // running hours per unit (for cost/hour) from the service log
@@ -3050,7 +3070,7 @@ app.get('/api/exec', fleetProtect, (req, res) => {
       if (dg && isFinite(h) && h > 0) runHours[dg] = h;
     });
   } catch (_) { /* best-effort */ }
-  try { res.json(finance.exec(runHours)); }
+  try { res.json(Object.assign(finance.exec(runHours), { monthlyIssues: monthlyIssues() })); }
   catch (e) { res.status(500).json({ error: (e && e.message) || 'exec failed' }); }
 });
 

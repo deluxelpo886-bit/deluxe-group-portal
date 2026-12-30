@@ -140,6 +140,23 @@
   .foot a{color:var(--teal);} .foot .ws{display:inline-flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-bottom:8px;}
 
   .loading{text-align:center;color:var(--faint);padding:40px;font-size:14px;}
+  .pnlnote{font-size:12px;color:var(--muted);padding:12px 14px 0;line-height:1.55;}
+  table.tbl tr.tot td{font-weight:800;border-top:2px solid var(--line2);color:var(--text);}
+
+  /* printing: A4 landscape, every unit, table fits the page width */
+  @media print{
+    @page{size:A4 landscape;margin:9mm;}
+    .tblwrap{overflow:visible !important;}
+    table.tbl{min-width:0 !important;width:100%;}
+    table.tbl th{white-space:normal !important;font-size:9px;padding:5px 5px;}
+    table.tbl td{font-size:9.5px;padding:4px 5px;white-space:normal;}
+    table.tbl td.cust{max-width:none;overflow:visible;}
+    .hero,.tiles,.cos,.formula,.recon,.bars{break-inside:avoid;}
+    .hh .v{font-size:20px;}
+    .sec{margin:14px 4px 6px;break-after:avoid;page-break-after:avoid;}
+    thead{display:table-header-group;}
+    .foot{margin-top:12px;}
+  }
 </style>
 </head>
 <body>
@@ -199,25 +216,34 @@
     <!-- PER-GENSET P&L -->
     <div class="sec">Per-generator P&amp;L <span style="color:var(--faint);text-transform:none;letter-spacing:0;font-family:var(--sans)">· tap a column to sort</span><span class="ln"></span></div>
     <section class="card" style="overflow:hidden">
+      <div class="pnlnote">
+        <b>Rent / month</b> = monthly hire rate of the unit's contract. <b>Income to date</b> = hire invoices billed.
+        <b>Cost to date</b> = bills tagged to the unit (spares, service, breakdowns, fuel, other). <b>Net to date</b> = income − cost.
+        <b>Profit this month</b> = rent − cost this month.
+      </div>
       <div class="tblwrap">
         <table class="tbl" id="pnlTbl">
           <thead><tr>
             <th class="l" data-k="dg">Unit <span class="ar">↕</span></th>
             <th class="l" data-k="customer">Customer <span class="ar">↕</span></th>
-            <th data-k="rateMonthly">Rate/mo <span class="ar">↕</span></th>
+            <th data-k="rateMonthly">Rent / month <span class="ar">↕</span></th>
             <th data-k="incomeToDate">Income to date <span class="ar">↕</span></th>
-            <th data-k="costToDate">Issue cost to date <span class="ar">↕</span></th>
+            <th data-k="costToDate">Cost to date (bills) <span class="ar">↕</span></th>
             <th data-k="netToDate">Net to date <span class="ar">↕</span></th>
-            <th data-k="costMonth">Cost/mo <span class="ar">↕</span></th>
-            <th data-k="profitMonth">Profit/mo <span class="ar">↕</span></th>
+            <th data-k="costMonth">Cost this month <span class="ar">↕</span></th>
+            <th data-k="profitMonth">Profit this month <span class="ar">↕</span></th>
             <th data-k="margin">Margin <span class="ar">↕</span></th>
-            <th data-k="costPerHour">Cost/hr <span class="ar">↕</span></th>
+            <th data-k="costPerHour">Cost per hour <span class="ar">↕</span></th>
           </tr></thead>
           <tbody id="pnlBody"></tbody>
         </table>
       </div>
       <div class="showall" id="showAll" style="display:none">Show all units ↓</div>
     </section>
+
+    <!-- ISSUES BY MONTH -->
+    <div class="sec">Issues by month<span class="ln"></span></div>
+    <section class="card" style="overflow:hidden"><div id="issues"><div class="loading">—</div></div></section>
 
     <!-- COST BY CATEGORY -->
     <div class="sec">Where the money goes<span class="ln"></span></div>
@@ -299,6 +325,7 @@
     renderTable();
     renderByType(x.costByType||{});
     renderRecon(x.recon||{});
+    renderIssues(x.monthlyIssues||[]);
 
     var hl=$('dataHealth');
     if((hd.costToDateCount||0)<30){
@@ -337,6 +364,7 @@
         +'<td class="num">'+(g.costPerHour==null?'<span style="color:var(--faint)">—</span>':money(g.costPerHour))+'</td>';
       body.appendChild(tr);
     });
+    body.appendChild(totalRow(rows));
     var sa=$('showAll');
     if(rows.length>15){ sa.style.display='block'; sa.textContent=expanded?'Show top 15 ↑':('Show all '+rows.length+' units ↓'); }
     else sa.style.display='none';
@@ -352,6 +380,46 @@
     });
   });
   $('showAll').addEventListener('click',function(){ expanded=!expanded; renderTable(); });
+
+  // Totals over every unit (not only the rows shown on screen).
+  function totalRow(rows){
+    var t={rate:0,inc:0,cost:0,net:0,cm:0,pm:0};
+    rows.forEach(function(g){
+      t.rate+=g.rateMonthly||0; t.inc+=g.incomeToDate||0; t.cost+=g.costToDate||0; t.net+=g.netToDate||0;
+      t.cm+=g.costMonth||0; t.pm+=(g.profitMonth==null?0:g.profitMonth);
+    });
+    var neg=function(v){ return v<0?'<span style="color:var(--red)">'+money(v)+'</span>':money(v); };
+    var tr=document.createElement('tr'); tr.className='tot';
+    tr.innerHTML='<td class="dg">Total · '+rows.length+' units</td><td></td>'
+      +'<td class="num">'+money(t.rate)+'</td><td class="num">'+money(t.inc)+'</td><td class="num">'+money(t.cost)+'</td>'
+      +'<td class="num">'+neg(t.net)+'</td><td class="num">'+money(t.cm)+'</td><td class="num">'+neg(t.pm)+'</td><td></td><td></td>';
+    return tr;
+  }
+  // Print every unit, not just the first 15 on screen; restore afterwards.
+  window.addEventListener('beforeprint',function(){ if(!expanded){ expanded=true; window.__restoreExpand=true; renderTable(); } });
+  window.addEventListener('afterprint',function(){ if(window.__restoreExpand){ expanded=false; window.__restoreExpand=false; renderTable(); } });
+
+  var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function renderIssues(list){
+    var box=$('issues');
+    if(!list.length){ box.innerHTML='<div class="loading">No dated bills logged yet.</div>'; return; }
+    var T={issues:0,entries:0,amount:0,parts:0,service:0,breakdown:0,other:0};
+    var h='<div class="tblwrap"><table class="tbl"><thead><tr>'
+      +'<th class="l">Month</th><th>Issues</th><th>Lines</th><th>Cost (AED)</th>'
+      +'<th>Parts</th><th>Service</th><th>Breakdown</th><th>Other</th></tr></thead><tbody>';
+    list.forEach(function(m){
+      var p=m.month.split('-'), bt=m.byType||{};
+      var parts=bt.parts||0, svc=bt.service||0, brk=bt.breakdown||0, other=m.entries-parts-svc-brk;
+      T.issues+=m.issues; T.entries+=m.entries; T.amount+=m.amount; T.parts+=parts; T.service+=svc; T.breakdown+=brk; T.other+=other;
+      h+='<tr><td class="dg">'+MN[+p[1]-1]+' '+p[0]+'</td><td class="num"><b>'+m.issues+'</b></td><td class="num">'+m.entries+'</td>'
+        +'<td class="num">'+money(m.amount)+'</td><td class="num">'+parts+'</td><td class="num">'+svc+'</td><td class="num">'+brk+'</td><td class="num">'+other+'</td></tr>';
+    });
+    h+='<tr class="tot"><td class="dg">Total</td><td class="num">'+T.issues+'</td><td class="num">'+T.entries+'</td><td class="num">'+money(T.amount)+'</td>'
+      +'<td class="num">'+T.parts+'</td><td class="num">'+T.service+'</td><td class="num">'+T.breakdown+'</td><td class="num">'+T.other+'</td></tr>';
+    h+='</tbody></table></div>';
+    h+='<div class="pnlnote">An <b>issue</b> is one distinct issue or bill number. A spares issue with several lines counts once. <b>Lines</b> = individual cost entries.</div>';
+    box.innerHTML=h;
+  }
 
   function renderByType(bt){
     var keys=Object.keys(bt).sort(function(a,b){return bt[b]-bt[a];});
