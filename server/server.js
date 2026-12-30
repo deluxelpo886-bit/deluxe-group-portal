@@ -56,6 +56,7 @@ const serviceAlert = require('./service-alert');
 const breakdowns = require('./breakdowns');
 const timesheet = require('./timesheet');
 const weather = require('./weather');
+const monthlyProfit = require('./monthly-profit');
 const news = require('./news');
 const gensheet = require('./gensheet');
 const gensets = require('./gensets');
@@ -1221,7 +1222,7 @@ const GATED_PAGES = new Set([
   '/service-monthly', '/monthly-report', '/monthly', '/major-service', '/major', '/team',
   '/service-areas', '/servicebyarea', '/area-plan', '/service-plan-area',
   '/technicians', '/lpo', '/pnl', '/rentals', '/dispatch',
-  '/pricelist', '/enquiries', '/spares', '/specs', '/strategy', '/health', '/breakdowns', '/timesheet', '/gensheet', '/flags',
+  '/pricelist', '/profit', '/enquiries', '/spares', '/specs', '/strategy', '/health', '/breakdowns', '/timesheet', '/gensheet', '/flags',
   '/growth', '/sales', '/marketing', '/utilisation', '/usage', '/workshop',
   '/vehicles', '/cars', '/tracking',
   '/genset', '/history', '/profile', '/assets-master', '/shifts-live', '/daily-log', '/whatsapp-inbox', '/netsonic-import', '/management', '/certificates', '/followups', '/repair-guide',
@@ -3059,6 +3060,26 @@ function monthlyIssues() {
     amount: Math.round(by[m].amount * 100) / 100, byType: by[m].byType,
   }));
 }
+// Monthly profit per company for generators (Deluxe Heavy and Deluxe Energy).
+app.get('/api/profit/monthly', fleetProtect, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const month = String(req.query.month || '');
+  if (!/^\d{4}-\d{2}$/.test(month)) return res.status(400).json({ error: 'month must be YYYY-MM', months: monthlyProfit.months() });
+  const company = String(req.query.company || '');
+  const body = monthlyProfit.summary(month);
+  if (company === 'Heavy' || company === 'Energy') body.units = monthlyProfit.byUnit(month, company);
+  body.months = monthlyProfit.months();
+  res.json(body);
+});
+app.get('/profit', (req, res) => {
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+      + "img-src 'self' data:; connect-src 'self'; font-src 'self' data:;"
+  );
+  res.set('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'profit.html'), { cacheControl: false });
+});
 app.get('/api/exec', fleetProtect, (req, res) => {
   res.set('Cache-Control', 'no-store');
   // running hours per unit (for cost/hour) from the service log
