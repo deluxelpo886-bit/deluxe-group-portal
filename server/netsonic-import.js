@@ -17,6 +17,8 @@
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
+const crypto = require('crypto');
+const costs = require('./costs');
 
 const DIR = path.dirname(process.env.DB_PATH || path.join(__dirname, '..', 'data', 'deluxe.db'));
 const FILE = path.join(DIR, 'netsonic-imports.json');
@@ -207,6 +209,49 @@ function flattenAssetReport(rows) {
   return { headers: FLAT_HEADERS, rows: data };
 }
 
+// ---------- spares into the cost ledger ----------
+
+// Only an asset-report import (flattened) can feed the cost ledger.
+function isAssetReport(it) {
+  return !!it && it.kind === 'xlsx' && /flattened/.test(it.mode || '');
+}
+
+// Spares issued to generators become 'parts' costs in the cost ledger (the P&L
+// reads that ledger). Tanks (DD-) are not generators and are skipped. Each line
+// gets a stable ref from its document, item and amount, so re-uploading an
+// overlapping export never adds a cost twice.
+function planCosts(it) {
+  const seen = {};
+  const lines = [];
+  const skipped = { tanks: 0, zero: 0 };
+  const sums = {};
+  const totals = {};
+  (it.rows || []).forEach((r) => {
+    const asset = String(r.Asset || '').trim().toUpperCase();
+    if (r.Section === 'Total Issue') { totals[asset] = Number(r.Amount) || 0; return; }
+    if (r.Section !== 'Issue') return;
+    sums[asset] = (sums[asset] || 0) + (Number(r.Amount) || 0);
+    if (!/^DG-/.test(asset)) { skipped.tanks += 1; return; }
+    const amt = Number(String(r.Amount || '').replace(/,/g, ''));
+    if (!isFinite(amt) || amt <= 0) { skipped.zero += 1; return; }
+    const base = [asset, r.Number, r.Item, r.Qty, r.Rate, r.Amount].join('|');
+    seen[base] = (seen[base] || 0) + 1;
+    const ref = 'ERP:' + crypto.createHash('sha1').update(base + '#' + seen[base]).digest('hex');
+    lines.push({
+      ref, dg: asset, type: 'parts', amount: amt,
+      date: String(r.Date || '').slice(0, 10) || undefined,
+      note: (r.Item || '') + ' · ' + (r.Number || '') + ' (ERP issue)',
+      billNo: r.Number || '', source: 'erp-netsonic',
+    });
+  });
+  const mismatches = Object.keys(totals)
+    .filter((a) => Math.abs((sums[a] || 0) - totals[a]) > 0.01)
+    .map((a) => ({ asset: a, lines: Math.round((sums[a] || 0) * 100) / 100, report: totals[a] }));
+  return { lines, skipped, mismatches };
+}
+
+const round2 = (n) => Math.round(n * 100) / 100;
+
 // ---------- summaries and routes ----------
 
 function summary(it, sampleSize) {
@@ -215,6 +260,7 @@ function summary(it, sampleSize) {
     kind: it.kind || 'csv', mode: it.mode || '', fileSize: it.fileSize || 0,
     headers: it.headers, rowCount: it.rowCount, status: it.status,
     sample: (it.rows || []).slice(0, sampleSize || 5),
+    costsApplied: it.costsApplied || null,
   };
 }
 
@@ -298,6 +344,48 @@ function register(app, deps) {
     res.type('application/pdf');
     res.set('Content-Disposition', 'inline; filename="' + it.filename.replace(/"/g, '') + '"');
     res.sendFile(file);
+  });
+
+  // What Apply would add to the cost ledger. Nothing is written by this call.
+  app.get('/api/netsonic-import/:id/cost-preview', fleetProtect, (req, res) => {
+    const it = imports.find((x) => x.id === req.params.id);
+    if (!it) return res.status(404).json({ error: 'Import not found' });
+    if (!isAssetReport(it)) return res.status(400).json({ error: 'Only an Excel asset report can be added to costs.' });
+    const plan = planCosts(it);
+    const fresh = plan.lines.filter((l) => !costs.existsRef(l.ref));
+    const perDg = {};
+    fresh.forEach((l) => { perDg[l.dg] = (perDg[l.dg] || 0) + l.amount; });
+    res.set('Cache-Control', 'no-store');
+    res.json({
+      ok: true,
+      toAdd: fresh.length,
+      toAddAmount: round2(fresh.reduce((s, l) => s + l.amount, 0)),
+      alreadyImported: plan.lines.length - fresh.length,
+      generators: Object.keys(perDg).length,
+      topGenerators: Object.keys(perDg).map((dg) => ({ dg, amount: round2(perDg[dg]) }))
+        .sort((a, b) => b.amount - a.amount).slice(0, 8),
+      skipped: plan.skipped,
+      mismatches: plan.mismatches,
+      applied: it.costsApplied || null,
+    });
+  });
+
+  // Adds the spares to the cost ledger. Runs only when someone presses Apply.
+  app.post('/api/netsonic-import/:id/apply-costs', fleetProtect, (req, res) => {
+    const it = imports.find((x) => x.id === req.params.id);
+    if (!it) return res.status(404).json({ error: 'Import not found' });
+    if (!isAssetReport(it)) return res.status(400).json({ error: 'Only an Excel asset report can be added to costs.' });
+    const plan = planCosts(it);
+    const by = (req.user && req.user.username) || 'office';
+    let added = 0, already = 0;
+    plan.lines.forEach((l) => {
+      if (costs.existsRef(l.ref)) { already += 1; return; }
+      try { costs.add(Object.assign({ createdBy: by }, l), true); added += 1; } catch (_) { /* skip a bad line */ }
+    });
+    costs.flush();
+    it.costsApplied = { at: new Date().toISOString(), by, added, alreadyImported: already, skipped: plan.skipped };
+    persist();
+    res.json({ ok: true, added, alreadyImported: already, skipped: plan.skipped, mismatches: plan.mismatches });
   });
 
   app.get('/api/netsonic-import/:id', fleetProtect, (req, res) => {

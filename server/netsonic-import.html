@@ -56,6 +56,9 @@
         ? '<div style="margin-top:8px"><a class="btn ghost" href="/api/netsonic-import/'+encodeURIComponent(it.id)+'/file" target="_blank" rel="noopener">Open PDF</a></div>'
         : '<div style="margin-top:8px">'+table(it.headers, it.sample||[])+'</div>'
           +'<div class="muted" style="margin-top:6px">Showing the first rows. Next step: map these columns once a real export has been checked.</div>')
+      +((it.kind==='xlsx' && /flattened/.test(it.mode||''))
+        ? '<div style="margin-top:8px"><button class="btn" data-act="costs-preview">Check spares for cost ledger</button></div><div class="costbox"></div>'
+        : '')
       +'<div style="margin-top:8px"><button class="btn ghost" data-act="discard">Discard</button></div>'
       +'</div>';
   }
@@ -91,13 +94,62 @@
   });
 
   document.getElementById('list').addEventListener('click', function(e){
-    var b=e.target.closest('button[data-act="discard"]'); if(!b) return;
-    var id=b.closest('.card').getAttribute('data-id');
-    if(!confirm('Discard this staged import?')) return;
-    fetch('/api/netsonic-import/'+encodeURIComponent(id)+'/discard',{method:'POST',headers:hdrs(),body:'{}'})
-      .then(function(r){ if(!r.ok) throw new Error('Could not discard'); load(); })
-      .catch(function(err){ say(err.message, false); });
+    var b=e.target.closest('button[data-act="discard"]');
+    if(b){
+      var id=b.closest('.card').getAttribute('data-id');
+      if(!confirm('Discard this staged import?')) return;
+      fetch('/api/netsonic-import/'+encodeURIComponent(id)+'/discard',{method:'POST',headers:hdrs(),body:'{}'})
+        .then(function(r){ if(!r.ok) throw new Error('Could not discard'); load(); })
+        .catch(function(err){ say(err.message, false); });
+      return;
+    }
+    var p=e.target.closest('button[data-act="costs-preview"]');
+    if(p){ costsPreview(p.closest('.card').getAttribute('data-id')); return; }
+    var a=e.target.closest('button[data-act="costs-apply"]');
+    if(a){ costsApply(a.closest('.card').getAttribute('data-id')); return; }
   });
+
+  function costBox(id){ return document.querySelector('.card[data-id="'+id+'"] .costbox'); }
+  function money(n){ return Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+
+  function costsPreview(id){
+    var box=costBox(id); if(!box) return;
+    box.innerHTML='<div class="muted">Checking…</div>';
+    fetch('/api/netsonic-import/'+encodeURIComponent(id)+'/cost-preview',{headers:hdrs(),cache:'no-store'})
+      .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error||'Could not check'); return j; }); })
+      .then(function(j){
+        var h='<div style="margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:10px">'
+          +'<b>Spares to add to the cost ledger</b>'
+          +'<div class="muted" style="margin-top:4px">'+j.toAdd+' lines · '+money(j.toAddAmount)+' across '+j.generators+' generators. Already added: '+j.alreadyImported+'. Diesel tanks skipped: '+j.skipped.tanks+'.</div>';
+        if(j.mismatches && j.mismatches.length){
+          h+='<div style="margin-top:6px;color:var(--amb)">Check these in the ERP report (section total does not match its lines): '
+            +j.mismatches.map(function(m){ return esc(m.asset)+' (lines '+money(m.lines)+', report '+money(m.report)+')'; }).join('; ')+'</div>';
+        }
+        if(j.applied){ h+='<div class="muted" style="margin-top:6px">Last applied '+when(j.applied.at)+' by '+esc(j.applied.by)+': '+j.applied.added+' added.</div>'; }
+        if(j.toAdd>0){
+          h+='<div style="margin-top:8px"><button class="btn" data-act="costs-apply">Add to cost ledger</button></div>';
+        } else {
+          h+='<div class="muted" style="margin-top:6px">Nothing new to add.</div>';
+        }
+        h+='</div>';
+        box.innerHTML=h;
+      })
+      .catch(function(err){ box.innerHTML='<div style="margin-top:8px;color:var(--red)">'+esc(err.message)+'</div>'; });
+  }
+
+  function costsApply(id){
+    var box=costBox(id); if(!box) return;
+    fetch('/api/netsonic-import/'+encodeURIComponent(id)+'/cost-preview',{headers:hdrs(),cache:'no-store'})
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if(!confirm('Add '+j.toAdd+' spares lines ('+money(j.toAddAmount)+') to the cost ledger? This changes the P&L.')) return null;
+        box.innerHTML='<div class="muted" style="margin-top:8px">Adding…</div>';
+        return fetch('/api/netsonic-import/'+encodeURIComponent(id)+'/apply-costs',{method:'POST',headers:hdrs(),body:'{}'})
+          .then(function(r){ return r.json().then(function(k){ if(!r.ok) throw new Error(k.error||'Could not add'); return k; }); });
+      })
+      .then(function(k){ if(!k) return; say('Added '+k.added+' cost lines to the ledger.', true); costsPreview(id); })
+      .catch(function(err){ box.innerHTML='<div style="margin-top:8px;color:var(--red)">'+esc(err.message)+'</div>'; });
+  }
 
   load();
 })();

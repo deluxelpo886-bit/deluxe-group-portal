@@ -194,4 +194,4 @@ function parseLedgerText(text, sourceTag) {
   return out;
 }
 
-module.exports = { add, remove, getAll, summary, forDg, existsRef, applySeed, parseLedgerText, TYPES, PAID_FROM };
+module.exports = { add, remove, getAll, summary, forDg, existsRef, applySeed, parseLedgerText, flush: persist, TYPES, PAID_FROM };
