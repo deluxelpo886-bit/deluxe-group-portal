@@ -343,6 +343,13 @@
   .wx-alert-t{font-weight:800;font-size:13.5px;color:#fca5a5;}
   .wx-alert-s{font-size:12px;color:var(--muted,#8b95a1);margin:3px 0 9px;}
   .wx-btn{background:#25D366;color:#0b1a10;border:0;border-radius:10px;padding:9px 14px;font-weight:800;font-size:13px;cursor:pointer;}
+  .nw-list{margin-top:10px;display:grid;gap:8px;}
+  .nw-i{display:block;border-radius:12px;padding:9px 11px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);color:inherit;text-decoration:none;}
+  .nw-i.gen{border-color:rgba(240,176,58,.5);background:rgba(240,176,58,.08);}
+  .nw-t{font-size:13px;font-weight:700;line-height:1.35;}
+  .nw-m{font-size:11px;color:var(--muted,#8b95a1);margin-top:3px;}
+  .nw-tag{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(240,176,58,.18);color:#f0b03a;margin-right:6px;}
+  .nw-empty{font-size:12.5px;color:var(--muted,#8b95a1);margin-top:10px;}
 </style>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/portal-sw.js').catch(function(){});});}</script>
 <script src="/alarm.js?v=4" defer></script>
@@ -457,6 +464,11 @@
     </div>
   </section>
 
+  <!-- Construction news: upcoming projects, with generator-related items flagged as leads -->
+  <section class="wx" id="nw" hidden>
+    <div class="wx-top"><div><div class="wx-h">🏗️ Construction news &amp; generator leads</div><div class="wx-sub" id="nwSub">Checking…</div></div><span class="wx-badge" id="nwBadge"></span></div>
+    <div class="nw-list" id="nwList"></div>
+  </section>
 
   <!-- Reminders (shown only when there are open reminders) -->
   <div class="sec-h" id="remHead" hidden><h2>⏰ Reminders</h2><span class="rule"></span><span id="remCount" style="color:var(--muted);font-size:12.5px;font-weight:700;"></span></div>
@@ -800,6 +812,30 @@
   });
   load();
   setInterval(load, 20*60*1000);
+
+  function nwLoad(){
+    fetch('/api/news',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(d){
+      var box=document.getElementById('nw'); if(!box) return; box.hidden=false;
+      var sub=document.getElementById('nwSub'), badge=document.getElementById('nwBadge'), list=document.getElementById('nwList');
+      if(!d||!d.configured){ sub.textContent='No news feed connected yet.'; badge.textContent='—'; badge.className='wx-badge na'; list.innerHTML=''; return; }
+      if(!d.ok){ sub.textContent='News unavailable right now'+(d.errors&&d.errors[0]?' ('+d.errors[0]+')':'')+'. Try again later.'; badge.textContent='—'; badge.className='wx-badge na'; list.innerHTML=''; return; }
+      var gen=d.items.filter(function(i){return i.generator;}).length;
+      var up=new Date(d.updatedAt).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Dubai'});
+      sub.textContent='Updated '+up+' (UAE time) · latest 21 days';
+      badge.textContent=gen+' generator lead'+(gen===1?'':'s');
+      badge.className='wx-badge'+(gen?' rain':' na');
+      list.innerHTML=d.items.length?d.items.map(function(i){
+        var ok=/^https?:\/\//i.test(i.link||'');
+        var when=i.date?new Date(i.date).toLocaleDateString('en-GB',{day:'2-digit',month:'short',timeZone:'Asia/Dubai'}):'';
+        var tag=i.generator?'<span class="nw-tag">Generator</span>':'';
+        var inner='<div class="nw-t">'+tag+esc(i.title)+'</div><div class="nw-m">'+esc(i.source)+(when?' · '+esc(when):'')+'</div>';
+        return ok?'<a class="nw-i'+(i.generator?' gen':'')+'" href="'+esc(i.link)+'" target="_blank" rel="noopener noreferrer">'+inner+'</a>'
+                 :'<div class="nw-i'+(i.generator?' gen':'')+'">'+inner+'</div>';
+      }).join(''):'<div class="nw-empty">No construction news in the last 21 days.</div>';
+    }).catch(function(){ var box=document.getElementById('nw'); if(box){ box.hidden=false; document.getElementById('nwSub').textContent='News unavailable right now.'; } });
+  }
+  nwLoad();
+  setInterval(nwLoad, 30*60*1000);
 })();
 </script>
 </body>
