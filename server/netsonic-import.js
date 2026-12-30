@@ -209,6 +209,36 @@ function flattenAssetReport(rows) {
   return { headers: FLAT_HEADERS, rows: data };
 }
 
+// Hire register (Deluxe Energy layout): a contract row (HPP2-…) followed by its
+// invoice block (SAL2-…), then a single net-total line. Returns one row per
+// contract and one per invoice, with Excel dates converted. Returns null if the
+// sheet is not this layout. The net-total lines are not kept: they repeat the
+// invoice total, and were checked to match it.
+const CONTRACT_ID = /^HPP\d-\d+$/;
+const INVOICE_ID = /^SAL\d-\d+$/;
+const HIRE_HEADERS = ['Contract', 'Section', 'Date', 'Number', 'Customer', 'Location', 'LPO No.', 'Rate Type', 'Rate', 'Machines', 'Amount'];
+function flattenHireRegister(rows) {
+  const isContract = (r) => CONTRACT_ID.test(String(r[1] || '').trim());
+  if (!rows.some(isContract)) return null;
+  const out = [];
+  let contract = '';
+  rows.forEach((r) => {
+    const cell = (i) => String(r[i] == null ? '' : r[i]).trim();
+    if (isContract(r)) {
+      contract = cell(1);
+      out.push([contract, 'Contract', excelDate(cell(2).split('.')[0]), contract, cell(5), cell(6), cell(7), cell(3), cell(4), cell(8), '']);
+    } else if (contract && INVOICE_ID.test(cell(1))) {
+      out.push([contract, 'Invoice', excelDate(cell(0)), cell(1), cell(2), cell(3), cell(4), '', '', '', cell(5)]);
+    }
+  });
+  const data = out.map((r) => {
+    const o = {};
+    HIRE_HEADERS.forEach((h, i) => { o[h] = r[i]; });
+    return o;
+  });
+  return { headers: HIRE_HEADERS, rows: data };
+}
+
 // ---------- spares into the cost ledger ----------
 
 // Only an asset-report import (flattened) can feed the cost ledger.
@@ -301,7 +331,10 @@ function register(app, deps) {
       try { rows = parseXlsx(buf); }
       catch (e) { return res.status(400).json({ error: 'Could not read this Excel file. Try saving it again as .xlsx or CSV.' }); }
       const flat = flattenAssetReport(rows);
-      if (flat) {
+      const hire = flat ? null : flattenHireRegister(rows);
+      if (hire) {
+        Object.assign(it, { kind: 'xlsx', mode: 'hire register (one row per invoice)', headers: hire.headers, rowCount: hire.rows.length, rows: hire.rows.slice(0, MAX_ROWS) });
+      } else if (flat) {
         Object.assign(it, { kind: 'xlsx', mode: 'asset report (flattened)', headers: flat.headers, rowCount: flat.rows.length, rows: flat.rows.slice(0, MAX_ROWS) });
       } else {
         const t = tableFromRows(rows);
@@ -411,4 +444,4 @@ function removePdf(it) {
   try { fs.unlinkSync(path.join(FILES_DIR, it.id + '.pdf')); } catch (_) { /* already gone */ }
 }
 
-module.exports = { register, parseCsv, parseXlsx, flattenAssetReport, _list: () => imports };
+module.exports = { register, parseCsv, parseXlsx, flattenAssetReport, flattenHireRegister, _list: () => imports };
