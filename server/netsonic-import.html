@@ -22,13 +22,13 @@
 <body>
 <header>
   <h1>Netsonic import</h1>
-  <div class="sub">Upload a CSV exported from Netsonic. It's stored for review. Nothing changes in the portal until the columns are mapped and confirmed.</div>
+  <div class="sub">Upload a Netsonic export as CSV, Excel (.xlsx) or PDF. CSV and Excel are read into rows for review; PDFs are stored for review. Nothing changes in the portal until the columns are mapped and confirmed.</div>
 </header>
 <main>
   <div class="card">
-    <input id="file" type="file" accept=".csv,text/csv">
+    <input id="file" type="file" accept=".csv,.xlsx,.xls,.pdf,text/csv,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
     <div class="row" style="margin-top:10px"><button class="btn" id="send">Upload file</button></div>
-    <div id="msg" class="msg muted">In Excel, use File &gt; Save As &gt; CSV (Comma delimited) before uploading.</div>
+    <div id="msg" class="msg muted">Excel (.xlsx) and CSV are read into rows. PDFs are stored for review.</div>
   </div>
   <div id="list"><div class="muted">Loading…</div></div>
 </main>
@@ -51,9 +51,11 @@
     return '<div class="card" data-id="'+esc(it.id)+'">'
       +'<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">'
       +'<b>'+esc(it.filename)+'</b><span class="tag">'+esc(it.status)+'</span></div>'
-      +'<div class="muted">'+it.rowCount+' rows · '+it.headers.length+' columns · uploaded '+when(it.uploadedAt)+' by '+esc(it.uploadedBy)+'</div>'
-      +'<div style="margin-top:8px">'+table(it.headers, it.sample||[])+'</div>'
-      +'<div class="muted" style="margin-top:6px">Showing the first rows. Next step: map these columns once a real export has been checked.</div>'
+      +'<div class="muted">'+(it.kind==='pdf' ? 'PDF · '+Math.round((it.fileSize||0)/1024)+' KB' : it.rowCount+' rows · '+it.headers.length+' columns · '+esc(it.mode||''))+' · uploaded '+when(it.uploadedAt)+' by '+esc(it.uploadedBy)+'</div>'
+      +(it.kind==='pdf'
+        ? '<div style="margin-top:8px"><a class="btn ghost" href="/api/netsonic-import/'+encodeURIComponent(it.id)+'/file" target="_blank" rel="noopener">Open PDF</a></div>'
+        : '<div style="margin-top:8px">'+table(it.headers, it.sample||[])+'</div>'
+          +'<div class="muted" style="margin-top:6px">Showing the first rows. Next step: map these columns once a real export has been checked.</div>')
       +'<div style="margin-top:8px"><button class="btn ghost" data-act="discard">Discard</button></div>'
       +'</div>';
   }
@@ -70,16 +72,22 @@
 
   document.getElementById('send').addEventListener('click', function(){
     var f=document.getElementById('file').files[0];
-    if(!f){ say('Choose a CSV file first.', false); return; }
+    if(!f){ say('Choose a file first.', false); return; }
+    var isCsv=/\.csv$/i.test(f.name);
     var reader=new FileReader();
     reader.onload=function(){
       say('Uploading…', true);
-      fetch('/api/netsonic-import/upload',{method:'POST',headers:hdrs(),body:JSON.stringify({filename:f.name,text:reader.result})})
+      var body = isCsv ? {filename:f.name,text:reader.result} : {filename:f.name,base64:String(reader.result).split(',')[1]||''};
+      fetch('/api/netsonic-import/upload',{method:'POST',headers:hdrs(),body:JSON.stringify(body)})
         .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error||'Upload failed'); return j; }); })
-        .then(function(j){ say('Uploaded: '+j.import.rowCount+' rows, '+j.import.headers.length+' columns.', true); document.getElementById('file').value=''; load(); })
+        .then(function(j){
+          var i=j.import;
+          say(i.kind==='pdf' ? 'PDF stored for review.' : 'Uploaded: '+i.rowCount+' rows, '+i.headers.length+' columns ('+i.mode+').', true);
+          document.getElementById('file').value=''; load();
+        })
         .catch(function(e){ say(e.message||'Upload failed', false); });
     };
-    reader.readAsText(f);
+    if(isCsv) reader.readAsText(f); else reader.readAsDataURL(f);
   });
 
   document.getElementById('list').addEventListener('click', function(e){
