@@ -6,18 +6,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Generator Price List — Deluxe</title>
 <style>
-  :root{--bg:#0f1418;--panel:#161d23;--line:#2a333c;--text:#e8ecef;--muted:#8b95a1;--gold:#e8a13a;--hd:#1f2830;}
-  @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#f5f6f8;--panel:#fff;--line:#d9dde3;--text:#1b2127;--muted:#5d6670;--gold:#b87300;--hd:#eef1f5;}}
-  :root[data-theme="light"]{--bg:#f5f6f8;--panel:#fff;--line:#d9dde3;--text:#1b2127;--muted:#5d6670;--gold:#b87300;--hd:#eef1f5;}
-  :root[data-theme="dark"]{--bg:#0f1418;--panel:#161d23;--line:#2a333c;--text:#e8ecef;--muted:#8b95a1;--gold:#e8a13a;--hd:#1f2830;}
+  :root{--bg:#0f1418;--panel:#161d23;--line:#2a333c;--text:#e8ecef;--muted:#8b95a1;--gold:#e8a13a;--hd:#1f2830;--ok:#41c98a;}
+  @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#f5f6f8;--panel:#fff;--line:#d9dde3;--text:#1b2127;--muted:#5d6670;--gold:#b87300;--hd:#eef1f5;--ok:#1f8a57;}}
+  :root[data-theme="light"]{--bg:#f5f6f8;--panel:#fff;--line:#d9dde3;--text:#1b2127;--muted:#5d6670;--gold:#b87300;--hd:#eef1f5;--ok:#1f8a57;}
+  :root[data-theme="dark"]{--bg:#0f1418;--panel:#161d23;--line:#2a333c;--text:#e8ecef;--muted:#8b95a1;--gold:#e8a13a;--hd:#1f2830;--ok:#41c98a;}
   *{box-sizing:border-box;}
   body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,Segoe UI,Roboto,sans-serif;padding:16px;}
   .top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
   h1{font-size:20px;margin:0;}
+  h2{font-size:15px;margin:0 0 10px;}
   .sub{font-size:12.5px;color:var(--muted);margin-top:3px;}
-  .btns{display:flex;gap:8px;}
   .btn{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-weight:700;font-size:13px;text-decoration:none;cursor:pointer;}
   .btn.gold{background:var(--gold);color:#1a1300;border-color:var(--gold);}
+  .btns{display:flex;gap:8px;}
+  .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px;}
+  .tools input{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:14px;width:170px;}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;}
+  .seg button{background:var(--panel);color:var(--muted);border:0;padding:8px 11px;font-weight:700;font-size:13px;cursor:pointer;}
+  .seg button+button{border-left:1px solid var(--line);}
+  .seg button.on{background:var(--gold);color:#1a1300;}
+  .calc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:16px;}
+  .calc-grid{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px;}
+  .calc label{font-size:12px;color:var(--muted);font-weight:700;display:flex;flex-direction:column;gap:4px;}
+  .calc select,.calc input{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:14px;width:130px;}
+  .opt{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:9px;border:1px solid var(--line);margin-top:6px;font-size:13.5px;}
+  .opt.best{border-color:var(--ok);background:rgba(65,201,138,.10);}
+  .opt .k{font-weight:700;}
+  .opt .d{color:var(--muted);font-size:12px;}
+  .opt .t{font-weight:800;font-family:ui-monospace,monospace;text-align:right;}
+  .opt .b{display:inline-block;font-size:11px;font-weight:800;color:var(--ok);margin-left:6px;}
+  .calc-note{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5;}
   .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow-x:auto;margin-bottom:16px;}
   table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px;}
   th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;}
@@ -25,27 +43,48 @@
   th.grp{text-align:center;color:var(--gold);}
   td.kva,th.kva{text-align:left;font-weight:800;}
   tbody tr:nth-child(even){background:rgba(127,127,127,.05);}
+  tbody tr.hit{outline:2px solid var(--gold);outline-offset:-2px;}
+  .cards{display:none;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-bottom:16px;}
+  .pcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;}
+  .pcard.hit{border-color:var(--gold);}
+  .pcard h3{margin:0 0 8px;font-size:18px;}
+  .pcard .g{font-size:11px;font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:.04em;margin-top:8px;}
+  .pcard .r{display:flex;justify-content:space-between;font-size:13px;padding:3px 0;border-bottom:1px dashed var(--line);}
+  .pcard .r span:last-child{font-family:ui-monospace,monospace;font-weight:700;}
+  .swipe{display:none;font-size:12px;color:var(--muted);margin:-6px 0 10px;}
+  .empty{color:var(--muted);font-size:13px;padding:12px 0;display:none;}
   .note{font-size:12px;color:var(--muted);line-height:1.5;}
-  .swipe{display:none;font-size:12px;color:var(--muted);margin:-8px 0 10px;}
+
+  /* shift filter */
+  body.sh-12 .s24{display:none;}
+  body.sh-24 .s12{display:none;}
+  /* view */
+  body.v-cards .panel{display:none;}
+  body.v-cards .cards{display:grid;}
+  body.v-cards .swipe{display:none !important;}
+  body.v-table .cards{display:none !important;}
   @media (max-width:600px){
     body{padding:12px;}
     table{font-size:12px;min-width:520px;}
-    th,td{padding:6px 6px;}
+    th,td{padding:6px;}
     .swipe{display:block;}
+    .tools input{width:100%;}
   }
+
   @media print{
     @page{size:A4 landscape;margin:8mm;}
     body{background:#fff;color:#000;padding:0;}
-    .btns,.no-print,.swipe{display:none !important;}
-    .top{margin-bottom:6px;}
-    h1{font-size:16px;}
-    .panel{border:0;overflow:visible;margin-bottom:6px;}
-    table{min-width:0;font-size:9.5px;}
+    .btns,.no-print,.swipe,.calc,.tools,.cards,.empty{display:none !important;}
+    .panel{display:block !important;border:0;overflow:visible;margin-bottom:6px;}
+    table{display:table !important;min-width:0;font-size:9.5px;}
     th,td{padding:2px 5px;border-color:#999;line-height:1.2;}
-    .note{font-size:9px;margin:4px 0 0;}
     th{background:#eee;color:#000;}
     th.grp{color:#000;}
+    tbody tr.hit{outline:none;}
     tbody tr:nth-child(even){background:#f6f6f6;}
+    .top{margin-bottom:6px;}
+    h1{font-size:16px;}
+    .note{font-size:9px;margin:4px 0 0;}
     :root{--muted:#333;}
   }
 </style>
@@ -62,29 +101,58 @@
     </div>
   </div>
 
+  <div class="tools no-print">
+    <input id="q" type="search" inputmode="numeric" placeholder="Search kVA, e.g. 100" aria-label="Search kVA">
+    <div class="seg" id="shSeg" role="group" aria-label="Shift">
+      <button type="button" data-sh="both" class="on">Both</button>
+      <button type="button" data-sh="12">12 HRS</button>
+      <button type="button" data-sh="24">24 HRS</button>
+    </div>
+    <div class="seg" id="vSeg" role="group" aria-label="View">
+      <button type="button" data-v="table">Table</button>
+      <button type="button" data-v="cards">Cards</button>
+    </div>
+  </div>
+
+  <section class="calc no-print">
+    <h2>Quick quote estimate</h2>
+    <div class="calc-grid">
+      <label>kVA <select id="cKva"></select></label>
+      <label>Shift
+        <select id="cSh"><option value="12">12 HRS</option><option value="24">24 HRS</option></select>
+      </label>
+      <label>Days <input id="cDays" type="number" min="1" max="365" value="7"></label>
+    </div>
+    <div id="cOut"></div>
+    <div class="calc-note">Estimate only. Assumes weekly = 7 days, half month = 15 days, monthly = 30 days, day rate minimum 3 days. Confirm the billing terms before quoting.</div>
+  </section>
+
   <div class="swipe">Swipe the table sideways to see the 24 HRS prices.</div>
   <div class="panel">
     <table>
       <thead>
         <tr>
           <th class="kva" rowspan="2">KVA</th>
-          <th class="grp" colspan="4">12 HRS — price</th>
-          <th class="grp" colspan="4">24 HRS — price</th>
+          <th class="grp s12" colspan="4">12 HRS — price</th>
+          <th class="grp s24" colspan="4">24 HRS — price</th>
         </tr>
         <tr>
-          <th>Day rate<br><small>min 3 days</small></th>
-          <th>Weekly</th>
-          <th>Half month</th>
-          <th>Monthly</th>
-          <th>Day rate<br><small>min 3 days</small></th>
-          <th>Weekly</th>
-          <th>Half month</th>
-          <th>Monthly</th>
+          <th class="s12">Day rate<br><small>min 3 days</small></th>
+          <th class="s12">Weekly</th>
+          <th class="s12">Half month</th>
+          <th class="s12">Monthly</th>
+          <th class="s24">Day rate<br><small>min 3 days</small></th>
+          <th class="s24">Weekly</th>
+          <th class="s24">Half month</th>
+          <th class="s24">Monthly</th>
         </tr>
       </thead>
       <tbody id="rows"></tbody>
     </table>
   </div>
+
+  <div class="cards" id="cards"></div>
+  <div class="empty" id="empty">No kVA matches that search.</div>
 
   <p class="note">Source: revised generator price list, Non-Zone 2. Day rate has a minimum of 3 days. Transcribed from the printed sheet; please check against the original before quoting.</p>
 
@@ -118,10 +186,90 @@
     [650,2000,4200, 5500,10000,  3200, 6720, 8800,16000],
     [750,2500,5000, 8000,16000,  4000, 8000,12800,25600]
   ];
+  var LABELS = ['Day (min 3 days)', 'Weekly', 'Half month', 'Monthly'];
   var fmt = function(n){ return Number(n).toLocaleString('en-US'); };
-  document.getElementById('rows').innerHTML = ROWS.map(function(r){
-    return '<tr><td class="kva">'+r[0]+'</td>' + r.slice(1).map(function(v){ return '<td>'+fmt(v)+'</td>'; }).join('') + '</tr>';
-  }).join('');
+  var $ = function(id){ return document.getElementById(id); };
+  var state = { q: '', sh: 'both', v: 'table' };
+
+  function prices(r, sh){ // sh: '12' | '24' -> [day, week, half, month]
+    var o = sh === '24' ? 5 : 1;
+    return [r[o], r[o+1], r[o+2], r[o+3]];
+  }
+
+  // ---- table + cards ----
+  function render(){
+    var q = state.q.trim();
+    var tbody = [], cards = [];
+    ROWS.forEach(function(r){
+      var hit = q !== '' && String(r[0]) === q;
+      var show = q === '' || String(r[0]).indexOf(q) === 0;
+      var p12 = prices(r, '12'), p24 = prices(r, '24');
+      tbody.push('<tr class="'+(hit?'hit':'')+'"'+(show?'':' hidden')+'><td class="kva">'+r[0]+'</td>'
+        + p12.map(function(v){return '<td class="s12">'+fmt(v)+'</td>';}).join('')
+        + p24.map(function(v){return '<td class="s24">'+fmt(v)+'</td>';}).join('') + '</tr>');
+      cards.push('<div class="pcard s-card'+(hit?' hit':'')+'"'+(show?'':' hidden')+'><h3>'+r[0]+' kVA</h3>'
+        + '<div class="g s12">12 HRS</div>' + p12.map(function(v,i){return '<div class="r s12"><span>'+LABELS[i]+'</span><span>'+fmt(v)+'</span></div>';}).join('')
+        + '<div class="g s24">24 HRS</div>' + p24.map(function(v,i){return '<div class="r s24"><span>'+LABELS[i]+'</span><span>'+fmt(v)+'</span></div>';}).join('')
+        + '</div>');
+    });
+    $('rows').innerHTML = tbody.join('');
+    $('cards').innerHTML = cards.join('');
+    var any = ROWS.some(function(r){ return q === '' || String(r[0]).indexOf(q) === 0; });
+    $('empty').style.display = any ? 'none' : 'block';
+  }
+
+  // ---- quick quote ----
+  function quote(){
+    var kva = Number($('cKva').value), sh = $('cSh').value;
+    var days = Math.floor(Number($('cDays').value));
+    var out = $('cOut');
+    if (!days || days < 1 || days > 365){ out.innerHTML = '<div class="calc-note">Enter 1 to 365 days.</div>'; return; }
+    var r = ROWS.find(function(x){ return x[0] === kva; });
+    var p = prices(r, sh); // [day, week, half, month]
+    var opts = [
+      { k: 'Daily rate', d: fmt(Math.max(days,3))+' day(s) billed x '+fmt(p[0]), t: Math.max(days,3) * p[0] },
+      { k: 'Weekly', d: Math.ceil(days/7)+' week(s) x '+fmt(p[1]), t: Math.ceil(days/7) * p[1] },
+      { k: 'Half month', d: Math.ceil(days/15)+' half month(s) x '+fmt(p[2]), t: Math.ceil(days/15) * p[2] },
+      { k: 'Monthly', d: Math.ceil(days/30)+' month(s) x '+fmt(p[3]), t: Math.ceil(days/30) * p[3] }
+    ];
+    var best = opts.reduce(function(a,b){ return b.t < a.t ? b : a; });
+    out.innerHTML = opts.map(function(o){
+      var isBest = o === best;
+      return '<div class="opt'+(isBest?' best':'')+'"><div><div class="k">'+o.k+(isBest?'<span class="b">CHEAPEST</span>':'')+'</div><div class="d">'+o.d+'</div></div><div class="t">'+fmt(o.t)+'</div></div>';
+    }).join('') + '<div class="calc-note">'+kva+' kVA, '+sh+' HRS, '+days+' day(s). Effective cost of cheapest option: '+fmt(Math.round(best.t / days))+' per day.</div>';
+  }
+
+  // ---- wiring ----
+  ROWS.forEach(function(r){ var o = document.createElement('option'); o.value = r[0]; o.textContent = r[0]+' kVA'; $('cKva').appendChild(o); });
+  $('cKva').value = '100';
+
+  $('q').addEventListener('input', function(e){ state.q = e.target.value; render(); });
+  Array.prototype.forEach.call(document.querySelectorAll('#shSeg button'), function(b){
+    b.addEventListener('click', function(){
+      state.sh = b.getAttribute('data-sh');
+      document.body.classList.remove('sh-12','sh-24');
+      if (state.sh !== 'both') document.body.classList.add('sh-' + state.sh);
+      Array.prototype.forEach.call(document.querySelectorAll('#shSeg button'), function(x){ x.classList.toggle('on', x === b); });
+    });
+  });
+  function setView(v){
+    state.v = v;
+    document.body.classList.toggle('v-cards', v === 'cards');
+    document.body.classList.toggle('v-table', v !== 'cards');
+    Array.prototype.forEach.call(document.querySelectorAll('#vSeg button'), function(x){ x.classList.toggle('on', x.getAttribute('data-v') === v); });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#vSeg button'), function(b){
+    b.addEventListener('click', function(){ setView(b.getAttribute('data-v')); });
+  });
+  var narrow = window.matchMedia && window.matchMedia('(max-width:600px)').matches;
+  setView(narrow ? 'cards' : 'table');
+
+  $('cKva').addEventListener('change', quote);
+  $('cSh').addEventListener('change', quote);
+  $('cDays').addEventListener('input', quote);
+
+  render();
+  quote();
 })();
 </script>
 </body>
