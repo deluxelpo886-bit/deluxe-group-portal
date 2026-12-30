@@ -350,6 +350,33 @@
   .nw-m{font-size:11px;color:var(--muted,#8b95a1);margin-top:3px;}
   .nw-tag{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(240,176,58,.18);color:#f0b03a;margin-right:6px;}
   .nw-empty{font-size:12.5px;color:var(--muted,#8b95a1);margin-top:10px;}
+
+  /* ---- motion pass: only when the person has not asked for reduced motion ---- */
+  @media (prefers-reduced-motion: no-preference){
+    @keyframes dxGlow{0%,100%{opacity:.55;}50%{opacity:1;}}
+    @keyframes dxRain{0%,100%{box-shadow:0 0 0 0 rgba(240,101,90,.45);}60%{box-shadow:0 0 0 8px rgba(240,101,90,0);}}
+    @keyframes dxFade{from{opacity:0;transform:translateX(-6px);}to{opacity:1;transform:none;}}
+    /* a soft glow behind the weather card */
+    .wx{position:relative;overflow:hidden;}
+    .wx::before{content:"";position:absolute;inset:-40% -20% auto auto;width:220px;height:220px;border-radius:50%;
+      background:radial-gradient(circle,rgba(51,198,192,.22),transparent 65%);pointer-events:none;animation:dxGlow 6s ease-in-out infinite;}
+    /* the rain badge gently pulses when rain is likely */
+    .wx-badge.rain{animation:dxRain 1.8s ease-out infinite;}
+    /* press feedback on the big actions and the tiles */
+    a.big:active,a.card:active,.kpi:active{transform:scale(.97);transition-duration:.06s;}
+    /* news items arrive one after another */
+    #nwList > .nw-i{animation:dxFade .42s cubic-bezier(.22,.61,.36,1) both;}
+    #nwList > :nth-child(2){animation-delay:.06s;} #nwList > :nth-child(3){animation-delay:.12s;}
+    #nwList > :nth-child(4){animation-delay:.18s;} #nwList > :nth-child(5){animation-delay:.24s;}
+    #nwList > :nth-child(n+6){animation-delay:.3s;}
+    .nw-i{transition:transform .18s ease,border-color .18s,background .18s;}
+    .nw-i:hover{transform:translateX(3px);}
+    /* the number tiles get a slight lift when they change */
+    .k-num{transition:color .3s ease;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .wx::before,.wx-badge.rain{animation:none !important;}
+  }
 </style>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/portal-sw.js').catch(function(){});});}</script>
 <script src="/alarm.js?v=4" defer></script>
@@ -836,6 +863,35 @@
   }
   nwLoad();
   setInterval(nwLoad, 30*60*1000);
+})();
+</script>
+<script>
+// Counts the home page figures up from zero when they arrive (once per value), unless reduced motion is requested.
+(function(){
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function count(el, to){
+    el._busy = true;
+    var start = performance.now(), dur = 700;
+    function step(t){
+      var p = Math.min(1, (t - start) / dur), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(to * e).toLocaleString('en-US');
+      if (p < 1) requestAnimationFrame(step);
+      else { el.textContent = to.toLocaleString('en-US'); el._busy = false; el._last = String(to); }
+    }
+    requestAnimationFrame(step);
+  }
+  function check(el){
+    if (el._busy) return;
+    var txt = (el.textContent || '').trim().replace(/,/g, '');
+    if (!/^\d+$/.test(txt) || txt === String(el._last || '')) return;
+    var n = Number(txt);
+    el._last = txt;
+    if (!isFinite(n) || n < 2) return;
+    count(el, n);
+  }
+  var nums = document.querySelectorAll('.k-num');
+  var obs = new MutationObserver(function(list){ list.forEach(function(m){ check(m.target.nodeType === 3 ? m.target.parentNode : m.target); }); });
+  nums.forEach(function(el){ obs.observe(el, { childList: true, characterData: true, subtree: true }); });
 })();
 </script>
 </body>
