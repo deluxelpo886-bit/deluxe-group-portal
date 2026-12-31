@@ -57,7 +57,7 @@ function health(p){
   return {estH:estH,hoursLeft:hoursLeft,daysTo:daysTo,state:state,label:label,col:col};
 }
 function esc(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
-function contactLine(p){ return p.contact ? "<br>&#128222; <a href='tel:"+String(p.contact).replace(/[^+0-9]/g,"")+"'>"+esc(p.contact)+"</a>" : ""; }
+function contactLine(p){ if(!p.contact) return ""; var d=(function(c){var d=String(c||'').replace(/\D/g,'');if(d.indexOf('00')===0)d=d.slice(2);if(d.charAt(0)==='0')d='971'+d.slice(1);return d.length>=8?d:'';})(p.contact); return "<br>&#128222; <a href='tel:"+String(p.contact).replace(/[^+0-9]/g,"")+"'>"+esc(p.contact)+"</a>" + (d ? " &middot; <a href='https://wa.me/"+d+"?text="+encodeURIComponent("Dear customer, regarding generator "+p.dg+". Deluxe Heavy Equipment Rental.")+"' target='_blank' rel='noopener'>WhatsApp</a>" : ""); }
 var byDg={};var bounds=[];
 PTS.forEach(function(p){
   var h=health(p);
