@@ -57,6 +57,7 @@ function health(p){
   return {estH:estH,hoursLeft:hoursLeft,daysTo:daysTo,state:state,label:label,col:col};
 }
 function esc(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function contactLine(p){ return p.contact ? "<br>&#128222; <a href='tel:"+String(p.contact).replace(/[^+0-9]/g,"")+"'>"+esc(p.contact)+"</a>" : ""; }
 var byDg={};var bounds=[];
 PTS.forEach(function(p){
   var h=health(p);
@@ -67,10 +68,12 @@ PTS.forEach(function(p){
   var hrs=(h.estH!=null)?("~"+h.estH+" h"+(p.lastH!=null?(" (last svc "+p.lastH+"h)"):"")):"n/a";
   var nxt=(p.nextD?esc(p.nextD):"")+(h.hoursLeft!=null?(" &middot; "+h.hoursLeft+" h left"):"");
   var html="<b>"+esc(p.dg)+"</b> &middot; "+esc(p.kva)+" kVA "+esc(p.brand)+"<br>"+esc(p.status)+(p.customer?("<br>"+esc(p.customer)):"")+(p.location?("<br>"+esc(p.location)):"")+"<br>&#9201; Hours: "+hrs+"<br>&#128295; Next service: "+(nxt||"n/a")+"<br><span class=hb style=\"background:"+h.col+"\">"+h.label+"</span><br><a class=gm href=\""+gm+"\" target=_blank rel=noopener>&#128663; Open in Google Maps</a>";
-  m.bindPopup(html);
+  m.bindPopup(function(){ return html + contactLine(p); });
   byDg[String(p.dg).toUpperCase().replace(/[^0-9]/g,"")]=m; bounds.push([p.lat,p.lon]);
 });
 if(bounds.length)map.fitBounds(bounds,{padding:[30,30]});
+// Customer contacts saved on the fleet map (signed-in staff only; silently skipped otherwise).
+fetch("/api/fleet/overrides",{credentials:"same-origin"}).then(function(r){return r.ok?r.json():null;}).then(function(d){ var ov=(d&&d.overrides)||{}; PTS.forEach(function(p){ var o=ov[String(p.dg).toUpperCase()]; if(o && o.contact!==undefined) p.contact=o.contact||""; }); }).catch(function(){});
 [200,800,2000].forEach(function(t){setTimeout(function(){map.invalidateSize();},t);});
 function truckIcon(){return L.divIcon({className:"",html:"<div class=truck>&#128667;</div>",iconSize:[22,22],iconAnchor:[11,11]});}
 fetch("/api/positions",{credentials:"same-origin"}).then(function(r){return r.ok?r.json():null;}).then(function(d){
