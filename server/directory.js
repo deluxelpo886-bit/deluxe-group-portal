@@ -154,6 +154,7 @@ function load() {
     if (o && o.removed) return; // hidden by the office
     const rec = Object.assign({}, b[dg]);
     if (o) {
+      if (o.contact !== undefined) rec.contact = o.contact || '';
       if (typeof o.lat === 'number') rec.lat = o.lat;
       if (typeof o.lon === 'number') rec.lon = o.lon;
       if (o.coordsLocked) rec.coordsLocked = true;
