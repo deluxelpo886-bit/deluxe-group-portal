@@ -491,18 +491,6 @@
     </div>
   </section>
 
-  <!-- Customers on hire: always available, one WhatsApp chat per customer -->
-  <section class="wx" id="custSec">
-    <div class="wx-top"><div><div class="wx-h">👥 Customers on hire</div><div class="wx-sub">Tap WhatsApp to open each chat, then press send.</div></div></div>
-    <button type="button" class="wx-btn" id="wxList">Show customer list</button>
-    <div id="wxPanel" hidden style="margin-top:12px;"></div>
-  </section>
-
-  <!-- Construction news: upcoming projects, with generator-related items flagged as leads -->
-  <section class="wx" id="nw" hidden>
-    <div class="wx-top"><div><div class="wx-h">🏗️ Construction news &amp; generator leads</div><div class="wx-sub" id="nwSub">Checking…</div></div><span class="wx-badge" id="nwBadge"></span></div>
-    <div class="nw-list" id="nwList"></div>
-  </section>
 
   <!-- Reminders (shown only when there are open reminders) -->
   <div class="sec-h" id="remHead" hidden><h2>⏰ Reminders</h2><span class="rule"></span><span id="remCount" style="color:var(--muted);font-size:12.5px;font-weight:700;"></span></div>
@@ -554,6 +542,7 @@
     <a class="card" href="/hire-status" style="--cbg:rgba(65,201,138,.16)"><div class="chip">📑</div><div class="c-body"><div class="c-title">Hire Status List</div><div class="c-desc">On-hire vs off-hire — returned to yard or still on site. Printable PDF.</div></div></a>
     <a class="card" href="/exec" style="--cbg:rgba(65,201,138,.22)"><div class="chip">📊</div><div class="c-body"><div class="c-title">Executive Cost Dashboard</div><div class="c-desc">Boss view — revenue, cost, profit &amp; margin per genset &amp; company, reconciled to the dirham.</div></div></a>
     <a class="card" href="/profit" style="--cbg:rgba(65,201,138,.16)"><div class="chip">📈</div><div class="c-body"><div class="c-title">Monthly Generator Profit</div><div class="c-desc">Heavy and Energy: income, spares cost and profit per month, for generators.</div></div></a>
+    <a class="card" href="/customers" style="--cbg:rgba(51,198,192,.16)"><div class="chip">👥</div><div class="c-body"><div class="c-title">Customers on hire</div><div class="c-desc">WhatsApp each customer, with the general or rain message ready.</div></div></a>
     <a class="card" href="/costs" style="--cbg:rgba(240,101,90,.16)"><div class="chip">🧮</div><div class="c-body"><div class="c-title">Cost Control</div><div class="c-desc">Every bill, fuel (diesel/petrol), petty cash &amp; loans — tied to each genset. Full cost-to-date.</div></div></a>
     <a class="card" href="/reconcile" style="--cbg:rgba(169,139,230,.18)"><div class="chip">⚖️</div><div class="c-body"><div class="c-title">Reconciliation</div><div class="c-desc">Every dirham in/out in one day-book that balances — export to Tally (XML) or CSV.</div></div></a>
     <a class="card" href="/netsonic" style="--cbg:rgba(51,198,192,.16)"><div class="chip">🔗</div><div class="c-body"><div class="c-title">Netsonic · Status</div><div class="c-desc">ERP link — rental (Heavy) + repair &amp; rewinding (Energy). Live status &amp; field mapping.</div></div></a>
@@ -843,31 +832,6 @@
     var url='https://wa.me/?text='+encodeURIComponent(WX_MSG);
     if(navigator.share){ navigator.share({text:WX_MSG}).catch(function(){ window.open(url,'_blank'); }); }
     else { window.open(url,'_blank'); }
-  });
-  // One WhatsApp chat per customer on hire, each opened by a tap (the message is never sent automatically).
-  var WA_DIGITS=(function(c){var d=String(c||'').replace(/\D/g,'');if(d.indexOf('00')===0)d=d.slice(2);if(d.charAt(0)==='0')d='971'+d.slice(1);return d.length>=8?d:'';});
-  var wl=document.getElementById('wxList');
-  if(wl) wl.addEventListener('click',function(){
-    var panel=document.getElementById('wxPanel'); panel.hidden=false;
-    panel.innerHTML='<div class="wx-alert-s">Loading customers…</div>';
-    var tok=null; try{ tok=localStorage.getItem('deluxeFleetToken'); }catch(e){}
-    // Rain message when the rain alert is showing; otherwise a general message.
-    var GEN_MSG='Dear customer, this is Deluxe Heavy Equipment Rental regarding your generator.';
-    var msg=document.getElementById('wxAlert').hidden ? GEN_MSG : WX_MSG;
-    fetch('/api/fleet/directory',{credentials:'same-origin',cache:'no-store',headers:tok?{Authorization:'Bearer '+tok}:{}})
-      .then(function(r){ if(r.status===401){ panel.innerHTML='<div class="wx-alert-s">Sign in to see the customer list.</div>'; return null; } return r.ok?r.json():null; })
-      .then(function(d){
-        var dir=(d&&d.directory)||{}; var arr=Array.isArray(dir)?dir:Object.keys(dir).map(function(k){ return dir[k]; });
-        var list=arr.filter(function(u){ return u && u.status==='On Hire' && WA_DIGITS(u.contact); })
-          .sort(function(a,b){ return String(a.customer||'').localeCompare(String(b.customer||'')); });
-        if(!list.length){ panel.innerHTML='<div class="wx-alert-s">No customers on hire have a WhatsApp number yet. Add numbers on the Fleet map.</div>'; return; }
-        panel.innerHTML='<div class="wx-alert-s">'+list.length+' customers. Tap WhatsApp to open each chat with the message ready, then press send.</div>'
-          +'<div style="display:grid;gap:8px;">'+list.map(function(u){
-            var href='https://wa.me/'+WA_DIGITS(u.contact)+'?text='+encodeURIComponent(msg);
-            return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line,#2a333c);"><div><b>'+esc(u.customer||'—')+'</b><div style="font-size:12px;color:var(--muted,#8b95a1)">'+esc(u.dg)+' · '+esc(u.contact)+'</div></div><a class="wx-btn" style="text-decoration:none;" href="'+href+'" target="_blank" rel="noopener">WhatsApp</a></div>';
-          }).join('')+'</div>';
-      })
-      .catch(function(){ panel.innerHTML='<div class="wx-alert-s">Could not load the customer list.</div>'; });
   });
   load();
   setInterval(load, 20*60*1000);
