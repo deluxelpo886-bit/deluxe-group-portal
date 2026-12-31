@@ -488,9 +488,14 @@
       <div class="wx-alert-t">Rain expected. Tell customers to keep generator doors closed.</div>
       <div class="wx-alert-s">Tap the button to send the message on WhatsApp to your customer groups.</div>
       <button type="button" class="wx-btn" id="wxShare">📲 Share customer message</button>
-      <button type="button" class="wx-btn" id="wxList" style="margin-left:8px;background:var(--panel,#161d23);color:var(--text,#e8ecef);border:1px solid var(--line,#2a333c);">👥 Customers on hire</button>
-      <div id="wxPanel" hidden style="margin-top:12px;"></div>
     </div>
+  </section>
+
+  <!-- Customers on hire: always available, one WhatsApp chat per customer -->
+  <section class="wx" id="custSec">
+    <div class="wx-top"><div><div class="wx-h">👥 Customers on hire</div><div class="wx-sub">Tap WhatsApp to open each chat, then press send.</div></div></div>
+    <button type="button" class="wx-btn" id="wxList">Show customer list</button>
+    <div id="wxPanel" hidden style="margin-top:12px;"></div>
   </section>
 
   <!-- Construction news: upcoming projects, with generator-related items flagged as leads -->
@@ -846,6 +851,9 @@
     var panel=document.getElementById('wxPanel'); panel.hidden=false;
     panel.innerHTML='<div class="wx-alert-s">Loading customers…</div>';
     var tok=null; try{ tok=localStorage.getItem('deluxeFleetToken'); }catch(e){}
+    // Rain message when the rain alert is showing; otherwise a general message.
+    var GEN_MSG='Dear customer, this is Deluxe Heavy Equipment Rental regarding your generator.';
+    var msg=document.getElementById('wxAlert').hidden ? GEN_MSG : WX_MSG;
     fetch('/api/fleet/directory',{credentials:'same-origin',cache:'no-store',headers:tok?{Authorization:'Bearer '+tok}:{}})
       .then(function(r){ if(r.status===401){ panel.innerHTML='<div class="wx-alert-s">Sign in to see the customer list.</div>'; return null; } return r.ok?r.json():null; })
       .then(function(d){
@@ -855,7 +863,7 @@
         if(!list.length){ panel.innerHTML='<div class="wx-alert-s">No customers on hire have a WhatsApp number yet. Add numbers on the Fleet map.</div>'; return; }
         panel.innerHTML='<div class="wx-alert-s">'+list.length+' customers. Tap WhatsApp to open each chat with the message ready, then press send.</div>'
           +'<div style="display:grid;gap:8px;">'+list.map(function(u){
-            var href='https://wa.me/'+WA_DIGITS(u.contact)+'?text='+encodeURIComponent(WX_MSG);
+            var href='https://wa.me/'+WA_DIGITS(u.contact)+'?text='+encodeURIComponent(msg);
             return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line,#2a333c);"><div><b>'+esc(u.customer||'—')+'</b><div style="font-size:12px;color:var(--muted,#8b95a1)">'+esc(u.dg)+' · '+esc(u.contact)+'</div></div><a class="wx-btn" style="text-decoration:none;" href="'+href+'" target="_blank" rel="noopener">WhatsApp</a></div>';
           }).join('')+'</div>';
       })
