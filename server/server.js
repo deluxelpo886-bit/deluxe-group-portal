@@ -688,7 +688,7 @@ app.post('/api/login', loginLimiter, async (req, res) => {
   // One login for everything: the same sign-in also opens the operations
   // (fleet) session, so the user is NOT asked to sign in again (nor for a
   // second OTP) when they open an ops/fleet page.
-  const bridgeFleetTok = jwt.sign({ sub: 'fleet', role: 'fleet' }, FLEET_SECRET, { expiresIn: '30d' });
+  const bridgeFleetTok = jwt.sign(fleetClaims(isEditorUser(user) ? 'editor' : 'viewer', user.username), FLEET_SECRET, { expiresIn: '30d' });
   setFleetCookie(req, res, bridgeFleetTok);
   res.json({ token, username, isAdmin: !!user.is_admin, fleetToken: bridgeFleetTok });
 });
@@ -708,7 +708,7 @@ app.post('/api/login/verify', loginLimiter, (req, res) => {
   loginOtps.delete(pendingId);
   const token = jwt.sign({ username: rec.username }, JWT_SECRET, { expiresIn: '30m' });
   // One login for everything: also open the operations (fleet) session.
-  const bridgeFleetTok = jwt.sign({ sub: 'fleet', role: 'fleet' }, FLEET_SECRET, { expiresIn: '30d' });
+  const bridgeFleetTok = jwt.sign(fleetClaims(isEditorUser(findUser(rec.username)) ? 'editor' : 'viewer', rec.username), FLEET_SECRET, { expiresIn: '30d' });
   setFleetCookie(req, res, bridgeFleetTok);
   res.json({ token, username: rec.username, isAdmin: rec.isAdmin, fleetToken: bridgeFleetTok });
 });
@@ -990,6 +990,20 @@ const FLEET_PASSWORD = process.env.FLEET_LOGIN_PASSWORD || 'Deluxe123';
 // built-in operations admin. Override with OFFICE_BRIDGE_USER if needed.
 const OFFICE_BRIDGE_USER = (process.env.OFFICE_BRIDGE_USER || 'operations').trim();
 const FLEET_SECRET = (process.env.JWT_SECRET || 'deluxe-fleet-dev-secret-change-me') + '|' + SESSION_SALT;
+// Who may change fleet data. The shared fleet login is view-only; only an editor
+// account can change overrides, hire actions, assets and sites. EDITOR_USERNAMES
+// (comma list) picks the editors; if unset, every admin account is an editor.
+const EDITOR_USERNAMES = (process.env.EDITOR_USERNAMES || '').split(',').map((x) => x.trim()).filter(Boolean);
+function isEditorUser(u) {
+  if (!u) return false;
+  if (EDITOR_USERNAMES.length) return EDITOR_USERNAMES.includes(u.username);
+  return !!u.is_admin;
+}
+function fleetClaims(role, username) {
+  const c = { sub: 'fleet', role: role === 'editor' ? 'editor' : 'viewer' };
+  if (username) c.username = username;
+  return c;
+}
 
 // ---------- Fleet page gating (serve the map's data only to signed-in users) ----------
 // The fleet map used to be served to anyone with the link, with the generator
@@ -1016,9 +1030,16 @@ function setFleetCookie(req, res, token) {
 }
 
 app.post('/api/fleet/login', loginLimiter, async (req, res) => {
-  const email = String((req.body && req.body.email) || '').trim().toLowerCase();
+  const rawId = String((req.body && req.body.email) || '').trim();
+  const email = rawId.toLowerCase();
   const password = String((req.body && req.body.password) || '');
-  if (email !== FLEET_EMAIL || password !== FLEET_PASSWORD) {
+  // An editor signs in here with their own portal ID and password. The shared
+  // fleet login is view-only.
+  const own = rawId ? findUser(rawId) : null;
+  let role = '', username = '';
+  if (own && isEditorUser(own) && bcrypt.compareSync(password, own.password_hash)) { role = 'editor'; username = own.username; }
+  else if (email === FLEET_EMAIL && password === FLEET_PASSWORD) { role = 'viewer'; }
+  if (!role) {
     return res.status(401).json({ error: 'Wrong email or password' });
   }
   // Credentials OK. If the email OTP second factor is active, don't issue a
@@ -1027,7 +1048,7 @@ app.post('/api/fleet/login', loginLimiter, async (req, res) => {
     pruneOtps();
     const code = String(crypto.randomInt(100000, 1000000)); // 6 digits
     const pendingId = crypto.randomBytes(18).toString('hex');
-    loginOtps.set(pendingId, { fleet: true, codeHash: hashCode(code), expires: Date.now() + OTP_TTL_MS, attempts: 0 });
+    loginOtps.set(pendingId, { fleet: true, role, username, codeHash: hashCode(code), expires: Date.now() + OTP_TTL_MS, attempts: 0 });
     try {
       await sendEmail({
         to: OTP_EMAIL,
@@ -1050,13 +1071,13 @@ app.post('/api/fleet/login', loginLimiter, async (req, res) => {
     }
     return res.json({ otpRequired: true, pendingId, sentTo: maskEmail(OTP_EMAIL) });
   }
-  const token = jwt.sign({ sub: 'fleet', role: 'fleet' }, FLEET_SECRET, { expiresIn: '30d' });
+  const token = jwt.sign(fleetClaims(role, username), FLEET_SECRET, { expiresIn: '30d' });
   setFleetCookie(req, res, token);
-  // One login for everything: hand back an office-portal token too, so opening
-  // the main portal does not ask for a second sign-in / OTP.
+  // Only an editor gets an office-portal token, and it is their own. The shared
+  // fleet login gets none, so it cannot act as the office admin.
   let officeToken = '';
-  try { if (findUser(OFFICE_BRIDGE_USER)) officeToken = jwt.sign({ username: OFFICE_BRIDGE_USER }, JWT_SECRET, { expiresIn: '30m' }); } catch (_) {}
-  return res.json({ token, officeToken });
+  if (role === 'editor') { try { officeToken = jwt.sign({ username: username }, JWT_SECRET, { expiresIn: '30m' }); } catch (_) {} }
+  return res.json({ token, officeToken, role: role, username: username });
 });
 
 // Second step of the fleet OTP login: exchange pending id + emailed code for the
@@ -1073,13 +1094,13 @@ app.post('/api/fleet/login/verify', loginLimiter, (req, res) => {
     return res.status(401).json({ error: 'Incorrect code. ' + Math.max(0, left) + ' attempt(s) left.' });
   }
   loginOtps.delete(pendingId);
-  const token = jwt.sign({ sub: 'fleet', role: 'fleet' }, FLEET_SECRET, { expiresIn: '30d' });
+  const token = jwt.sign(fleetClaims(rec.role, rec.username), FLEET_SECRET, { expiresIn: '30d' });
   setFleetCookie(req, res, token);
-  // One login for everything: hand back an office-portal token too, so opening
-  // the main portal does not ask for a second sign-in / OTP.
+  // Only an editor gets an office-portal token, and it is their own. The shared
+  // fleet login gets none, so it cannot act as the office admin.
   let officeToken = '';
-  try { if (findUser(OFFICE_BRIDGE_USER)) officeToken = jwt.sign({ username: OFFICE_BRIDGE_USER }, JWT_SECRET, { expiresIn: '30m' }); } catch (_) {}
-  return res.json({ token, officeToken });
+  if (rec.role === 'editor') { try { officeToken = jwt.sign({ username: rec.username }, JWT_SECRET, { expiresIn: '30m' }); } catch (_) {} }
+  return res.json({ token, officeToken, role: rec.role, username: rec.username });
 });
 
 // Silent upgrade: a visitor who still has a valid Bearer token in localStorage
@@ -1098,9 +1119,10 @@ app.get('/api/fleet/whoami', (req, res) => {
   res.set('Cache-Control', 'no-store');
   const cookie = readCookie(req, FLEET_COOKIE) || '';
   try {
-    jwt.verify(cookie, FLEET_SECRET);
-    const token = jwt.sign({ sub: 'fleet', role: 'fleet' }, FLEET_SECRET, { expiresIn: '30d' });
-    return res.json({ ok: true, token });
+    const p = jwt.verify(cookie, FLEET_SECRET);
+    const c = fleetClaims(p.role, p.username);
+    const token = jwt.sign(c, FLEET_SECRET, { expiresIn: '30d' });
+    return res.json({ ok: true, token, role: c.role, username: c.username || '' });
   } catch (_) {
     return res.status(401).json({ ok: false });
   }
@@ -1118,22 +1140,40 @@ app.post('/api/fleet/logout', (req, res) => {
 // the session dies after 30 minutes with NO activity. Any valid token - the
 // Authorization Bearer, the ?token query, or the session cookie - keeps it alive;
 // a stale Bearer no longer breaks a still-fresh cookie session.
+// Sliding refresh keeps the role the request was authenticated with.
 function refreshFleetCookie(req, res) {
-  try { setFleetCookie(req, res, jwt.sign({ sub: 'fleet', role: 'fleet' }, FLEET_SECRET, { expiresIn: '30d' })); }
+  try { setFleetCookie(req, res, jwt.sign(fleetClaims(req.fleet && req.fleet.role, req.fleet && req.fleet.username), FLEET_SECRET, { expiresIn: '30d' })); }
   catch (_) { /* best-effort */ }
 }
+// Any valid token passes; req.fleet records its role. An editor token wins if
+// both the Bearer and the cookie are present. Tokens from before roles existed
+// carry no role and count as viewers, so editors sign in once after this update.
 function fleetAuthValid(req) {
   const auth = req.get('authorization') || '';
   const bearer = auth.startsWith('Bearer ') ? auth.slice(7) : (req.query.token || '');
+  let found = null;
   for (const t of [bearer, readCookie(req, FLEET_COOKIE) || '']) {
     if (!t) continue;
-    try { jwt.verify(t, FLEET_SECRET); return true; } catch (_) { /* try next */ }
+    try {
+      const p = jwt.verify(t, FLEET_SECRET);
+      const who = { role: p.role === 'editor' ? 'editor' : 'viewer', username: p.username || '' };
+      if (!found || who.role === 'editor') found = who;
+    } catch (_) { /* try next */ }
   }
-  return false;
+  if (!found) return false;
+  req.fleet = found;
+  return true;
 }
 function fleetProtect(req, res, next) {
   if (!fleetAuthValid(req)) return res.status(401).json({ error: 'login required' });
   refreshFleetCookie(req, res);   // slide the 30-min inactivity window forward
+  return next();
+}
+// Fleet data changes: only an editor token may write.
+function fleetEditor(req, res, next) {
+  if (!fleetAuthValid(req)) return res.status(401).json({ error: 'login required' });
+  if (req.fleet.role !== 'editor') return res.status(403).json({ error: 'View only: sign in with your own ID to make changes.' });
+  refreshFleetCookie(req, res);
   return next();
 }
 
@@ -1940,7 +1980,7 @@ app.get('/api/fleet/overrides', fleetProtect, (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json({ overrides: overrides.getAll() });
 });
-app.post('/api/fleet/override', fleetProtect, (req, res) => {
+app.post('/api/fleet/override', fleetEditor, (req, res) => {
   try {
     const body = req.body || {};
     const dg = String(body.dg || '').trim().toUpperCase();
@@ -1954,7 +1994,7 @@ app.post('/api/fleet/override', fleetProtect, (req, res) => {
 // Hire actions from the map: off-hire (return to yard or pending collection),
 // and replacing a unit on a hire contract. Writes the hire status AND the map
 // position/customer/status overrides, so the change shows on the map at once.
-app.post('/api/fleet/hire-action', fleetProtect, (req, res) => {
+app.post('/api/fleet/hire-action', fleetEditor, (req, res) => {
   try {
     const b = req.body || {};
     const action = String(b.action || '');
@@ -2001,7 +2041,7 @@ app.post('/api/fleet/hire-action', fleetProtect, (req, res) => {
 });
 
 // Clear a unit's override entirely (revert to the base list).
-app.post('/api/fleet/override/clear', fleetProtect, (req, res) => {
+app.post('/api/fleet/override/clear', fleetEditor, (req, res) => {
   const dg = String((req.body || {}).dg || '').trim().toUpperCase();
   if (!dg) return res.status(400).json({ error: 'DG number is required' });
   const cleared = overrides.clear(dg);
@@ -2032,7 +2072,7 @@ app.get('/api/fleet/backup', fleetProtect, (req, res) => {
 });
 
 // On-hire / off-hire status for a generator.
-app.post('/api/hire/set', fleetProtect, (req, res) => {
+app.post('/api/hire/set', fleetEditor, (req, res) => {
   try { res.json({ ok: true, entry: hire.setStatus(req.body || {}) }); }
   catch (e) { res.status(400).json({ error: (e && e.message) || 'Invalid' }); }
 });
@@ -2149,7 +2189,7 @@ app.get('/api/assets', fleetProtect, (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json({ assets: assetMaster.getAll(), companies: assetMaster.COMPANIES, statuses: assetMaster.STATUSES });
 });
-app.post('/api/assets/add', fleetProtect, (req, res) => {
+app.post('/api/assets/add', fleetEditor, (req, res) => {
   try {
     // Include hidden (deleted) units too, so a deleted DG is restored, not duplicated.
     const existing = new Set([...Object.keys(directory.getMap()), ...assetMaster.getAll().map((x) => x.dg)]);
@@ -2163,13 +2203,13 @@ app.post('/api/assets/add', fleetProtect, (req, res) => {
     res.status(400).json({ error: (e && e.message) || 'Could not add generator' });
   }
 });
-app.post('/api/assets/remove', fleetProtect, (req, res) => {
+app.post('/api/assets/remove', fleetEditor, (req, res) => {
   res.json({ ok: assetMaster.remove((req.body || {}).dg) });
 });
 // Edit any unit's details (built in or added from the asset master). Changes are
 // stored as overrides, so they survive restarts and deploys, and every page reads
 // them through the same directory (dashboard, home, map, service lists).
-app.post('/api/assets/details', fleetProtect, (req, res) => {
+app.post('/api/assets/details', fleetEditor, (req, res) => {
   const b = req.body || {};
   const dg = String(b.dg || '').trim().toUpperCase();
   if (!/^DG-\d{1,5}$/.test(dg)) return res.status(400).json({ error: 'DG number must look like DG-874' });
@@ -2202,13 +2242,13 @@ app.post('/api/assets/details', fleetProtect, (req, res) => {
 
 // Delete = hide the unit everywhere (map, dashboard, home, plan). Nothing is
 // erased, so Restore brings it back with its history.
-app.post('/api/assets/delete', fleetProtect, (req, res) => {
+app.post('/api/assets/delete', fleetEditor, (req, res) => {
   const dg = String((req.body || {}).dg || '').trim().toUpperCase();
   if (!/^DG-\d{1,5}$/.test(dg)) return res.status(400).json({ error: 'DG number must look like DG-874' });
   overrides.set(dg, { removed: true }, 'office');
   return res.json({ ok: true, dg, removed: true });
 });
-app.post('/api/assets/restore', fleetProtect, (req, res) => {
+app.post('/api/assets/restore', fleetEditor, (req, res) => {
   const dg = String((req.body || {}).dg || '').trim().toUpperCase();
   if (!/^DG-\d{1,5}$/.test(dg)) return res.status(400).json({ error: 'DG number must look like DG-874' });
   overrides.set(dg, { removed: false }, 'office');
@@ -2606,11 +2646,11 @@ app.get('/api/sites', fleetProtect, (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json({ sites: sites.getAll(), dustLevels: sites.DUST_LEVELS, rates: sites.RATES });
 });
-app.post('/api/sites/save', fleetProtect, (req, res) => {
+app.post('/api/sites/save', fleetEditor, (req, res) => {
   try { res.json({ ok: true, site: sites.save(req.body || {}) }); }
   catch (e) { res.status(400).json({ error: (e && e.message) || 'Invalid' }); }
 });
-app.post('/api/sites/remove', fleetProtect, (req, res) => {
+app.post('/api/sites/remove', fleetEditor, (req, res) => {
   sites.remove((req.body || {}).id);
   res.json({ ok: true });
 });
