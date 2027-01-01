@@ -186,6 +186,8 @@ function load() {
     if (o.kva != null && isFinite(Number(o.kva))) out[dg].kva = Number(o.kva);
     if (o.serial) out[dg].serial = o.serial;
     if (o.status) out[dg].status = o.status;
+    if (o.statusAt) out[dg].statusAt = o.statusAt;
+    if (o.hireEnd) out[dg].hireEnd = String(o.hireEnd).slice(0, 10);
     if (o.company) out[dg].company = o.company;
     if (o.rate != null && isFinite(Number(o.rate))) out[dg].rate = Number(o.rate);
     if (o.location) { out[dg].location = o.location; out[dg].zone = zoneOf(o.location); }

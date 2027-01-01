@@ -582,6 +582,10 @@
         <input type="tel" id="f_contact" placeholder="e.g. 050 123 4567">
       </div>
       <div class="field" style="grid-column:1/3;">
+        <label>Hire end date (contract)</label>
+        <input type="date" id="f_hire_end">
+      </div>
+      <div class="field" style="grid-column:1/3;">
         <label>Location</label>
         <input type="text" id="f_location" placeholder="e.g. Mussafah">
       </div>
@@ -727,6 +731,7 @@ function mergeOverrides(ovMap){
     if(o.location){ r.location=o.location; }
     if(o.customer){ r.customer=o.customer; }
     if(o.contact!==undefined){ r.contact=o.contact||''; }
+    if(o.hireEnd){ r.hireEnd=o.hireEnd; }
     if(o.status){ r.status=o.status; }
     if(o.brand){ r.brand=o.brand; }
     if(o.kva!=null && isFinite(Number(o.kva))){ r.kva=Number(o.kva); }
@@ -1640,7 +1645,7 @@ function openAdd(){
   editingIndex = null;
   document.getElementById('modalTitle').textContent = 'Add generator';
   document.getElementById('modalDelete').style.display='none';
-  ['f_dg','f_customer','f_contact','f_location','f_lat','f_lon','f_brand','f_division','f_technician','f_maps_link'].forEach(id=>document.getElementById(id).value='');
+  ['f_dg','f_customer','f_contact','f_location','f_lat','f_lon','f_brand','f_division','f_technician','f_maps_link','f_hire_end'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('f_kva').value='';
   document.getElementById('f_company').value='Heavy';
   document.getElementById('f_status').value='Available';
@@ -1650,7 +1655,7 @@ function openAdd(){
   document.getElementById('f_hours').value='';
   document.getElementById('f_hours_date').value='';
   document.getElementById('latLockBadge').style.display='none';
-  modalLoaded = {hours:'',hoursDate:'',nextService:'',lat:'',lon:'',location:'',customer:'',contact:''};
+  modalLoaded = {hours:'',hoursDate:'',nextService:'',lat:'',lon:'',location:'',customer:'',contact:'',status:'',hireEnd:''};
   overlay.style.display='flex';
 }
 window.openEdit = function(idx){
@@ -1664,6 +1669,7 @@ window.openEdit = function(idx){
   document.getElementById('f_status').value=r.status||'Available';
   document.getElementById('f_customer').value=r.customer||'';
   document.getElementById('f_contact').value=r.contact||'';
+  document.getElementById('f_hire_end').value=r.hireEnd||'';
   document.getElementById('f_location').value=r.location||'';
   document.getElementById('f_brand').value=r.brand||'';
   document.getElementById('f_division').value=r.division||'';
@@ -1687,6 +1693,8 @@ window.openEdit = function(idx){
     location: document.getElementById('f_location').value,
     customer: document.getElementById('f_customer').value,
     contact: document.getElementById('f_contact').value,
+    status: document.getElementById('f_status').value,
+    hireEnd: document.getElementById('f_hire_end').value,
   };
   overlay.style.display='flex';
 }
@@ -1771,6 +1779,10 @@ document.getElementById('modalSave').addEventListener('click', ()=>{
   if(locVal !== (modalLoaded.location||'').trim()){ patch.location = locVal || null; changed = true; }
   if(custVal !== (modalLoaded.customer||'').trim()){ patch.customer = custVal || null; changed = true; }
   if(contactVal !== (modalLoaded.contact||'').trim()){ patch.contact = contactVal || null; changed = true; }
+  const hireVal = document.getElementById('f_hire_end').value;
+  if(hireVal !== modalLoaded.hireEnd){ patch.hireEnd = hireVal || null; changed = true; }
+  const statusVal = document.getElementById('f_status').value;
+  if(statusVal !== modalLoaded.status){ patch.status = statusVal || null; changed = true; }
   if(changed){ saveOverride(patch).catch(function(e){ alert('Saved on the map, but the server copy failed ('+e.message+'). It may not survive a reload — try Save again.'); }); }
 });
 

@@ -16,6 +16,7 @@ const path = require('path');
 
 const SEED = path.join(__dirname, 'seed', 'machinery-2026-12-30.txt');
 const GEN = /^DG-\d+$/;
+const CENTRE = /^G-\d+$/;
 const COMPANY = { SAL1: 'Heavy', ISS1: 'Heavy', SAL2: 'Energy', ISS2: 'Energy' };
 
 let rows = []; // { type, unit, month, doc, company, amount }
@@ -53,12 +54,19 @@ function summary(month) {
   const mm = String(month || '').trim();
   const out = { month: mm, companies: {}, excluded: { income: 0, cost: 0, lines: 0 } };
   ['Heavy', 'Energy'].forEach((c) => {
-    out.companies[c] = { income: 0, cost: 0, profit: 0, incomeLines: 0, costLines: 0, generators: 0 };
+    out.companies[c] = { income: 0, cost: 0, profit: 0, incomeLines: 0, costLines: 0, generators: 0, costCentre: 0 };
   });
   const seen = new Set();
   rows.forEach((r) => {
     if (r.month !== mm) return;
     if (!out.companies[r.company]) return;
+    // Energy books its spares to G-number cost centres (not DG units). Those
+    // costs belong to the company, so they count as Energy cost, shown apart.
+    if (!GEN.test(r.unit) && r.company === 'Energy' && r.type !== 'INV' && CENTRE.test(r.unit)) {
+      const e = out.companies.Energy;
+      e.cost += r.amount; e.costLines += 1; e.costCentre += r.amount;
+      return;
+    }
     if (!GEN.test(r.unit)) { out.excluded.lines += 1; r.type === 'INV' ? (out.excluded.income += r.amount) : (out.excluded.cost += r.amount); return; }
     const c = out.companies[r.company];
     if (r.type === 'INV') { c.income += r.amount; c.incomeLines += 1; }
@@ -67,7 +75,7 @@ function summary(month) {
   });
   Object.keys(out.companies).forEach((k) => {
     const c = out.companies[k];
-    c.income = r2(c.income); c.cost = r2(c.cost); c.profit = r2(c.income - c.cost);
+    c.income = r2(c.income); c.cost = r2(c.cost); c.profit = r2(c.income - c.cost); c.costCentre = r2(c.costCentre);
     c.generators = [...seen].filter((x) => x.indexOf(k + '|') === 0).length;
   });
   out.excluded.income = r2(out.excluded.income); out.excluded.cost = r2(out.excluded.cost);
