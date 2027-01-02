@@ -331,7 +331,7 @@
       return p.role === 'editor' ? 'editor' : 'viewer';
     } catch (e) { return ''; }
   }
-  var WRITE = /\/api\/(fleet\/override(\/clear)?|fleet\/hire-action|hire\/set|assets\/(add|remove|details|delete|restore)|sites\/(save|remove))(\?|$)/;
+  var WRITE = /\/api\/(fleet\/override(\/clear)?|sites\/(save|remove))(\?|$)/;
   var orig = window.fetch;
   window.fetch = function (input, init) {
     var url = typeof input === 'string' ? input : ((input && input.url) || '');
