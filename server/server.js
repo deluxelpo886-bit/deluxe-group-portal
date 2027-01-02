@@ -3277,13 +3277,19 @@ app.get('/api/management/summary', fleetProtect, async (req, res) => {
     const dir = directory.getMap();
     const hireMap = hire.getMap();
     const dgs = Object.keys(dir);
-    let onHire = 0;
-    dgs.forEach((dg) => {
+    // Same order as the fleet map: a status saved for the unit wins, then its
+    // hire record, then the built-in status. Off-Fleet units are not counted.
+    const ovAll = overrides.getAll();
+    const effectiveStatus = (dg) => {
+      const o = ovAll[dg];
+      if (o && o.status) return String(o.status);
       const h = hireMap[dg];
-      const on = h ? !h.offHire : String(dir[dg].status || '').toLowerCase() === 'on hire';
-      if (on) onHire += 1;
-    });
-    const fleet = { total: dgs.length, onHire, inYard: dgs.length - onHire, utilisation: dgs.length ? Math.round((onHire / dgs.length) * 100) : 0 };
+      if (h) return h.offHire ? 'Off Hire' : 'On Hire';
+      return String(dir[dg].status || '');
+    };
+    const counted = dgs.filter((dg) => effectiveStatus(dg) !== 'Off-Fleet');
+    const onHire = counted.filter((dg) => effectiveStatus(dg) === 'On Hire').length;
+    const fleet = { total: counted.length, onHire, inYard: counted.length - onHire, utilisation: counted.length ? Math.round((onHire / counted.length) * 100) : 0 };
 
     // Money (to date, from the imported Tally and Netsonic records).
     const incomeTotal = r2(sum(Object.values(income.totalsByDg())));
