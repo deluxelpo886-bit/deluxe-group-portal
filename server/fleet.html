@@ -345,19 +345,6 @@
     }
     return orig.apply(this, arguments);
   };
-  function banner() {
-    var show = role() === 'viewer';
-    var b = document.getElementById('viewerBanner');
-    if (show && !b) {
-      b = document.createElement('div');
-      b.id = 'viewerBanner';
-      b.textContent = 'View only. Sign in with your own ID to change fleet data.';
-      b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#7a4b00;color:#fff;font:600 12px/1.4 system-ui,sans-serif;padding:6px 12px;text-align:center;';
-      document.body.appendChild(b);
-    } else if (!show && b) { b.remove(); }
-  }
-  setInterval(banner, 1500);
-  document.addEventListener('DOMContentLoaded', banner);
 })();
 </script>
 <div class="wrap">
