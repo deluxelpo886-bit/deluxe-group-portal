@@ -1171,6 +1171,14 @@ function fleetProtect(req, res, next) {
   refreshFleetCookie(req, res);   // slide the 30-min inactivity window forward
   return next();
 }
+// Temporary: hire actions and asset changes accept any signed-in user until
+// editor accounts are set up. Set OPEN_FLEET_ACTIONS=off on Render to turn this
+// off and require an editor login again.
+const OPEN_FLEET_ACTIONS = !/^(0|false|off|no)$/i.test(String(process.env.OPEN_FLEET_ACTIONS || 'on').trim());
+function fleetActionWriter(req, res, next) {
+  return OPEN_FLEET_ACTIONS ? fleetProtect(req, res, next) : fleetEditor(req, res, next);
+}
+
 // Fleet data changes: only an editor token may write.
 function fleetEditor(req, res, next) {
   if (!fleetAuthValid(req)) return res.status(401).json({ error: 'login required' });
@@ -1997,7 +2005,7 @@ app.post('/api/fleet/override', fleetEditor, (req, res) => {
 // Hire actions from the map: off-hire (return to yard or pending collection),
 // and replacing a unit on a hire contract. Writes the hire status AND the map
 // position/customer/status overrides, so the change shows on the map at once.
-app.post('/api/fleet/hire-action', fleetEditor, (req, res) => {
+app.post('/api/fleet/hire-action', fleetActionWriter, (req, res) => {
   try {
     const b = req.body || {};
     const action = String(b.action || '');
@@ -2075,7 +2083,7 @@ app.get('/api/fleet/backup', fleetProtect, (req, res) => {
 });
 
 // On-hire / off-hire status for a generator.
-app.post('/api/hire/set', fleetEditor, (req, res) => {
+app.post('/api/hire/set', fleetActionWriter, (req, res) => {
   try { res.json({ ok: true, entry: hire.setStatus(req.body || {}) }); }
   catch (e) { res.status(400).json({ error: (e && e.message) || 'Invalid' }); }
 });
@@ -2192,7 +2200,7 @@ app.get('/api/assets', fleetProtect, (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json({ assets: assetMaster.getAll(), companies: assetMaster.COMPANIES, statuses: assetMaster.STATUSES });
 });
-app.post('/api/assets/add', fleetEditor, (req, res) => {
+app.post('/api/assets/add', fleetActionWriter, (req, res) => {
   try {
     // Include hidden (deleted) units too, so a deleted DG is restored, not duplicated.
     const existing = new Set([...Object.keys(directory.getMap()), ...assetMaster.getAll().map((x) => x.dg)]);
@@ -2206,13 +2214,13 @@ app.post('/api/assets/add', fleetEditor, (req, res) => {
     res.status(400).json({ error: (e && e.message) || 'Could not add generator' });
   }
 });
-app.post('/api/assets/remove', fleetEditor, (req, res) => {
+app.post('/api/assets/remove', fleetActionWriter, (req, res) => {
   res.json({ ok: assetMaster.remove((req.body || {}).dg) });
 });
 // Edit any unit's details (built in or added from the asset master). Changes are
 // stored as overrides, so they survive restarts and deploys, and every page reads
 // them through the same directory (dashboard, home, map, service lists).
-app.post('/api/assets/details', fleetEditor, (req, res) => {
+app.post('/api/assets/details', fleetActionWriter, (req, res) => {
   const b = req.body || {};
   const dg = String(b.dg || '').trim().toUpperCase();
   if (!/^DG-\d{1,5}$/.test(dg)) return res.status(400).json({ error: 'DG number must look like DG-874' });
@@ -2245,13 +2253,13 @@ app.post('/api/assets/details', fleetEditor, (req, res) => {
 
 // Delete = hide the unit everywhere (map, dashboard, home, plan). Nothing is
 // erased, so Restore brings it back with its history.
-app.post('/api/assets/delete', fleetEditor, (req, res) => {
+app.post('/api/assets/delete', fleetActionWriter, (req, res) => {
   const dg = String((req.body || {}).dg || '').trim().toUpperCase();
   if (!/^DG-\d{1,5}$/.test(dg)) return res.status(400).json({ error: 'DG number must look like DG-874' });
   overrides.set(dg, { removed: true }, 'office');
   return res.json({ ok: true, dg, removed: true });
 });
-app.post('/api/assets/restore', fleetEditor, (req, res) => {
+app.post('/api/assets/restore', fleetActionWriter, (req, res) => {
   const dg = String((req.body || {}).dg || '').trim().toUpperCase();
   if (!/^DG-\d{1,5}$/.test(dg)) return res.status(400).json({ error: 'DG number must look like DG-874' });
   overrides.set(dg, { removed: false }, 'office');
