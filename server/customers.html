@@ -6,16 +6,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Customers on hire — Deluxe</title>
 <style>
-  :root{--bg:#0f1418;--panel:#161d23;--line:#2a333c;--text:#e8ecef;--muted:#8b95a1;--gold:#e8a13a;--wa:#25D366;--bad:#f0655a;}
-  @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#f5f6f8;--panel:#fff;--line:#d9dde3;--text:#1b2127;--muted:#5d6670;--gold:#b87300;--wa:#1f9d4d;--bad:#c0392b;}}
+  :root{--bg:#0f1418;--panel:#161d23;--line:#2a333c;--text:#e8ecef;--muted:#8b95a1;--gold:#e8a13a;--wa:#25D366;--bad:#f0655a;--ok:#41c98a;}
+  @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#f5f6f8;--panel:#fff;--line:#d9dde3;--text:#1b2127;--muted:#5d6670;--gold:#b87300;--wa:#1f9d4d;--bad:#c0392b;--ok:#1f8a55;}}
   *{box-sizing:border-box;}
   body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,Segoe UI,Roboto,sans-serif;padding:16px;}
   h1{font-size:20px;margin:0;}
+  h2{font-size:14px;margin:22px 0 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;}
   .sub{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.5;}
   .top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
   .btn{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-weight:700;font-size:13px;text-decoration:none;cursor:pointer;}
-  .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;margin-bottom:12px;}
-  .seg button{background:var(--panel);color:var(--muted);border:0;padding:9px 13px;font-weight:700;font-size:13px;cursor:pointer;}
+  .seg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:9px;overflow:hidden;margin-bottom:12px;}
+  .seg button{flex:1 1 auto;background:var(--panel);color:var(--muted);border:0;padding:9px 12px;font-weight:700;font-size:13px;cursor:pointer;}
   .seg button+button{border-left:1px solid var(--line);}
   .seg button.on{background:var(--gold);color:#1a1300;}
   .note{font-size:12.5px;color:var(--muted);margin:6px 0 12px;line-height:1.5;}
@@ -23,6 +24,10 @@
   .row b{font-size:15px;}
   .row small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px;word-break:break-word;}
   .wa{background:var(--wa);color:#fff;text-decoration:none;border-radius:10px;padding:10px 14px;font-weight:800;font-size:13.5px;white-space:nowrap;}
+  .tag{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 7px;margin-left:6px;background:var(--line);color:var(--text);}
+  .tag.bad{background:var(--bad);color:#fff;}
+  .tag.ok{background:var(--ok);color:#fff;}
+  .log{font-size:12.5px;color:var(--muted);padding:7px 0;border-bottom:1px solid var(--line);}
   .empty{color:var(--muted);font-size:14px;padding:16px 0;}
   .err{color:var(--bad);font-size:14px;padding:12px 0;}
 </style>
@@ -31,60 +36,126 @@
   <div class="top">
     <div>
       <h1>👥 Customers on hire</h1>
-      <div class="sub">Tap WhatsApp to open each customer's chat with the message ready, then press send. Nothing is sent automatically.</div>
+      <div class="sub">Tap WhatsApp to open the chat with the message ready, then press send. Nothing is sent automatically. Each tap is written to the log below.</div>
     </div>
     <a class="btn" href="/menu">☰ Menu</a>
   </div>
 
   <div class="seg" role="group" aria-label="Message">
-    <button type="button" id="mGen" class="on">General message</button>
+    <button type="button" id="mGen" class="on">General</button>
     <button type="button" id="mRain">Rain alert</button>
+    <button type="button" id="mSvc">Service due</button>
+    <button type="button" id="mCon">Contract ending</button>
   </div>
 
   <div id="list"><div class="empty">Loading…</div></div>
 
+  <h2>Messages opened (latest 30)</h2>
+  <div id="log"><div class="empty">Loading…</div></div>
+
+<script src="/outbox.js"></script>
 <script>
 (function(){
   var GEN='Dear customer, this is Deluxe Heavy Equipment Rental regarding your generator.';
   var RAIN='Dear customer, rain is expected in the UAE in the next 24 hours. Please keep the generator doors closed and make sure the unit is protected from water. Thank you, Deluxe Energy Solutions.';
-  var mode='gen', units=[];
+  function svcText(dg){ return 'Dear customer, the routine service for generator '+dg+' is due. Please contact us to schedule a visit. Thank you, Deluxe Heavy Equipment Rental.'; }
+  function conText(dg,endDate){ return 'Dear customer, the hire contract for generator '+dg+' ends on '+endDate+'. Please let us know if you would like to extend it or arrange the return. Thank you, Deluxe Heavy Equipment Rental.'; }
+  var mode='gen', units=[], svcList=[], conList=[];
+
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   // Numbers in WhatsApp format (UAE: 05x becomes 9715x).
   function waDigits(n){ var d=String(n||'').replace(/\D/g,''); if(d.indexOf('00')===0) d=d.slice(2); if(d.charAt(0)==='0') d='971'+d.slice(1); return d.length>=8?d:''; }
+  function api(url){
+    var t=''; try{ t=localStorage.getItem('deluxeFleetToken')||''; }catch(e){}
+    return fetch(url,{credentials:'same-origin',cache:'no-store',headers:t?{Authorization:'Bearer '+t}:{}});
+  }
+  // Tapping WhatsApp opens the chat; the tap is also written to the log.
+  function logTap(kind,u){
+    if(window.Outbox) window.Outbox.send('/api/outreach/log',{kind:kind,dg:u.dg,customer:u.customer||'',phone:u.contact||''}).then(loadLog);
+  }
+  function row(u,msg,kind,extra){
+    var href='https://wa.me/'+waDigits(u.contact)+'?text='+encodeURIComponent(msg);
+    return '<div class="row"><div><b>'+esc(u.customer||'—')+'</b>'+(extra||'')+'<small>'+esc(u.dg)+' · '+esc(u.contact)+'</small></div>'
+      +'<a class="wa" href="'+href+'" target="_blank" rel="noopener" data-kind="'+kind+'" data-dg="'+esc(u.dg)+'">WhatsApp</a></div>';
+  }
   function draw(){
+    var box=document.getElementById('list');
+    if(mode==='svc'){
+      if(!svcList.length){ box.innerHTML='<div class="empty">No on-hire generators are due for service right now.</div>'; return; }
+      var withNum=svcList.filter(function(u){ return waDigits(u.contact); });
+      box.innerHTML='<div class="note">'+svcList.length+' due or to confirm · '+withNum.length+' with a customer number</div>'
+        + svcList.map(function(u){ return waDigits(u.contact)?row(u,svcText(u.dg),'service','<span class="tag bad">'+esc(u.state==='due'?'Due':'Confirm')+'</span>'):''; }).join('');
+      return;
+    }
+    if(mode==='con'){
+      if(!conList.length){ box.innerHTML='<div class="empty">No hire contracts end in the next 14 days, and none are overdue.</div>'; return; }
+      box.innerHTML='<div class="note">'+conList.length+' contracts ending in the next 14 days, or already ended</div>'
+        + conList.map(function(u){
+          var when = u.daysLeft<0 ? ('<span class="tag bad">ended '+(-u.daysLeft)+'d ago</span>') : (u.daysLeft===0 ? '<span class="tag bad">ends today</span>' : ('<span class="tag">in '+u.daysLeft+'d · '+esc(u.hireEnd)+'</span>'));
+          return waDigits(u.contact)?row(u,conText(u.dg,u.hireEnd),'contract',when):'';
+        }).join('');
+      return;
+    }
     var msg = mode==='rain' ? RAIN : GEN;
+    var kind = mode==='rain' ? 'rain' : 'general';
     var list = units.filter(function(u){ return waDigits(u.contact); });
-    var box = document.getElementById('list');
     if(!list.length){ box.innerHTML='<div class="empty">No customers on hire have a WhatsApp number yet. Add numbers on the Fleet map.</div>'; return; }
-    box.innerHTML = '<div class="note">'+list.length+' customers on hire</div>' + list.map(function(u){
-      var href='https://wa.me/'+waDigits(u.contact)+'?text='+encodeURIComponent(msg);
-      return '<div class="row"><div><b>'+esc(u.customer||'—')+'</b><small>'+esc(u.dg)+' · '+esc(u.contact)+'</small></div>'
-        +'<a class="wa" href="'+href+'" target="_blank" rel="noopener">WhatsApp</a></div>';
-    }).join('');
+    box.innerHTML = '<div class="note">'+list.length+' customers on hire</div>' + list.map(function(u){ return row(u,msg,kind,''); }).join('');
   }
   function setMode(m){
     mode=m;
-    document.getElementById('mGen').classList.toggle('on', m==='gen');
-    document.getElementById('mRain').classList.toggle('on', m==='rain');
+    ['Gen','Rain','Svc','Con'].forEach(function(k){ document.getElementById('m'+k).classList.toggle('on', mode===k.toLowerCase()); });
     draw();
   }
-  document.getElementById('mGen').addEventListener('click', function(){ setMode('gen'); });
-  document.getElementById('mRain').addEventListener('click', function(){ setMode('rain'); });
-  var tok=null; try{ tok=localStorage.getItem('deluxeFleetToken'); }catch(e){}
-  fetch('/api/fleet/directory',{credentials:'same-origin',cache:'no-store',headers:tok?{Authorization:'Bearer '+tok}:{}})
-    .then(function(r){
-      if(r.status===401){ location.href='/menu'; return null; }
-      return r.ok ? r.json() : null;
-    })
-    .then(function(d){
-      if(!d) return;
-      var dir=d.directory||{};
-      var arr=Array.isArray(dir)?dir:Object.keys(dir).map(function(k){ return dir[k]; });
-      units=arr.filter(function(u){ return u && u.status==='On Hire'; })
-        .sort(function(a,b){ return String(a.customer||'').localeCompare(String(b.customer||'')); });
-      draw();
-    })
-    .catch(function(){ document.getElementById('list').innerHTML='<div class="err">Could not load the customer list.</div>'; });
+  ['Gen','Rain','Svc','Con'].forEach(function(k){ document.getElementById('m'+k).addEventListener('click', function(){ setMode(k.toLowerCase()); }); });
+
+  // Tap logging: one handler for every WhatsApp button.
+  document.getElementById('list').addEventListener('click', function(e){
+    var a=e.target.closest && e.target.closest('a.wa'); if(!a) return;
+    var dg=a.getAttribute('data-dg'), kind=a.getAttribute('data-kind');
+    var u=findUnit(dg); if(u) logTap(kind,u);
+  });
+  function findUnit(dg){
+    var all=units.concat(svcList,conList);
+    for(var i=0;i<all.length;i++){ if(all[i].dg===dg) return all[i]; }
+    return null;
+  }
+
+  function loadLog(){
+    api('/api/outreach?limit=30').then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+      var box=document.getElementById('log');
+      if(!d){ box.innerHTML='<div class="err">Could not load the log.</div>'; return; }
+      if(!d.items || !d.items.length){ box.innerHTML='<div class="empty">Nothing opened yet.</div>'; return; }
+      var names={general:'General',rain:'Rain alert',service:'Service due',contract:'Contract ending'};
+      box.innerHTML=d.items.map(function(x){
+        var t=new Date(x.at).toLocaleString('en-GB',{timeZone:'Asia/Dubai',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+        return '<div class="log">'+esc(t)+' · '+esc(names[x.kind]||x.kind)+' · '+esc(x.dg)+' · '+esc(x.customer||'—')+' · by '+esc(x.by||'—')+'</div>';
+      }).join('');
+    }).catch(function(){ document.getElementById('log').innerHTML='<div class="err">Could not load the log.</div>'; });
+  }
+
+  Promise.all([
+    api('/api/fleet/directory').then(function(r){ if(r.status===401){ location.href='/menu'; return null; } return r.ok?r.json():null; }),
+    api('/api/service/status').then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; }),
+    api('/api/contracts/ending?days=14').then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; })
+  ]).then(function(res){
+    var d=res[0]; if(!d) return;
+    var dir=d.directory||{};
+    var arr=Array.isArray(dir)?dir:Object.keys(dir).map(function(k){ return dir[k]; });
+    var byDg={}; arr.forEach(function(u){ if(u) byDg[u.dg]=u; });
+    units=arr.filter(function(u){ return u && u.status==='On Hire'; })
+      .sort(function(a,b){ return String(a.customer||'').localeCompare(String(b.customer||'')); });
+    // Service due: due or to-confirm generators that are on hire, joined to the customer.
+    var svc=(res[1]&&res[1].generators)||[];
+    svcList=svc.filter(function(g){ return !g.offHire && g.due && (g.due.state==='due'||g.due.state==='confirm'); })
+      .map(function(g){ var u=byDg[g.dg]||{}; return { dg:g.dg, state:g.due.state, customer:u.customer||'', contact:u.contact||'', status:u.status||'' }; })
+      .filter(function(u){ return u.status==='On Hire'; });
+    conList=((res[2]&&res[2].items)||[]).map(function(c){ return { dg:c.dg, customer:c.customer, contact:c.contact, hireEnd:c.hireEnd, daysLeft:c.daysLeft }; });
+    draw();
+  }).catch(function(){ document.getElementById('list').innerHTML='<div class="err">Could not load the customer list.</div>'; });
+
+  loadLog();
+  window.addEventListener('outbox:sent', loadLog);
 })();
 </script>
 </body>

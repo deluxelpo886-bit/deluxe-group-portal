@@ -83,6 +83,9 @@ const delivery = require('./delivery');
 const returnNote = require('./returnnote');
 const specs = require('./specs');
 const directory = require('./directory');
+const contracts = require('./contracts');
+const outreach = require('./outreach');
+const fuel = require('./fuel');
 const dataflags = require('./dataflags');
 
 const fs = require('fs');
@@ -1275,6 +1278,7 @@ const GATED_PAGES = new Set([
   '/promote', '/rentout', '/marketing',
   '/repair-division', '/repairdiv', '/repairs-division',
   '/amc', '/contracts', '/maintenance-contract',
+  '/idle', '/fuel', '/meter',
 ]);
 app.use((req, res, next) => {
   if (req.method !== 'GET' || FLEET_PAGE_OPEN) return next();
@@ -3089,6 +3093,60 @@ app.get('/api/profit/monthly', fleetProtect, (req, res) => {
   body.months = monthlyProfit.months();
   res.json(body);
 });
+// ---------- Customer follow-ups, fuel log, idle units ----------
+// Who made a log entry: the editor's own ID, or the shared login name.
+function fleetWho(req) { return (req.fleet && req.fleet.username) || 'shared login'; }
+
+app.get('/api/contracts/ending', fleetProtect, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const days = Number(req.query.days) || 14;
+  res.json({ days, items: contracts.ending(days) });
+});
+
+app.get('/api/idle', fleetProtect, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ items: contracts.idleUnits() });
+});
+
+app.post('/api/outreach/log', fleetProtect, (req, res) => {
+  try { res.json({ ok: true, entry: outreach.add(req.body || {}, fleetWho(req)) }); }
+  catch (e) { res.status(400).json({ error: (e && e.message) || 'Invalid' }); }
+});
+
+app.get('/api/outreach', fleetProtect, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ items: outreach.recent(Number(req.query.limit) || 30) });
+});
+
+app.get('/api/fuel', fleetProtect, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ entries: fuel.recent(200), summary: fuel.summary() });
+});
+
+app.post('/api/fuel/add', fleetProtect, (req, res) => {
+  try { res.json({ ok: true, entry: fuel.add(req.body || {}, fleetWho(req)) }); }
+  catch (e) { res.status(400).json({ error: (e && e.message) || 'Invalid' }); }
+});
+
+app.post('/api/fuel/remove', fleetProtect, (req, res) => {
+  const ok = fuel.remove((req.body && req.body.id) || '');
+  if (!ok) return res.status(404).json({ error: 'Entry not found' });
+  res.json({ ok: true });
+});
+
+// Pages for the new tools (same headers as the customer page).
+['idle', 'fuel', 'meter'].forEach((name) => {
+  app.get('/' + name, (req, res) => {
+    res.setHeader(
+      'Content-Security-Policy',
+      "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+        + "img-src 'self' data:; connect-src 'self'; font-src 'self' data:;"
+    );
+    res.set('Cache-Control', 'no-cache');
+    res.sendFile(path.join(__dirname, name + '.html'), { cacheControl: false });
+  });
+});
+
 app.get('/customers', (req, res) => {
   res.setHeader(
     'Content-Security-Policy',
@@ -3219,13 +3277,19 @@ app.get('/api/management/summary', fleetProtect, async (req, res) => {
     const dir = directory.getMap();
     const hireMap = hire.getMap();
     const dgs = Object.keys(dir);
-    let onHire = 0;
-    dgs.forEach((dg) => {
+    // Same order as the fleet map: a status saved for the unit wins, then its
+    // hire record, then the built-in status. Off-Fleet units are not counted.
+    const ovAll = overrides.getAll();
+    const effectiveStatus = (dg) => {
+      const o = ovAll[dg];
+      if (o && o.status) return String(o.status);
       const h = hireMap[dg];
-      const on = h ? !h.offHire : String(dir[dg].status || '').toLowerCase() === 'on hire';
-      if (on) onHire += 1;
-    });
-    const fleet = { total: dgs.length, onHire, inYard: dgs.length - onHire, utilisation: dgs.length ? Math.round((onHire / dgs.length) * 100) : 0 };
+      if (h) return h.offHire ? 'Off Hire' : 'On Hire';
+      return String(dir[dg].status || '');
+    };
+    const counted = dgs.filter((dg) => effectiveStatus(dg) !== 'Off-Fleet');
+    const onHire = counted.filter((dg) => effectiveStatus(dg) === 'On Hire').length;
+    const fleet = { total: counted.length, onHire, inYard: counted.length - onHire, utilisation: counted.length ? Math.round((onHire / counted.length) * 100) : 0 };
 
     // Money (to date, from the imported Tally and Netsonic records).
     const incomeTotal = r2(sum(Object.values(income.totalsByDg())));

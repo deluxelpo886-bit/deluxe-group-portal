@@ -36,8 +36,15 @@ const BACKUP = path.join(DIR, 'overrides.backup.json');
 const FIELDS = [
   'lat', 'lon', 'coordsLocked', 'currentHours', 'currentHoursDate',
   'nextServiceDate', 'location', 'customer', 'contact', 'removed', 'note', 'status',
-  'brand', 'kva', 'serial', 'company', 'rate',
+  'brand', 'kva', 'serial', 'company', 'rate', 'hireEnd',
 ];
+
+// Calendar day in the business time zone (YYYY-MM-DD).
+function todayStr() {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: process.env.ALERT_TIMEZONE || 'Asia/Dubai', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(new Date());
+}
 
 let store = {};
 try {
@@ -89,6 +96,11 @@ function set(dg, patch, username) {
   });
   // Coordinates entered by hand are locked automatically.
   if (('lat' in next) || ('lon' in next)) next.coordsLocked = true;
+  // Remember the day the status last changed (used by the idle-units report).
+  if ('status' in patch) {
+    if (!next.status) delete next.statusAt;
+    else if (next.status !== (store[dg] || {}).status) next.statusAt = todayStr();
+  }
   next.updatedAt = new Date().toISOString();
   if (username) next.updatedBy = username;
 

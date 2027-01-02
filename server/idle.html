@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!-- Deluxe Fleet & Operations Portal — © 2026 Deluxe Heavy Equipment Rental L.L.C & Deluxe Energy Solutions L.L.C. All rights reserved. Proprietary & confidential. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Idle units — Deluxe</title>
+<style>
+  :root{--bg:#0f1418;--panel:#161d23;--line:#2a333c;--text:#e8ecef;--muted:#8b95a1;--gold:#e8a13a;--bad:#f0655a;--ok:#41c98a;}
+  @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#f5f6f8;--panel:#fff;--line:#d9dde3;--text:#1b2127;--muted:#5d6670;--gold:#b87300;--bad:#c0392b;--ok:#1f8a55;}}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,Segoe UI,Roboto,sans-serif;padding:16px;}
+  h1{font-size:20px;margin:0;} h2{font-size:14px;margin:22px 0 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;}
+  .sub{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.5;}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+  .btn{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-weight:700;font-size:13px;text-decoration:none;cursor:pointer;}
+  .btn.gold{background:var(--gold);color:#1a1300;border-color:var(--gold);}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  label{font-size:12px;color:var(--muted);display:block;margin-bottom:3px;}
+  input,select{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px 11px;font-size:15px;}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
+  .muted{color:var(--muted);font-size:12.5px;line-height:1.5;}
+  .tag{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 7px;margin-left:6px;background:var(--line);color:var(--text);}
+  .tag.bad{background:var(--bad);color:#fff;} .tag.ok{background:var(--ok);color:#fff;}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;} th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;} th{color:var(--muted);font-weight:700;font-size:12px;}
+  .num{text-align:right;}
+  .msg{font-size:13px;min-height:18px;margin:6px 0;} .msg.ok{color:var(--ok);} .msg.bad{color:var(--bad);}
+  .empty{color:var(--muted);font-size:14px;padding:14px 0;}
+  @media (max-width:520px){.grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+  <div class="top">
+    <div>
+      <h1>🅿️ Idle units</h1>
+      <div class="sub">Units marked Available (not on hire), longest idle first. The number of days counts from the day the status was last changed on the fleet map or by a hire action. Units with no recorded date show “not recorded” until their status changes.</div>
+    </div>
+    <a class="btn" href="/menu">☰ Menu</a>
+  </div>
+
+  <div id="summary" class="card"><div class="empty">Loading…</div></div>
+  <div id="list"><div class="empty">Loading…</div></div>
+
+<script>
+(function(){
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  var t=''; try{ t=localStorage.getItem('deluxeFleetToken')||''; }catch(e){}
+  fetch('/api/idle',{credentials:'same-origin',cache:'no-store',headers:t?{Authorization:'Bearer '+t}:{}})
+    .then(function(r){ if(r.status===401){ location.href='/menu'; return null; } return r.ok?r.json():null; })
+    .then(function(d){
+      if(!d){ document.getElementById('list').innerHTML='<div class="empty">Could not load the units.</div>'; return; }
+      var items=d.items||[];
+      var dated=items.filter(function(x){ return x.daysIdle!=null; });
+      var total=dated.reduce(function(s,x){ return s+x.daysIdle; },0);
+      document.getElementById('summary').innerHTML =
+        '<div class="row"><div><b style="font-size:26px;">'+items.length+'</b><div class="muted">idle units</div></div>'
+        +'<div class="num" style="text-align:right;"><b style="font-size:26px;">'+(dated.length?Math.round(total/dated.length):'—')+'</b><div class="muted">average days idle (units with a date)</div></div></div>'
+        +'<div class="muted" style="margin-top:8px;">'+(items.length-dated.length)+' with no recorded date yet.</div>';
+      if(!items.length){ document.getElementById('list').innerHTML='<div class="empty">No idle units right now.</div>'; return; }
+      document.getElementById('list').innerHTML='<div class="card"><table><tr><th>DG</th><th>Details</th><th class="num">Idle</th></tr>'
+        + items.map(function(x){
+          var det=[x.kva?x.kva+' kVA':'',x.brand,x.company,x.location].filter(Boolean).map(esc).join(' · ');
+          var when = x.daysIdle==null ? '<span class="tag">not recorded</span>' : ('<span class="tag '+(x.daysIdle>=30?'bad':'')+'">'+x.daysIdle+' d</span><div class="muted">since '+esc(x.statusAt)+'</div>');
+          return '<tr><td><b>'+esc(x.dg)+'</b></td><td>'+det+'</td><td class="num">'+when+'</td></tr>';
+        }).join('') + '</table></div>';
+    }).catch(function(){ document.getElementById('list').innerHTML='<div class="empty">Could not load the units. Check the connection.</div>'; });
+})();
+</script>
+</body>
+</html>
