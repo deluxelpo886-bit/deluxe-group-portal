@@ -85,7 +85,6 @@ const specs = require('./specs');
 const directory = require('./directory');
 const contracts = require('./contracts');
 const outreach = require('./outreach');
-const fuel = require('./fuel');
 const dataflags = require('./dataflags');
 
 const fs = require('fs');
@@ -1278,7 +1277,7 @@ const GATED_PAGES = new Set([
   '/promote', '/rentout', '/marketing',
   '/repair-division', '/repairdiv', '/repairs-division',
   '/amc', '/contracts', '/maintenance-contract',
-  '/idle', '/fuel', '/meter',
+  '/idle', '/meter',
 ]);
 app.use((req, res, next) => {
   if (req.method !== 'GET' || FLEET_PAGE_OPEN) return next();
@@ -3093,7 +3092,7 @@ app.get('/api/profit/monthly', fleetProtect, (req, res) => {
   body.months = monthlyProfit.months();
   res.json(body);
 });
-// ---------- Customer follow-ups, fuel log, idle units ----------
+// ---------- Customer follow-ups, idle units ----------
 // Who made a log entry: the editor's own ID, or the shared login name.
 function fleetWho(req) { return (req.fleet && req.fleet.username) || 'shared login'; }
 
@@ -3118,24 +3117,8 @@ app.get('/api/outreach', fleetProtect, (req, res) => {
   res.json({ items: outreach.recent(Number(req.query.limit) || 30) });
 });
 
-app.get('/api/fuel', fleetProtect, (req, res) => {
-  res.set('Cache-Control', 'no-store');
-  res.json({ entries: fuel.recent(200), summary: fuel.summary() });
-});
-
-app.post('/api/fuel/add', fleetProtect, (req, res) => {
-  try { res.json({ ok: true, entry: fuel.add(req.body || {}, fleetWho(req)) }); }
-  catch (e) { res.status(400).json({ error: (e && e.message) || 'Invalid' }); }
-});
-
-app.post('/api/fuel/remove', fleetProtect, (req, res) => {
-  const ok = fuel.remove((req.body && req.body.id) || '');
-  if (!ok) return res.status(404).json({ error: 'Entry not found' });
-  res.json({ ok: true });
-});
-
 // Pages for the new tools (same headers as the customer page).
-['idle', 'fuel', 'meter'].forEach((name) => {
+['idle', 'meter'].forEach((name) => {
   app.get('/' + name, (req, res) => {
     res.setHeader(
       'Content-Security-Policy',
